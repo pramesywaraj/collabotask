@@ -88,6 +88,25 @@ src/
   The manifest lists `icon-192.png` and `icon-512.png` (`"purpose": "any"`), and `icon-512.png` again with `"purpose": "maskable"`.
 - **`logo.svg`, `logo-dark.svg` and `logo-mono.svg`** have the name outlined, so they need no font. They are for places outside the app: the README, emails, a link preview. The app itself uses `Logo.tsx`.
 
+## The sign-in screens: a split from 1024 up
+
+[ADR-050](adr/adr-050-login-and-register-split-screen.md) splits Login and Register.
+
+- **`login.tsx` and `register.tsx` render one shared layout.**
+  - From `lg` (1024) up it is a grid, `grid-template-columns: var(--auth-column) 1fr`.
+  - The first column holds the form, centred as it is today. The second is an `<aside>` filled `var(--scene-side)`. It comes after the form in the page's order, so the keyboard and a screen reader reach the form first.
+  - Below `lg` the `<aside>` is `hidden`, and the screen is the form alone.
+- **The `<aside>` holds one block**, centred both ways, at most `var(--scene-width)` (720px) wide, with 24px (`p-6`) inside its edges:
+  - the headline, a `<p>` at 28/36, weight 500, in `var(--scene-heading)`. It is not a heading: the page's heading stays the form's.
+  - the line, 8px below, a `<p>` at 16/24 in `var(--scene-text)`
+  - the drawing, 24px below
+- **`--scene-side`, `--scene-heading` and `--scene-text` hold the same values in `:root` and `.dark`**, because the side stays light in Dark.
+- **The drawing is an `<img>`**: `<img src="/illustrations/login.svg" alt="" width="1536" height="1024" loading="lazy" class="h-auto w-full">`, with `register.svg` on Register.
+  - Its plum is inside the file, because it never follows the theme.
+  - `alt=""` hides it from screen readers.
+  - `loading="lazy"` stops a phone, where the side is hidden, from downloading it.
+- **The files** are copied from `brand/illustrations/` into the Vite app's `public/illustrations/` at the scaffold. `brand/illustrations/source/` holds the user's originals and is not shipped.
+
 ---
 
 ## Route tree
