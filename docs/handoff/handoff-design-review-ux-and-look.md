@@ -3,7 +3,7 @@
 **Date:** 2026-11-30
 **Repo:** `collabotask`, design file `Collabotask App` in Penpot
 **Branch:** `docs/frontend-design`. The working tree holds the uncommitted ADR-051 work (the first design review, and its fixes). Nothing in this handoff has been built or drawn yet.
-**Status:** planned and agreed with the user. **Step 0 has not started.**
+**Status:** **steps 0 and 1 are done** (2026-11-30, session 1). The reference study is written and published. **Next: session 2, steps 2 and 3** (export, then the critique), with Penpot open beside VS Code.
 
 ## Why this exists
 
@@ -82,7 +82,9 @@ Impeccable is Paul Bakaus's open-source design skill for coding agents (Apache-2
 - The detector reads HTML, JSX/TSX, Vue, Svelte, Astro, CSS or a URL. It does not read SVG or PNG.
 - `bolder`, `colorize`, `typeset` and `delight` edit code.
 
-So **its reference files are applied by hand** to PNG exports. **Don't install it for this review.** If it is installed later, three things to know: live mode can run `claude` with `--permission-mode bypassPermissions`; its hook runs even when the agent's commands are denied, and downloads an engine on first use; and telemetry is on by default.
+So **its reference files are applied by hand** to PNG exports.
+
+**The plugin is installed** (the user, 2026-11-30, during session 1). For this review, **the rubric is the pinned copy in `impeccable/`** (commit `89dd7ea`, see `SOURCE.md`), not the plugin's files. That keeps every session scoring against the same text, even if the plugin updates. Use the plugin's guidance to read and advise, never to run its commands on the Penpot file, since they need code or a running page. Three things to know about the plugin: live mode can run `claude` with `--permission-mode bypassPermissions`; a hook, if it added one, runs even when the agent's commands are denied, and downloads an engine on first use; and telemetry is on by default (`npx impeccable telemetry off`). Whether this install added a hook hasn't been checked.
 
 **Where Impeccable is used.** Never as `/impeccable …`. Its reference files are the rubric:
 
@@ -167,7 +169,7 @@ The reference study comes first: it doesn't need Penpot, and it gives the critiq
 | 6 | **Decide** | Answers questions | Picks one, mixes them, or stops here | The decision, in `review.md` |
 | 7 | **Record** *(only after step 6)* | Edits the PRD, stories or SRS first if scope changes, then writes the ADRs: identity and visual direction, and the UX fixes | Approves | ADR-052 onward |
 | 8 | **Draw** *(only after step 7)* | Redraws 2.5 Board at rest first as a proof run, then rolls out, then the binding check (inventory §7.5) and all four Theme × Density combinations | Looks at the proof run before the rollout | An updated Penpot file |
-| 9 | **Close** | Updates `## Now`, `docs/build-log.md` and memory | — | — |
+| 9 | **Close** | Updates `## Now`, `docs/build-log.md` and memory, and deletes the `impeccable/` folder (the commit stays cited in `review.md`) | — | — |
 
 **The brief's scope ends at step 6.** Steps 7–8 happen only if the user decides to go ahead. Until then the Penpot file is read-only, apart from ruling 4's theme switch, which is restored.
 
@@ -175,7 +177,7 @@ The reference study comes first: it doesn't need Penpot, and it gives the critiq
 
 ## The reference study (step 1)
 
-**The products:** Notion, Monday.com, Trello, and ClickUp. At step 0, ask whether to add one calm-and-dense benchmark such as Linear.
+**The products:** Notion, Monday.com, Trello, and ClickUp, **and Linear, added at step 0** as the calm-and-dense benchmark. The user supplied 42 screenshots of real accounts for the first four (`references/`); Linear has none, so its profile rests on its docs and is marked where it doesn't.
 
 **Sources**, best first:
 1. **Screenshots the user takes of real boards** in apps they can sign in to. These are the truest picture of the in-app experience.
@@ -241,6 +243,8 @@ Review by **journey**, not screen by screen, because that is how people meet the
 4. **When things go wrong:** 2.9 cold load → 2.11 load failed → reconnecting → access removed (toast) → 2.12 gone → 2.13 session expired → the failure toasts.
 5. **On a phone:** 2.15 → the sidebar sliding over → bottom sheets → the drawer at 390 → dragging on touch.
 6. **Coming back:** 2.1 Sign in → the last workspace opens.
+7. **Shaping a board** *(added at step 0)*: 2.10 empty board → *Add column*, a new column at the end with its header as the rename field (ADR-042) → rename a column → *Move left* / *Move right* in the column ⋯ (ADR-021) → delete a column (the confirmation) → board settings: name, colour, visibility (ADR-042).
+8. **Moving a card without dragging** *(added at step 0)*: the card ⋯ → *Move card to…*, a column then a place (ADR-041), as a popover from 640 up and a bottom sheet below → the drawer's *Column* field, opening in place → the keyboard path to both → the result, and the failure toast (ADR-044). The reference study compares the six apps on this and on journey 7.
 
 ## Where things are in the Penpot file
 
@@ -297,7 +301,7 @@ Sessions can merge if the user decides straight away.
 
 | Path | Holds | In git |
 |---|---|---|
-| `impeccable/` | Impeccable's reference files and `SOURCE.md` | yes |
+| `impeccable/` | Impeccable's reference files and `SOURCE.md` | **no**: third-party text. The permanent reference is the commit, `89dd7ea`: `review.md` cites it and the file names. On another machine, fetch the same files at that commit (`raw.githubusercontent.com/pbakaus/impeccable/89dd7ea/skill/reference/<name>.md`). **Delete the folder at step 9** |
 | `references/` | screenshots of other apps | **no**: third-party, never published |
 | `reference-study.md` | the study | yes |
 | `exports/` | `<screen>-<width>-<theme>-<density>.png`, e.g. `2.5-1440-light-fine.png` | **no**: re-exportable, and Penpot stays the source |
@@ -327,8 +331,8 @@ Then add what the user brings to that session:
 
 | Step | Done | Output | Notes |
 |---|---|---|---|
-| 0 Prepare | — | | |
-| 1 Reference study | — | | |
+| 0 Prepare | ✅ 2026-11-30 | `impeccable/` (9 files + `SOURCE.md`, pinned to commit `89dd7ea`) | Re-read the first review and ADR-046's *Operational note*. Agreed: **Linear added**; **journeys 7 and 8 added** (above); screens are inventory §5's 2.1–2.15 and their overlays, reached through the eight journeys. `mode-operate.md` saved beside the listed files: Impeccable's rules for a working product screen |
+| 1 Reference study | ✅ 2026-11-30 | `reference-study.md`; published as a private artifact, <https://claude.ai/artifact/XLvEGQLYYgUqqF7fwKwrJ4> | Sources tagged [S] screenshot, [DS] design system, [Doc] docs, [GK] unverified. Found: **Monday uses Poppins for its titles**; CollaboTask sits in Linear's calm-and-dense corner, but warm; ten open places, led by live collaboration given a face, the logo's tilted card as the one signature move, and colour by place. It ends with four questions for step 3. The page was built from the `.md` (republish from it) |
 | 2 Export | — | | |
 | 3 Critique | — | | |
 | 4 Triage | — | | |
@@ -341,7 +345,8 @@ Then add what the user brings to that session:
 ## Open questions carried in
 
 - **From ADR-051 §10:** two faces on the phone bar, since the title is 5px short at Coarse; and whether two other grey buttons turn plum. Both bear on the look, so answer them inside step 5's directions, not separately.
-- **Step 0:** extra reference products (e.g. Linear) or journeys? Can the user supply screenshots of real boards?
+- ~~**Step 0:** extra reference products or journeys? Screenshots?~~ Answered: Linear, journeys 7 and 8, and 42 screenshots (see *Progress*).
+- **From step 1, for step 5:** does the board's live broadcast say *who* moved a card (SRS §5)? ADR-018 §8 animates a teammate's change "with no actor field", and a direction that puts a face on the move needs it. Check before proposing it.
 
 ## Not in scope
 
