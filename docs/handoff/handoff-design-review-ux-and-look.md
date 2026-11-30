@@ -3,7 +3,7 @@
 **Date:** 2026-11-30
 **Repo:** `collabotask`, design file `Collabotask App` in Penpot
 **Branch:** `docs/frontend-design`. The working tree holds the uncommitted ADR-051 work (the first design review, and its fixes). Nothing in this handoff has been built or drawn yet.
-**Status:** **steps 0 and 1 are done** (2026-11-30, session 1). The reference study is written and published. **Next: session 2, steps 2 and 3** (export, then the critique), with Penpot open beside VS Code.
+**Status:** **steps 0 and 1 are done** (2026-11-30, session 1). The reference study is written and published. **Next: session 2, step 2 only** (the export), with Penpot open beside VS Code. The critique is session 3.
 
 ## Why this exists
 
@@ -288,11 +288,12 @@ Screen names: [design-file-inventory.md](../architecture/design-file-inventory.m
 | Session | Steps | Ends when |
 |---|---|---|
 | 1 | 0, 1 | The reference study is written and published. No Penpot needed. |
-| 2 | 2, 3 | The critique is written and published, and the file is back in Light + Fine. |
-| 3 | 4 | Every finding is marked. |
-| 4 | 5 | The directions page is published with its recommendation. |
-| 5 | 6 | The user's decision is recorded. **The brief's scope ends here.** |
-| 6 + | 7, 8 | Only if the user goes ahead: the ADRs, then one session per screen group. The proof run (2.5) ends its own session. |
+| 2 | 2 | The exports are in `exports/`, the file is back in Light + Fine (checked by reading the active themes), and the Progress table is updated. **Stop there**, so the user can raise the effort before the critique. |
+| 3 | 3 | The critique is written and published. It reads the exports from disk, and needs Penpot only for the anti-slop second opinion, read-only. |
+| 4 | 4 | Every finding is marked. |
+| 5 | 5 | The directions page is published with its recommendation. |
+| 6 | 6 | The user's decision is recorded. **The brief's scope ends here.** |
+| 7 + | 7, 8 | Only if the user goes ahead: the ADRs, then one session per screen group. The proof run (2.5) ends its own session. |
 | last | 9 | `## Now`, build log and memory updated; this handoff marked done. |
 
 Sessions can merge if the user decides straight away.
@@ -322,10 +323,11 @@ Then add what the user brings to that session:
 |---|---|
 | 1 | products or journeys to add, and any screenshots supplied |
 | 2 | *Penpot is open beside VS Code* |
-| 3 | triage marks |
-| 4 | what feels most generic to the user |
-| 5 | the pick |
-| 6 + | *proof run only*, or the group to roll out |
+| 3 | *Penpot is open beside VS Code*, for the anti-slop second opinion |
+| 4 | triage marks |
+| 5 | what feels most generic to the user |
+| 6 | the pick |
+| 7 + | *proof run only*, or the group to roll out |
 
 ## Progress
 
