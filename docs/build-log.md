@@ -332,3 +332,23 @@ The binding check reports only the expected name text. **Not yet:** the link-pre
 - **In the file:** 2.1 and 2.2 rebuilt as a `Form side` and a `Picture side`, `size.auth-column` and `size.scene-width` in `base`, and four `color.scene.*` tokens with the same value in both theme sets (228 → 238). The Foundations catalogue has six new rows and reads 238. The binding check reports only the logo's name, and all four Theme × Density combinations were looked at.
 - **In the repository:** `brand/illustrations/` holds the two drawings and the user's originals. The traces were simplified to within half a unit with no visible change, from 143 KB and 54 KB to 13 KB and 12 KB, so Penpot and the app draw the same shapes.
 - **Found on the way:** `createShapeFromSvg` sizes from the `viewBox` and ignores `width` and `height`. `resize()` with the proportion lock on squashed a group to a square. The plugin's `fetch` never reached a local server.
+
+**A design review, and its fixes, 2026-11-30** ([design-review-2026-11-30.md](architecture/design-review-2026-11-30.md) · [ADR-051](architecture/adr/adr-051-design-review-outcome.md)): a read-only review of the whole file before frontend work, by screen and then the design system. It was published as a private artifact with six questions and 23 recommendations. Verdict: *ready to build from, after three fixes and five decisions*. Every screen group scored in the anti-slop check's *genuine* band (0–13 of 100), and every text pair passes 4.5:1 in both themes. The user took every recommended answer and approved every recommendation, and the same day they were drawn:
+- **The three high findings:**
+  - the phone boards' labels now say to inspect with Density → Coarse; the file stays in Light + Fine
+  - Register's *Create accou* was re-measured
+  - the presence cluster lost its overlap, and `spacing.avatar-overlap` is deleted
+- **The sign-in screens:** plum Sign in at rest, underlined links, both sides starting at y 136, the scene's headline at 20.
+- **Focus:** `Card` FocusVisible, and current-and-focused on `Sidebar row`, `Segment` and `Choice row`. The card's ⋯ is the `Glyph` part's DotsThree in all 729 copies, so the binding check loses its largest expected exception.
+- **The state screens:** a title from each message's first sentence. The empty board has an Outline *Add column* at every width.
+- **Smaller changes:**
+  - lists show 7½ rows
+  - field labels at 14/500
+  - Q3 Launch Plan is olive, so Create a board preselects steel
+  - the sidebar's empty line, and the role on 2.4's baseline
+  - variant axes renamed
+- **Tokens and parts:** five tokens added (`spacing.auth-top`, `type.link`, `type.label`, `size.list-max-height`, `spacing.baseline-shift`) and one removed: 238 → 241 entries. 35 parts, four with a new look. The Foundations catalogue reads 241.
+- **Rules for the scaffold** (ADR-051 §8): shadcn's spare colour variables mapped, variables built from Tailwind's steps, only theme- or density-dependent values as CSS variables, one `IconButton`, and the destructive value noted. The review doc has a heading map per screen.
+- **Checks:** the binding check reports only expected rows on every page touched, and the fit check nothing. Looked at in Light + Fine only.
+- **Found on the way:** Register's second password rule was clipped by its part, and is fixed. Penpot drops a text's decoration when a typography token is applied, ignores a maximum height on a frame that hugs its content, and can switch a bound margin back to the same value top and bottom.
+- **Open:** whether the phone bar shows two faces below 640, since *Q3 Launch Plan* is 5px short at Coarse. And whether two other grey buttons turn plum.

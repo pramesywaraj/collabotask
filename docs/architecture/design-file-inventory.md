@@ -1070,12 +1070,11 @@ return shapes
 
 Look at those by eye.
 
-**What it is expected to report.** Anything not on this list is a defect:
+**What it is expected to report.** Anything not on this list is a defect. (The Card's typed `⋯`, `typography(13px)`, left the list on 2026-11-30: it is the `Glyph` part's `DotsThree` now, [ADR-051](adr/adr-051-design-review-outcome.md) §4.)
 
 | Shape | Reported | Why it stays |
 |---|---|---|
 | Anything named `Hue / …`, **on the Foundations board only** | `fill` | Its identity section shows both pairings side by side, which a token-bound shape cannot: it only shows the active theme. Everywhere else the hues are tokens (`color.identity.<hue>.subtle` / `.strong`, [ADR-025](adr/adr-025-identity-hues-as-tokens.md)), so **a `Hue /` shape anywhere else is a defect** |
-| The Card's `Menu` | `typography(13px)` | The `⋯` glyph size has no token |
 | `Day`'s `Number` where `Today` is Yes: two on `Day — states`, one in every `Calendar` | `typography(14px)` | Its weight is bound to `font.weight.semibold`, which replaces the `type.body` binding, and the catalogue has no 14/20/600 style. Its family is bound; its 14/20 is typed ([ADR-041](adr/adr-041-the-card-drawers-pickers.md) *Operational note*) |
 | The `Logo` part's `Name`, on the part and every copy | `typography(20px)`; `typography(17.5px)` in `Sidebar lockup` and every sidebar | The wordmark is Poppins SemiBold at 20 (17.5 in the sidebar), and the catalogue has no 600 style at either size. Its family, weight and colour are bound; its 20/28 is typed ([ADR-049](adr/adr-049-the-logo.md) §8) |
 | Anything named `Fixed / …`, or inside one, **on `Brand` only** | `fill`; on the `Fixed / Surface /` boards also their padding and gaps; on `Fixed / App icon preview` its corners | They show the logo in colours that must not follow the theme: the Light and Dark pairing, one colour, and the app icon. A token-bound shape only shows the active theme. Everywhere else the logo is bound to `color.logo.*`, so **a `Fixed /` shape anywhere else is a defect**. Unbinding one takes `fills = []` before the colour: a typed colour equal to the token's value keeps the binding ([ADR-049](adr/adr-049-the-logo.md) *Operational note*) |

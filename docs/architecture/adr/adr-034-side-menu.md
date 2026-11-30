@@ -1,6 +1,6 @@
 # ADR-034: The Side Menu — a Workspace Sidebar Beside 2.4 and the Board
 
-- **Status:** Accepted — **§10.10 completed after acceptance** (2026-11-21): from 1024 up, the board glides with the sidebar when you hide or show it, which narrows [ADR-018](adr-018-state-vocabulary.md) §8's rule 3 for that one case (the note under §10.10). **§9 gains one rule after acceptance** (2026-11-21): the shortcut does nothing while a card or a column is being dragged (the note under §9). **Its one open question, and question 4 for its parts, settled by [ADR-035](adr-035-sidebar-loading-failure-and-switcher-mark.md)** (2026-11-21):
+- **Status:** Accepted — **The empty sidebar's wording changed by [ADR-051](adr-051-design-review-outcome.md)** (2026-11-30): *No boards joined yet.* **§10.10 completed after acceptance** (2026-11-21): from 1024 up, the board glides with the sidebar when you hide or show it, which narrows [ADR-018](adr-018-state-vocabulary.md) §8's rule 3 for that one case (the note under §10.10). **§9 gains one rule after acceptance** (2026-11-21): the shortcut does nothing while a card or a column is being dragged (the note under §9). **Its one open question, and question 4 for its parts, settled by [ADR-035](adr-035-sidebar-loading-failure-and-switcher-mark.md)** (2026-11-21):
   - on a cold load the switcher and the board rows are row-sized blocks
   - on a load failure, *Your boards didn’t load.* in rose, then a *Try again* refresh row
   - the open switcher's workspace rows keep the empty slot, and a still plum dot (`size.dot` 8) marks the selected one
