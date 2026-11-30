@@ -42,3 +42,6 @@ vendor/
 
 # Go workspace file
 go.work
+# Penpot exports for the second design review (re-exportable; the Penpot file is the source of truth)
+docs/architecture/design-review-ux-and-look/exports/
+docs/architecture/design-review-ux-and-look/references/
