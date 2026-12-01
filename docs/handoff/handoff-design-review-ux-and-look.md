@@ -3,7 +3,7 @@
 **Date:** 2026-11-30
 **Repo:** `collabotask`, design file `Collabotask App` in Penpot
 **Branch:** `docs/frontend-design`. The working tree holds the uncommitted ADR-051 work (the first design review, and its fixes). Nothing in this handoff has been built or drawn yet.
-**Status:** **steps 0 and 1 are done** (2026-11-30, session 1). The reference study is written and published. **Next: session 2, step 2 only** (the export), with Penpot open beside VS Code. The critique is session 3.
+**Status:** **steps 0, 1 and 2 are done** (step 2 on 2026-12-01, session 2). The reference study is published; 111 PNGs are in `exports/`, and the Penpot file is back in Light + Fine (checked). **Next: session 3, step 3** (the critique). Raise the effort first; Penpot is needed only for the anti-slop second opinion, read-only.
 
 ## Why this exists
 
@@ -335,7 +335,7 @@ Then add what the user brings to that session:
 |---|---|---|---|
 | 0 Prepare | ✅ 2026-11-30 | `impeccable/` (9 files + `SOURCE.md`, pinned to commit `89dd7ea`) | Re-read the first review and ADR-046's *Operational note*. Agreed: **Linear added**; **journeys 7 and 8 added** (above); screens are inventory §5's 2.1–2.15 and their overlays, reached through the eight journeys. `mode-operate.md` saved beside the listed files: Impeccable's rules for a working product screen |
 | 1 Reference study | ✅ 2026-11-30 | `reference-study.md`; published as a private artifact, <https://claude.ai/artifact/XLvEGQLYYgUqqF7fwKwrJ4> | Sources tagged [S] screenshot, [DS] design system, [Doc] docs, [GK] unverified. Found: **Monday uses Poppins for its titles**; CollaboTask sits in Linear's calm-and-dense corner, but warm; ten open places, led by live collaboration given a face, the logo's tilted card as the one signature move, and colour by place. It ends with four questions for step 3. The page was built from the `.md` (republish from it) |
-| 2 Export | — | | |
+| 2 Export | ✅ 2026-12-01 | `exports/`, 111 PNGs: **every screen and overlay in Light + Fine** (73: Account 4, Workspaces 24, Board 11, *what opens over it* 13, Card 9, Board — phone 12); **all 19 phone boards in Light + Coarse**; **12 in Dark** (Fine: 2.1, 2.3, 2.3 empty, 2.4, 2.5, 2.6 drawer, 2.10, 2.11, 2.14 card drag; Coarse: 2.6 at 390, 2.15, 2.15 + sidebar); and the **7 Brand boards** (`brand-*`, Light, 2×) | Desktop at 1×, phones at **2×** (780 × 1688), so small text can be read; the name keeps the board's width. Every page was opened before its export, Board pages by hand. After the switches back, `themes` read Light + Fine, with the active sets `base`, `theme-light` and `density-fine`; no shape, token, part or page changed. **How the PNGs reached disk:** the MCP's `export_shape` only returns an image, so the plugin ran `shape.export()` and POSTed the bytes to a small receiver on `127.0.0.1:8765`. It works when the receiver answers with `Access-Control-Allow-Private-Network: true` and CORS headers. ADR-050's *fetch never reached this machine* was most likely that missing header. **For step 3:** in Dark, the board's rail and the sidebar's board squares read as near-white. Check this against ADR-025's Dark `.strong` values before calling it a fault |
 | 3 Critique | — | | |
 | 4 Triage | — | | |
 | 5 Directions | — | | |
