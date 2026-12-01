@@ -1,0 +1,217 @@
+# Second design review: the critique (step 3)
+
+**Step 3 of the second design review** ([handoff](../../handoff/handoff-design-review-ux-and-look.md)), written 2026-12-01. It reads the 111 exports in `exports/` (taken 2026-12-01, Light + Fine, phones also at Coarse, 12 in Dark), the [reference study](reference-study.md), and the first review ([design-review-2026-11-30.md](../design-review-2026-11-30.md), [ADR-051](../adr/adr-051-design-review-outcome.md)). It does not repeat the first review's findings. Nothing in the Penpot file was changed.
+
+**This file is the record.** Steps 4 (triage), 5 (directions) and 6 (the decision) add to it.
+
+## How it was done
+
+- **Method: single context, Impeccable's rubric applied by hand.** Impeccable's `critique` is built to run two separate assessments, a design review and its code detector. Its detector reads only HTML, JSX, CSS or a live URL, and this design exists only as Penpot boards and PNG exports, so it cannot run (handoff, *What was researched about Impeccable*). The rubric is the pinned copy in `impeccable/`, commit `89dd7ea`: `critique.md`, `critique-rubric.md`, `craft-floor.md` and `mode-operate.md`.
+- **In place of the detector: penpot-ai-kit's anti-slop probes**, run read-only on 2.1, 2.3, 2.4, 2.5 and 2.10. They read the shape tree for the tells an AI default leaves (see *Second opinion* below). The file was confirmed in Light + Fine before and after.
+- **Journeys, not screens.** The eight journeys in the handoff, each scored on Nielsen's ten heuristics.
+- **Every finding has two tags:** *objective* (it breaks a named usability or accessibility rule) or *preference* (taste, with the reason), and the ADR it would reopen, if any. Severity is P0 (blocks the task) to P3 (polish).
+- **One fact was checked in the spec**, because step 1 handed it on: **no board event says who made the change.** `CARD_MOVED` carries `{ card_id, from_column_id, to_column_id, position }` and nothing else (SRS §5; ADR-017 says so too). A design that puts a face on a teammate's move needs an SRS change first.
+- **What a still picture can't show**, and was not checked: hover, keyboard focus moving, the keyboard path through a board, the motion that means *a teammate did this*, layouts reflowing between widths, touch, and a screen reader. Dark was looked at on 12 boards only.
+
+## Verdict
+
+**The design is well made and easy to use, and it is anonymous.** Nothing in it reads as AI-generated: the anti-slop probes found no counted tell on any screen, and the second opinion agrees with the first review's scores. But the stricter test the user asked for, Impeccable's *could an unrelated product use this unchanged?*, mostly comes back **yes**. Cover the logo on 2.5 and it is a calm, competent Kanban board that could belong to any team tool.
+
+The reason is not too little decoration. It's that **the things only CollaboTask has are drawn at the smallest size on the screen**: the board's own colour is a 4px line, the people working live are 20px initials in a row at the top right, the tilted card exists only in the logo, and a teammate's move arrives without a name. The calm is deliberate (ADR-017, ADR-018). The quietness of these particular things is not a decision any ADR made; it's what was left when every other channel was kept calm.
+
+**On UX it scores 28/40, *Good*.** Its strengths are real and rare in the category: dates said in words, a move you can make without dragging that names the exact place, and nearly every failure drawn with its own wording. Its gaps are a few places where the design stops before the task does: **adding a card is not drawn at all** (P1), the first-use screens leave their only action in a corner, and the loudest button on the board is its rarest action.
+
+**The single biggest opportunity** is the one the reference study pointed at: **live collaboration given a face**. It is the product's reason to exist (the PRD's scope: *"presence (who's here) plus every board change reflected to everyone in real time"*; the sign-in screen promises *"Everyone sees each change the moment it happens"*), none of the five reference apps shows it on the work itself, and today the board never pays off that promise visibly.
+
+## Design specificity
+
+*Impeccable asks this first: does the design feel made for this product, or could it be swapped into another one?*
+
+| Screen | With the logo covered, could it be another product's? | What is CollaboTask's own on it |
+|---|---|---|
+| 2.1 Sign in, 2.2 Register | **No** | The user's own one-plum drawings and the line *Everyone sees each change the moment it happens.* The most specific screens in the file |
+| 2.5 Board | **Yes**, at a glance | *Overdue · Nov 20* and *Due tomorrow* in words; a 4px olive rail; six 20px faces. All three need a close look to find |
+| 2.6 Drawer | Yes | The *Column* field that moves the card in place |
+| 2.4 Workspace detail | Yes | A 4px coloured edge on each tile |
+| 2.3 Workspaces | **Yes, entirely** | Nothing: a heading, a button, four grey-chipped tiles in one row, most of the page empty |
+| 2.8, 2.10–2.12 state screens | Yes | The wording. The drawings are stock metaphors: a padlock, a plug, an easel, a box |
+| 2.15 Phone | Partly | A column-and-peek layout built for a phone's browser, which only Trello's website also has |
+
+**So:** the identity exists in the *sign-in screens* and in the *copy*, and nowhere in between. A new user meets a characterful product at the door and a generic one inside.
+
+**The study's four questions, answered:**
+1. *Does the board's hue register?* **No.** On 2.5 it is a 1200 × 4 line under the bar and a 12px square in the sidebar. The board reads grey. The eight hues also sit close together: lightness 29–46, the closest pair (ochre and olive) ΔE 19 apart in normal vision and **3.8 apart for deuteranopia** (red-green colour blindness), which is near the limit of telling two colours apart. See L2.
+2. *Is the calm deliberate or under-designed?* **Deliberate on the board's surfaces, under-designed on its people and its moments.** The near-monochrome cards, columns and canvas are ADR-018 working as written. The presence cluster, the rail and the drag have no ADR that asked them to be small; they are small because nothing asked them to be large.
+3. *Is a teammate's move findable without a face?* **Only if you are looking at that card when it moves.** The motion says *something changed*; nothing says *who*, and nothing remains a second later. The broadcast carries no actor (above).
+4. *With Poppins shared with Monday, what carries the type's character?* **Nothing yet.** Five sizes and three weights do the reading order well and say nothing of their own. Poppins stays for Phase 1 (ADR-051 Q4); character will have to come from somewhere else (step 5).
+
+## Scores: Nielsen's ten heuristics
+
+*Each heuristic is scored 0–4: 4 is genuinely excellent. Most real products land at 20–32 of 40.*
+
+### The app as a whole
+
+| # | Heuristic | Score | The main reason |
+|---|---|---|---|
+| 1 | You can see what's happening | 3 | Cold loads, failures, reconnecting, a move that didn't stick: all drawn. Missing: who changed a card, and what adding a card looks like |
+| 2 | It speaks your language | 3 | *Due tomorrow*, *Couldn't move "Final pricing sign-off". Someone changed the board at the same time.* Plain throughout. *Owner* beside a workspace name, unlabelled, can read as anyone's role |
+| 3 | You can back out | 3 | Cancel and Escape everywhere, *Undo* after archiving, a failed move snaps back. Deleting a card or column has a confirmation but no undo |
+| 4 | Consistent | 3 | One system, cleanly applied. Two exceptions: two different empty-state layouts, and *Add column* in two weights on one screen (2.10) |
+| 5 | Prevents errors | 3 | Confirmations on every delete, type the name to delete a workspace, a live password checklist, pickers instead of typed dates, only board members can be assigned |
+| 6 | Shows rather than makes you remember | 3 | Columns say their counts; the move picker shows them too. The card's ⋯ and the drawer's editable title are hidden until hover. No search, so a card on a long board is found by scanning |
+| 7 | Fast for experts | 2 | Only one shortcut (Ctrl / ⌘ + \\ for the sidebar). No keys for a new card, opening a card or moving one. Adding people to a board is one person per press |
+| 8 | Nothing unnecessary | 3 | Very clean, light chrome, no upsell. The board's one plum button is its rarest action |
+| 9 | Helps you recover from errors | 3 | Failures name the cause. The invite result *No CollaboTask account uses this address.* names the problem but not what to do next |
+| 10 | Help when you need it | 2 | Inline explanations are good (the invite form, *Who can see it*). No help anywhere else, no first-run guidance beyond the empty states |
+| | **Total** | **28 / 40** | **Good**: a solid base with weak spots |
+
+### By journey
+
+*n/a where a heuristic has nothing to act on in that journey; the maximum shrinks with it.*
+
+| Journey | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Total | Band |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 First use | 3 | 3 | 3 | **2** | 3 | 3 | n/a | 3 | 3 | **2** | 25 / 36 (69%) | Acceptable |
+| 2 Daily work | 3 | 4 | 3 | 3 | 3 | **2** | **2** | 3 | 3 | n/a | 26 / 36 (72%) | Good |
+| 3 Working together | **2** | 3 | 3 | 3 | 3 | 3 | **2** | 3 | **2** | 3 | 27 / 40 (68%) | Acceptable |
+| 4 When things go wrong | 4 | 3 | 3 | 4 | n/a | 3 | n/a | 3 | 3 | n/a | 23 / 28 (82%) | Good |
+| 5 On a phone | 3 | 3 | 3 | 3 | 3 | 3 | **2** | 3 | 3 | n/a | 26 / 36 (72%) | Good |
+| 6 Coming back | 3 | 4 | 3 | 4 | 3 | 3 | **2** | 4 | 3 | **1** | 30 / 40 (75%) | Good |
+| 7 Shaping a board | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | n/a | 27 / 36 (75%) | Good |
+| 8 Moving without dragging | 3 | 4 | 3 | 4 | 3 | **2** | 3 | 4 | 3 | n/a | 29 / 36 (81%) | Good |
+
+**The two weakest journeys are the two that matter most for a new team:** *first use* (an undrawn card composer, actions in corners, two empty screens in a row) and *working together* (a teammate's change has no name; an invite to an unknown address is a dead end). The strongest is *when things go wrong*, the result of ADR-018's 39 enumerated states.
+
+## Cognitive load, on the board (2.5)
+
+*Eight checks; 0–1 failures is low load.*
+
+| Check | Result |
+|---|---|
+| One focus | Pass: the columns are the page |
+| Chunking | Pass: columns chunk the cards |
+| Grouping | Pass: the panel groups each column |
+| Visual hierarchy | **Fail**: the eye goes first to the plum *Add column*, the board's rarest action (U3); a column's title is lighter than the card titles under it (L4) |
+| One thing at a time | Pass |
+| Few choices | Pass: the bar has four controls; the card menu three entries |
+| Little to remember | Pass |
+| Detail only when needed | Pass: the drawer holds the rest |
+
+**One failure: low load.** 2.4's heading row (*11 members*, *Invite people*, *Create board*, ⋯) is at the limit of four, and passes.
+
+## Emotional journey
+
+*People remember a flow by its best moment and how it ends (the peak-end rule).*
+
+- **Peak:** Register. The drawn teammates, a password checklist that ticks green as you type, and a promise: *Bring your team onto one board.* It is the warmest screen in the file.
+- **The valley comes straight after.** A new account lands on 2.3 empty: a small plant pot and one grey sentence on a white 1440-wide page, with the only button in the far corner. Then 2.4 empty, the same again. **The product's most characterful screen is followed by its two least.**
+- **The ending of a working session is a board that never shows its promise.** *Everyone sees each change the moment it happens* is said at the door; inside, a teammate's change is a short motion with no name. The peak-end rule says this is what people will remember: a quiet tool, not a shared one.
+- **High-stakes moments are well reassured:** typing a workspace's name to delete it, *Its members will see that you joined* before joining a private board, *Nobody gets an email, so each person needs a CollaboTask account first* before inviting.
+
+## The five test users
+
+**Alex, the power user.** Can't add a card from the keyboard, because neither the composer nor a key for it is specified. No key to open, move or assign a card: every move is ⋯ → *Move card to…* → column → place, four presses. Adding three people to a board is three separate presses in a list. No search to jump to a card. Will find the app pleasant and slow.
+
+**Jordan, the first-timer.** Registers happily, then meets two empty screens whose sentence says what to do (*Create one*) while the button is about 700px away in the top-right corner. On the board, the loudest thing is *Add column*, so Jordan adds a column before understanding there are already four. Can't tell the drawer's title and description are editable until hovering them.
+
+**Sam, keyboard and screen reader.** Well served on paper: focus looks are drawn for every part (ADR-051), the move picker is the full non-drag route, dates are in words, the heading map is written. Not checkable on stills: whether a teammate's move is announced (a live region), and the tab order through 30 cards. Red flag: the card ⋯ is hidden at rest, so Sam's route to *Move card to…* depends on the card's focus revealing it; ADR-051 drew the focus look, so confirm the ⋯ shows with it.
+
+**Riley, who tries to break things.** Invites `rina.w@example.com`, gets *No CollaboTask account uses this address.* and has nowhere to go: no link to send, no *ask them to register, then invite again*. Opens a board in two tabs, moves the same card in both: the second gets *Someone changed the board at the same time.*, which is honest and good. Deletes a column with 12 cards: asked first, but no undo afterwards.
+
+**Casey, on a phone.** The board is built for the phone: a 318 column with the next one peeking, *Add card* stuck at the bottom where the thumb is, *Move card to…* as a bottom sheet. Red flags: the sidebar toggle and the board ⋯ (where *Add column* lives below 640) are at the top corners, the hardest reach; at Coarse the board name runs into the faces (*Plan* touches *AP*, the open question ADR-051 §10 carried). Dragging a card to another column means hitting the 48px of the next column that peeks in, so Casey will use the sheet instead, which works.
+
+## The brief's Kanban checklist
+
+| Item | Answer |
+|---|---|
+| **Board and column hierarchy** | Clear: name in the bar, columns as panels on a darker canvas, cards white. Two weak points: a column's title (400) is lighter than its cards' titles (500) (L4), and in Dark the column panel barely separates from the canvas (L9) |
+| **Card structure and density** | A strength. Title (up to two lines), then one meta row: the date in words on the left, the assignee on the right. About 10 cards in a column on a 1440 × 900 laptop at Fine, 5 and a peek on a phone at Coarse. Cards with no meta are one line. Linear-class density, warmer |
+| **Status and priority** | Status is the column, by design. **Priority doesn't exist in Phase 1** (ruling 1). Finding only (U8) |
+| **Assignee and labels** | One assignee, as 20px initials in the person's hue, readable. **Labels are a Phase-2 deferral** (PRD §5.2). Finding only (U8) |
+| **Drag-and-drop affordances** | Good. Armed and lifted looks, a dashed landing place, the target column's card area tinted, the source dimmed. Not checkable on stills: the motion. The lifted card grows 2% rather than tilting (ADR-039), which leaves the logo's tilt unused (L1) |
+| **Task creation and editing** | **Creation is not drawn** (U1, P1). Editing is a drawer: fields as rows with pickers opening in place, which is good; the title and description give no sign they are editable at rest (U7) |
+| **Filters, search, navigation** | Navigation is good: a sidebar with your boards, the app opening on your last workspace, the board name in the bar. **No search or filter in Phase 1** (ruling 1). Finding only (U8) |
+| **Empty, loading, interaction states** | The file's best area. Skeletons inside real column panels, six empty flavours, failures with reasons, a read-only banner with *Join board*, a session that ends without losing your place. Weak spot: two empty layouts (U2) |
+| **Responsive and accessibility** | Phones in scope with a real layout (ADR-019); every text pair passes 4.5:1 (first review); dates not by colour alone; a non-drag route for every drag. Weak spots: the identity hues can't be told apart for deuteranopia at sign size (L2), and collapse to near-white in Dark (L3) |
+
+## Findings
+
+**Mark** is filled in at step 4: *fix*, *won't fix* or *discuss*.
+
+### UX
+
+| ID | P | Tag | Finding | Why it matters | Fix | Touches | Mark |
+|---|---|---|---|---|---|---|---|
+| **U1** | **P1** | objective: coverage, H1 | **Adding a card is not drawn.** *Add card* is a row (ADR-037 §4) and ADR-041 says it "takes a title", but no board shows what it turns into: where the field opens, what Enter and Escape do, whether it stays open for the next card, what an empty title does, the 500-character limit | It is the second most frequent action on a board, and journey 1 ends on it. Without a drawing the build will improvise it | Draw the composer on 2.5 and 2.15: a title field in place of the row; Enter adds and keeps the field open; Escape or an empty Enter closes it; the new card shows as pending | extends ADR-037 §4 | |
+| **U2** | P2 | objective: H4, and the action is far from its message | **The workspace empties keep their action in the corner.** 2.3 empty and 2.4 empty are a drawing and one sentence, with *Create workspace* / *Create board* top right. The board empties (2.10) got a title and a button in the stack in ADR-051 (L4); these two didn't | A new account meets both, one after the other, at the moment it most needs to be told what to do | Give both the board empties' stack: drawing, title, sentence, a Primary button | extends ADR-051's L4 fix; reopens ADR-033 §8 | |
+| **U3** | P2 | objective: visual hierarchy | **The board's loudest button is its rarest action.** *Add column* is the board's one plum fill (ADR-037). Adding cards, the daily action, is a quiet grey row. On 2.10 the bar's Primary *Add column* sits beside the stack's Outline one, so the action next to the message is the weaker of the two | The eye goes to the plum button on every visit; Jordan adds a column first | Make the bar's *Add column* an Outline or a ghost button (or move it into the board ⋯, as below 640), and make the 2.10 stack's button the Primary one | reopens ADR-037 (the bar) | |
+| **U4** | P2 | objective: H9 | **An invite to an unknown address is a dead end.** *No CollaboTask account uses this address.* names the problem, not the recovery. Since the product can't send email, the inviter has to tell the person themselves | Riley and every real admin hit this on day one | Add the next step: *Ask them to create an account, then invite them again.* and a *Copy sign-up link* | ADR-042 (the wording) | |
+| **U5** | P2 | objective: H1 | **A teammate's change doesn't say who.** Motion means *a teammate did this* (ADR-018 §8), but nothing names them and nothing remains afterwards. `CARD_MOVED` carries no actor | Live collaboration is the product's core promise, and its only visible trace is a short motion with no name | **A scope decision first**: add `actor_id` to board events (SRS §5, then the backend). Then step 5 can show the face. Ties to the PRD's vision of a stand-up view (*what each person moved yesterday*) | reopens ADR-018 §8's "no actor field"; SRS §5 | |
+| U6 | P3 | objective: H6 | **The card ⋯ is hidden at rest on a pointer.** The column ⋯ is shown at rest (ADR-027); the card's isn't. *Move card to…* lives behind it | The non-drag move is a strength, and it is the least visible thing on a card. Common in the genre (Trello does the same) | Confirm the ⋯ appears with the card's focus look; consider showing it on the hovered and focused card only, as now, but say so in the spec | ADR-037, ADR-051 (card focus) | |
+| U7 | P3 | objective: H6, signifiers | **The drawer's title and description look like plain text.** Pressing turns them into fields (ADR-038 §4); nothing at rest says so, and the hover look isn't drawn | Jordan doesn't know they can be edited | Draw their hover: the field's edge, as the drawer's other fields get | ADR-038 §4 | |
+| U8 | P3 | finding only (ruling 1) | **No search, filter, priority or labels.** On 2.5's ~30 cards scanning works. At 100 it doesn't, and *my cards* is the view people want daily | The brief lists all four; Phase 1 has none | None now. Adding any is a PRD change first | PRD §5.2 | |
+| U9 | P3 | finding only | **No password reset.** Recorded as a Phase-2 deferral (PRD, ADR-021): forgetting a password loses the account | Journey 6 dead-ends for anyone who forgets | None now; already recorded | ADR-021 | |
+| U10 | P3 | objective: H7 | **No keyboard shortcuts for card work** are specified: new card, open, move, assign | Alex's speed. Linear is the model here (reference study) | Specify a small set for the scaffold (e.g. `N` new card in the focused column, `Enter` open, `M` move) | frontend-architecture.md | |
+| U11 | P3 | objective: H3 | **The archived board's screen doesn't say where it went.** 2.12 *This board was archived.* offers *Go to All boards* only | An admin who could restore it isn't told it's under *Archived* | Add *It's under Archived on All boards.* | ADR-038 | |
+
+### Look
+
+| ID | P | Tag | Finding | Why it matters | Fix (or question for step 5) | Touches | Mark |
+|---|---|---|---|---|---|---|---|
+| **L1** | P2 | preference, with a reason: specificity | **What is CollaboTask's own is drawn smallest.** The board's hue is a 4px rail; the people present are 20px initials; a teammate's move has no face; the tilted card is only in the logo; the lifted card grows 2% instead. With the logo covered, 2.5 is any calm Kanban | This is the user's complaint, named. The calm is not the problem; the scale of these four things is | **For step 5**, not a fix here. Each direction should give at least one of them real size: the hue by place, presence on the work, the tilt as the one signature move | ADR-031, -037, -039, ADR-018 §8 | |
+| **L2** | P2 | preference, with a functional reason | **The board's colour doesn't register, and the eight hues are hard to tell apart.** It appears as a 1200 × 4 line, a 12px square, a 4px tile edge. The deep values sit at lightness 29–46; the closest pair is ΔE 19 apart, and for deuteranopia 3.8 (ochre and olive), 8.8 (terracotta and sage) | The hue's job is *which board am I on, at a glance*. Too thin and too close to do it | For step 5: more area (a tinted canvas or bar, not a stripe) and a set spread further in lightness | reopens ADR-017 §3.3, ADR-025, ADR-037 (rail) | |
+| L3 | P3 (Dark doesn't ship in Phase 1, ADR-017 §7) | objective: the hue stops carrying its meaning | **In Dark the board colours all turn near-white.** The rail, tile edges and sidebar squares use `.strong`, which in Dark is each hue's pale value: 6.6–9.8 ΔE from white and 3.6–4.7 from each other (0.6 for deuteranopia). On the Dark exports all four sidebar squares look white | ADR-025 §2 sized `.strong` for contrast against the surface, which it meets (16–18:1); it didn't ask whether the hues stay different | Before Dark ships: a mid-tone per hue for marks, separate from the initials' value | reopens ADR-025 §2 | |
+| L4 | P3 | preference, with a hierarchy reason | **A column's title is lighter than the cards under it.** Column titles are `type.body` 400; card titles 500. ADR-027 accepted this | The group's label is weaker than its members; with grey-on-grey panels, columns read as trays rather than headed lists | Column title at 500 or 600 | reopens ADR-027 (title weight) | |
+| L5 | P3 | preference; on Impeccable's refuse list | **The tile's left rail** is *"a bar down one side of a rounded box"*, which `craft-floor.md` refuses; the probe counts it too (×6, recorded as the user's call) | It is also where the board's hue mostly lives on 2.4, so it ties to L2 | For step 5: a full tint or a leading colour mark instead | reopens ADR-033 §3 | |
+| L6 | P3 | preference | **The state drawings are stock metaphors**: padlock, plug, easel, box, plant pot, hourglass, in a thin line with a faint plum tint that almost vanishes on the grey canvas. Beside the user's own drawings on sign-in they look like a different product | They pass the slop check and fail the specificity test | For step 5 only. Redrawing them was the user's call to leave out of scope (ADR-050); a direction may propose it and suggest the user supply them | ADR-033 §9, ADR-050 §3 | |
+| L7 | P3 | preference | **2.3 Workspaces is the plainest screen**: a heading, a button, four tiles in one row, most of the page empty. Workspaces have no colour, so nothing distinguishes the tiles | It's rarely seen (the app opens on your last workspace, ADR-034), so it ranks low | For step 5: what a workspace looks like, if anything | ADR-033 | |
+| L8 | P3 | preference | **The count chips look like tags.** *11 members*, *6 boards*, *12 cards* are grey filled chips on tiles. They are counts, not controls or labels | A filled chip reads as clickable or as a category | Plain meta text with a separator, as the card's meta row already does | ADR-026, ADR-033 | |
+| L9 | P3 (Dark) | preference | **In Dark, columns barely separate from the canvas.** Near-black panels on black | Dark doesn't ship in Phase 1 | Before Dark ships | ADR-017 §3 | |
+
+**Carried in, not new:** the phone bar at Coarse (ADR-051 §10 question 1) is visible in the exports: *Q3 Launch Plan* touches the first face. And the two grey buttons (question 2). Both go to step 5, as the handoff says.
+
+## What's working (keep these)
+
+1. **Dates and states in words.** *Due tomorrow*, *Overdue · Nov 20*, *Couldn't move "Final pricing sign-off". Someone changed the board at the same time.* No other reference app says a card's state this plainly, and it survives colour blindness and Dark.
+2. **Every move can be said as well as dragged.** *Move card to…* names a column (with its count) and then an exact place, from the card ⋯, the drawer's *Column* field, or a bottom sheet on a phone. The reference study found it the most complete of six apps.
+3. **The states.** Skeletons inside real column panels, a read-only board that tells you how to join, a session that ends and returns you to the same page, failure toasts with a reason, *Undo* after archiving. Journey 4 scores 82%.
+4. **Density without chrome.** About ten cards per column on a laptop, nothing on the bar but the board, no upsell, no AI pill. That is the reference study's *warm, calm and dense* corner, open territory, already half held.
+5. **Honest copy.** *Nobody gets an email, so each person needs a CollaboTask account first.* *Its members will see that you joined.* The voice is plain and specific, and it is the one place the identity already runs through every screen.
+
+## Second opinion: the anti-slop check
+
+*penpot-ai-kit's anti-slop check reads the Penpot shapes for the marks an AI default leaves (violet gradients, glows, glass, a centred hero, an eyebrow label, three identical cards, buzzwords) and scores 0 (decided by a person) to 100 (an AI default). Pass is 35, target 15. It ran read-only; nothing was written to the file.*
+
+| Screen | Probe findings | Counted | Template (0–4) | Signals | Score |
+|---|---|---|---|---|---|
+| 2.1 Sign in | Poppins (inherited from the tokens) | none | 3: the common split sign-in | specific copy | **13**, genuine |
+| 2.3 Workspaces | Poppins (inherited) | none | 3: heading, button, grid of cards | specific copy | **13**, genuine |
+| 2.4 Workspace detail | the tile's left rail ×6 (the user's call, ADR-033), Poppins | none | 2 | product visible, specific copy | **1**, genuine |
+| 2.5 Board | the 4px rail (a page-wide strip, not a card edge: a false hit), Poppins | none | 2: genre convention | product visible, specific copy | **1**, genuine |
+| 2.10 Empty board | the rail, Poppins | none | 3: the stock empty state | specific copy | **13**, genuine |
+
+Score = 25 × template ÷ 4, less 6 for each signal of a person's decision; with no counted tells the tell share is 0.
+
+**Where the two instruments agree and disagree.** They agree with the first review: nothing here is slop. They disagree on what that means. The anti-slop check looks for the *presence* of AI habits, and finds none. Impeccable's specificity test looks for the *presence of the product*, and finds it only at the door. **The design isn't generic because it imitates AI; it's generic because it is careful and anonymous.** That is the gap step 5 has to close, and it can't be closed by removing anything, only by giving the four things in L1 their size.
+
+## Questions for step 5 (directions)
+
+- What if the people working on a board were the most visible thing on it, not the smallest?
+- What if the board's colour were the place you're in (the bar, the canvas), not a stripe under it?
+- The logo already shows a card being picked up. What if the product's drag were that same moment, and the only motion besides a teammate's?
+- Which of these needs the actor in the broadcast (U5), and is that SRS change worth making before the frontend?
+- Can a warmer, denser board stay as calm as ADR-018 asks, with colour that still means something every time?
+
+*Questions skipped for this session: triage is step 4 (handoff), where each finding above is marked.*
+
+## Triage (step 4)
+
+*To be filled in.*
+
+## Directions (step 5)
+
+*To be filled in.*
+
+## Decision (step 6)
+
+*To be filled in.*
