@@ -249,7 +249,40 @@ Score = 25 × template ÷ 4, less 6 for each signal of a person's decision; with
 
 ## Directions (step 5)
 
-*To be filled in.*
+*Written 2026-12-01, session 5. The decision page is [`directions.html`](directions.html), published as a private artifact, <https://claude.ai/artifact/DTLLSjvgERbvxgoxshcNaF>. It has the three directions side by side (with the logo covered), the briefs table, the map, each direction in full (principles, an identity board, the signature move, 2.5, 2.3, 2.4, 2.3 empty and the 404, the phone at Coarse, a usability check and its cost), the new hue set, and the fixes that hold in every direction. Controls switch every mockup between the eight board colours, Light and Dark, and typical, deuteranopic and protanopic vision. Nothing in Penpot changed.*
+
+**What the user brought to this session** (what feels most generic): the board could be any calm Kanban with the logo covered; the board's colour is a 4px line and a 12px square, so every board reads grey; the people are tiny initials and a teammate's move says nothing about who; the tilted card is only in the logo; the sign-in screens feel like CollaboTask and the rest doesn't; the state drawings are stock symbols that don't match the sign-in drawings; 2.3 is the plainest screen; the type has no character. **And three UX points, new at this step:** on 2.4, the unselected *Archived* looks as if it can't be pressed; the sidebar's loading blocks are too big and stack oddly around *All boards*; and *11 members* reads as a count, not as a way to see the team.
+
+### The three directions
+
+| | A · Picked up **(recommended)** | B · Who's here | C · Colour by place |
+|---|---|---|---|
+| **Idea** | The logo's moment, a card just picked up, becomes the product's own; the sign-in's plum room comes inside | The people working are the biggest thing on the board; every change says who | Each board is a place with its own colour |
+| **Grows from** | The mark (ADR-049) | Live collaboration (PRD scope, the sign-in's promise) | The identity hues (ADR-025), openly colourful (ruling 3) |
+| **L1, what gets real size** | The tilted card: your drag and every teammate's move tilt −8°, the logo's angle; a moving-plum ring stays 3 s | The people: faces at 28 with *8 here*, first names on cards, a name tag on every change | The board's colour, everywhere |
+| **L2, the board's colour** | A wash over the canvas; the board's mark is the logo's three cards in its hue | The bar, tinted | The canvas in the hue's ground, the columns tinted, the tile filled |
+| **L5, the tile's rail** | Goes: the three-card mark | Goes: a square | Goes: the whole tile tinted |
+| **L6, state drawings** | Scenes in the user's sign-in style, about eight, the user draws | None: faces where there are people, nothing where there aren't | Made of the product's parts, in the place's colour; Claude can draw them |
+| **L7, a workspace on 2.3** | Its boards' marks (needs each workspace's boards) | Its people's faces (needs each workspace's members) | Its own hue, a lettered square (no data) |
+| **U3, the bar** | *Add column* a quiet button with a plus | *Add column* leaves the bar: the board ⋯ and a column-shaped row at the end | *Add column* Outline |
+| **U5** | Not needed | **Needed** for its signature move | Not needed |
+| **Type** | Titles in the wordmark's voice: 600, deep plum, −0.01em | Names become type | Unchanged; the colour carries it |
+| **Map** | Calm and dense, warmer | Calm and dense, colour from people | Expressive and dense, beside Trello |
+
+**The new hue set (L2, L3), shared by all three.** Eight hues, so `hash(id) % 8` and ADR-042's eight buttons stay: brick, ochre, olive, moss, teal, lake, indigo, mulberry, with plum's angle (298°) left out. Each hue has a tone per job in both themes: mark, tint, ink, wash, ground, column and band. Built in OKLCH, with lightness spread so colours that look alike for red-green colour blindness still differ in lightness, and hues dark in Light are light in Dark. Closest pair of marks, ΔE76 (the critique's measure): **Light 24.2 / deuteranopia 15.5 / protanopia 12.0** (today 19.1 / 3.9 / 7.8); **Dark 26.6 / 15.8 / 13.6**, 32–58 from white (today 3.6 / 0.9 / 1.8, and 6.6–9.8 from white), which answers L3. Every Light mark is 3.5:1 or more on white; every Dark mark 4.8:1 or more on a dark card. **Pale areas can't separate eight hues for colour-blind people** (washes 0.3 apart for deuteranopia), so every direction keeps a full-strength mark beside the area.
+
+**Fixes that hold in every direction** (recommended, each shown with its options on the page):
+- **Active and Archived become tabs**: underline tabs, the current one with a plum underline, the other muted. Options shown: a segmented track, a switch (not recommended). Reopens ADR-033's Segment part.
+- **The members button names where it goes**: *Members* with a people glyph and the count second (A and C); B's version shows three faces and *Members*. Amends ADR-043.
+- **The sidebar's cold load keeps the rows' shape**: a mark-sized square and a text-sized bar per row at the row's real height, the switcher keeps its arrows, and *All boards* looks like the rows around it. Narrows ADR-035.
+- **ADR-051 §10.1: two faces and the seat** on the phone bar, in all three.
+- **ADR-051 §10.2: plum** on *Create board* with a short title and *Invite people* at 390, in all three.
+
+### The recommendation
+
+**A, Picked up, with B's name tag on a teammate's move.** Reasons: it grows from what passes the specificity test (no other app ties its drag to its mark); it keeps ADR-018's rules (motion still means *a teammate did this*, now visible for 3 seconds); it closes the gap the user named between the sign-in and the app (the plum room, the wordmark's titles, the user's drawings on every state screen); every board reads as its own; density and the board's data don't change. **Why not B alone:** at rest it's today's board with bigger faces, and its best piece fits A's arriving card. **Why not C:** strongest at a glance, but it spends ADR-018's colour on a texture that never changes, reads as Trello's move at thumbnail size, and loses most of its colour in Dark. **The name tag needs U5** (SRS §5 and a sixth backend item); without it A still works. **A's own risk:** a pale violet shell is close to a common AI default; if the proof run reads generic, the sidebar tint goes first.
+
+**What A would reopen** (step 7): ADR-017 §3 (canvas always neutral), §3.1 (plum's places), §3.3 and ADR-025 (the hues), ADR-018 §8 and its ledger (moving plum, the tilt), ADR-033 §3 and §9, ADR-034 (sidebar fill, the square), ADR-037 (the strip, the bar), ADR-039 (2% → −8°); extends ADR-049. With the name tag: ADR-018 §8's *no actor field* and SRS §5.
 
 ## Decision (step 6)
 
