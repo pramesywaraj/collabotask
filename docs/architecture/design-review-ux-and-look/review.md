@@ -286,4 +286,70 @@ Score = 25 × template ÷ 4, less 6 for each signal of a person's decision; with
 
 ## Decision (step 6)
 
-*To be filled in.*
+*Decided 2026-12-04, session 6.*
+
+**A, Picked up, with B's name tag, and C's colours on the board itself.** All of A stands except one piece. On the board, the canvas takes C's ground in the board's hue and the columns take C's column tint, with the cards white, as C's 2.5 is drawn. This replaces A's wash rather than adding to it. The app bar and the sidebar stay as A draws them: a white bar and the sign-in's pale plum sidebar, each carrying the board's mark (the logo's three cards, in the board's hue).
+
+| | Taken from | What |
+|---|---|---|
+| **L1, the signature move** | A | Your card tilts −8° when it lifts. A teammate's card arrives tilted and straightens inside the 200ms move, then keeps a moving-plum ring for 3 s on screen. With reduced motion: no tilt, the 110ms cross-fade, and the ring |
+| **The name tag** | B | A teammate's arriving card names who moved it, with their face, in their hue. **Needs U5** |
+| **L2, the board's colour** | **C on the board**, A around it | The canvas in the hue's ground, the columns in its column tint. 2.5 is the reference frame, so this holds wherever the board's canvas shows: its states, 2.14 and 2.15. The bar and the sidebar are A's, with the board's mark; the 4px strip goes |
+| **L5, the tile's rail** | A | Goes. The three-card mark before the name |
+| **L6, state drawings** | A | The user's scenes. Nine are drawn and traced (2026-12-04), in `brand/illustrations/states/`, see below |
+| **L7, a workspace on 2.3** | A | Its boards' marks |
+| **U3, the bar** | A | *Add column* is a quiet button with a plus |
+| **Type** | A | Titles in the wordmark's voice: 600, deep plum, −0.01em; column titles at 600 (L4) |
+| **The new hue set and the five fixes** | all three | As under *Directions*. The ground and column tones were already part of each hue's set |
+
+**What C's ground brings with it.** The directions page names these risks, and they come with the choice:
+- at thumbnail size a board in its own colour reads as Trello's genre;
+- the ground never changes, so on the board ADR-017's *colour is an event, not a texture* is set aside;
+- for some colour-blind pairs two grounds look alike, though the mark and the name still tell the boards apart;
+- in Dark the grounds turn near-black and most of the effect goes. Dark doesn't ship in Phase 1 (ADR-017 §7), and L3/L9 stays a must-fix before it does.
+
+**New with the mix, to look at in the proof run (2.5, step 8):**
+- the pale plum sidebar beside a ground in another hue, such as ochre or olive. If they fight, the directions page's advice stands: drop the sidebar tint first;
+- a name tag in a person's hue on a column tinted in the board's hue, worst when the two are the same hue.
+
+**What step 7 must do:**
+- **U5 is in scope.** Add an `actor_id` to about 16 board messages; the `Broadcast(boardID, event)` port carries none today. Edit SRS §5 first, then it becomes **backend item 6**. This reopens ADR-018 §8's *no actor field*. Without it the tag can't name anyone, but the rest of A works.
+- **Reopen** A's list (above) and what C's ground adds to it: ADR-017 §2 (the near-monochrome board) and ADR-018's colour budget. ADR-017 §3 and §3.3 are on A's list already.
+- **Re-measure on every hue's column tint, in both themes.** Each of these was measured on today's grey column:
+  - the moving-plum ring and the name tag's edge (3:1 for a non-text edge);
+  - the skeleton blocks (ADR-029);
+  - the drop-target tint (ADR-039);
+  - the count chip (ADR-026);
+  - *Add card* and its stuck footer (ADR-037);
+  - the muted text inside a column.
+
+**The state drawings.** The user generated them with ChatGPT in their sign-in style, one per state, the 404 separate from *gone*. *Gone* was redrawn once after a check, because the first version had a dashed outline, which ADR-018 and ADR-039 reserve for the drop placeholder. They were then traced with potrace into one plum path each, like `login.svg`:
+
+| File | For |
+|---|---|
+| `no-workspaces.svg` | 2.3, no workspaces yet |
+| `no-boards.svg` | 2.4, no boards yet |
+| `nothing-archived.svg` | 2.4, nothing archived |
+| `no-columns.svg` | 2.10, an empty board |
+| `private-board.svg` | 2.8, a private board |
+| `didnt-load.svg` | 2.11, didn't load |
+| `gone.svg` | 2.12, gone, and a workspace that can't be opened (U12) |
+| `not-found.svg` | the 404 (U12) |
+| `session-ended.svg` | 2.13, session ended |
+
+`trace.py` beside the PNGs remakes them: potrace `--flat -t 12 -k 0.55 -O 0.4`, cropped to the drawing with 4% of its height on every side, coordinates in whole units. The PNGs are the user's own (1536 × 1024, about 1.1 MB each) and are ignored by git.
+
+**Proposed for step 7, not decided: how they sit on a screen.** The sign-in drawings stay light in Dark (ADR-050). A state drawing sits inside the app, so it gets a plate:
+- **The plate:** 288 × 192 (3:2), radius as a surface. The drawing is inset 16 and fitted by height, so the people come out a similar size on every screen. On 2.13 the plate sits at the form's left edge.
+- **The colours:**
+
+  | | Plate | Drawing |
+  |---|---|---|
+  | Light | `#F4F0FA` | `#6B4E9E` (5.83:1 on the plate) |
+  | Dark | `#C1B9D1`, dimmed so it isn't the brightest thing on screen: 10.47:1 on `#0C0A09`, below the muted text's 13.26:1 | `#4E3878` (5.15:1) |
+
+  These would be `color.illustration-plate` and `color.illustration-drawing`.
+- **In code:** one SVG per drawing, used as a CSS mask on an element filled with the drawing's colour, so it follows the theme; an `<img>` can't. The element is `aria-hidden`, because the title under it says the same thing.
+- **The ADRs this touches:** it supersedes ADR-050 §3's rule 1 (*only on 2.1 and 2.2*) and ADR-033 §9's line rules for state screens, extends ADR-047's `size.illustration`, and retires `color.illustration-ink` and `-tint`.
+
+**Next: step 7**, in a new session: SRS §5 (U5) first, then ADR-052 onward.
