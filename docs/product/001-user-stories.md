@@ -541,6 +541,7 @@ Scenario: Drag a card
   When I drag a card to a new spot or column
   Then it moves immediately for me
   And everyone viewing the board sees it land in the same spot
+  And they can see that I moved it (added 2026-12-04, U5 of the second design review; SRS §5.2 Actor)
 
 Scenario: A move that isn't allowed snaps back
   Given the move is rejected (for example, I've lost access)

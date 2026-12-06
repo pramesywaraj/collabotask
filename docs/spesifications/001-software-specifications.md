@@ -303,19 +303,30 @@ INSERT INTO workspace_members (workspace_id, user_id, role) VALUES ($1,$2,'MEMBE
 
 #### UC-05: List User's Workspaces
 - **API:** `GET /api/v1/workspace` · Auth
-- **Response 200:** array of workspaces with `role` (your role), `member_count`, `board_count` (non-archived), sorted most recent.
+- **Response 200:** array of workspaces with `role` (your role), `member_count`, `boards`, `board_count`, sorted most recent.
+- **`boards`** *(added 2026-12-05; the second design review, [ADR-053](../architecture/adr/adr-053-the-board-in-its-colour.md); not built yet, §9)*: `[{ id, title, background_color }]`, **the active boards you can see** in that workspace, most recent first. *"Can see"* is UC-08's rule, applied to all your workspaces at once: a workspace admin sees every board, anyone else the `WORKSPACE` boards and the `PRIVATE` boards they've joined. It is a slim summary for 2.3's row of board marks, not the board DTO (§6): no counts, no role. One request carries every workspace's marks, so the screen loads or fails as a whole.
+- **`board_count`** = the length of `boards`. *(Changed 2026-12-05.)* It used to count every non-archived board, which told a plain member how many `PRIVATE` boards they couldn't see, against §2.2's 404-hide; and the built query returns `0` (§9).
+- Creating, archiving, unarchiving or deleting a board, and joining or leaving a `PRIVATE` one, changes this list: the client refetches it as well as the board list.
 ```sql
-SELECT w.id, w.name, w.description, w.owner_id, wm.role AS role, w.created_at,
-  COUNT(DISTINCT b.id) FILTER (WHERE b.is_archived = FALSE) AS board_count,
+-- 1. the workspaces (as before, without the board count)
+SELECT w.id, w.name, w.description, w.owner_id, wm.role AS role, w.created_at, w.updated_at,
   COUNT(DISTINCT wm2.user_id) AS member_count
 FROM workspaces w
-INNER JOIN workspace_members wm ON w.id=wm.workspace_id
-LEFT JOIN boards b ON w.id=b.workspace_id
+INNER JOIN workspace_members wm ON w.id=wm.workspace_id AND wm.user_id=$1
 LEFT JOIN workspace_members wm2 ON w.id=wm2.workspace_id
-WHERE wm.user_id=$1
 GROUP BY w.id, wm.role
 ORDER BY w.created_at DESC;
+
+-- 2. every visible active board in those workspaces, in one query (UC-08's predicate)
+SELECT b.workspace_id, b.id, b.title, b.background_color
+FROM boards b
+INNER JOIN workspace_members wm ON b.workspace_id=wm.workspace_id AND wm.user_id=$1
+LEFT JOIN board_members bm ON b.id=bm.board_id AND bm.user_id=$1
+WHERE b.is_archived = FALSE
+  AND (wm.role='ADMIN' OR b.visibility='WORKSPACE' OR bm.user_id IS NOT NULL)
+ORDER BY b.created_at DESC;
 ```
+The usecase groups query 2 by `workspace_id`. Keep the visibility predicate in one place, shared with `getUserBoardsInWorkspace`, so the two lists can't disagree.
 
 #### UC-05b: Get Workspace Detail
 - **API:** `GET /api/v1/workspace/:workspace_id` · Auth · workspace member
@@ -377,20 +388,23 @@ UPDATE workspace_members SET role=$3 WHERE workspace_id=$1 AND user_id=$2 RETURN
 
 ### 4.3 Board Management
 
-> **`background_color` is an identity accent, not a canvas colour.** It renders as the swatch on the
-> board's tile in the board list and as a 4px rail at the top of the board; the board canvas itself is
-> always the neutral surface ([ADR-017](../architecture/adr/adr-017-ui-foundations.md) §3.3). Valid
-> values are the eight identity hues in ADR-017 §3.3. The API validates length only (`min=4,max=8`),
-> so out-of-palette values are accepted — clients map any unrecognised value, including the legacy
-> default, to a palette entry derived from the board id. No backend change is required.
+> **`background_color` names the board's hue, and the hue is now the board's place.** *(Rewritten
+> 2026-12-05 by [ADR-052](../architecture/adr/adr-052-the-direction-and-the-new-hues.md) and
+> [ADR-053](../architecture/adr/adr-053-the-board-in-its-colour.md); this supersedes the 2026-11-24 text of
+> ADR-017 §3.3 and ADR-042.)* On the board the canvas takes the hue's ground and the columns its column
+> tint; elsewhere it is the board's mark (the logo's three cards, in the hue) in the sidebar, the bar, the
+> tile and 2.3's row. Valid values are the eight hues of ADR-052. The API validates length only
+> (`min=4,max=8`), so out-of-palette values are accepted — clients map any unrecognised value, including the
+> legacy default, to a hue derived from the board id. No backend change.
 >
-> **What the app stores** *(added 2026-11-24 by [ADR-042](../architecture/adr/adr-042-the-forms.md))*: each hue's **deep value** from ADR-017 §3.3, as a 7-character hex string —
-> terracotta `#744539`, ochre `#746239`, olive `#627439`, sage `#39744F`, teal `#397472`, steel `#395974`,
-> periwinkle `#394174`, mauve `#74395F`. It names the hue; it is not drawn as is, because a hue's deep and
-> pale values swap with the theme. A stored value is read by **exact match, ignoring case**; anything else,
-> including the legacy `#0079BF`, maps from the board id as above. Create a board always sends one of the
-> eight (the first hue no active board in the workspace uses), so the server's legacy default only applies
-> to boards made by a direct API call. No backend change.
+> **What the app stores:** each hue's **Light mark** value, as a 7-character hex string —
+> brick `#7D3D38`, ochre `#A57543`, olive `#554F01`, moss `#629565`, teal `#1F857C`, lake `#237293`,
+> indigo `#2C4678`, mulberry `#6F3757`. It names the hue; it is not drawn as is, because each hue has a tone
+> per job in each theme (ADR-052 §3). A stored value is read by **exact match, ignoring case**; anything else,
+> including the legacy `#0079BF` and the eight values ADR-042 stored before, maps from the board id. The app
+> is not live, so no real board holds an old value (the user's call, 2026-12-05). Create a board always sends
+> one of the eight (the first hue no active board in the workspace uses), so the server's legacy default only
+> applies to boards made by a direct API call.
 
 #### UC-07: Create Board
 - **API:** `POST /api/v1/workspace/:workspace_id/board` · Auth · **any workspace member**
@@ -632,7 +646,7 @@ Every board-scoped, state-changing mutation writes **one `activities` row** (SRS
 
 ## 5. WebSocket Message Contract
 
-All messages share the envelope `{ "type": "<TYPE>", "payload": { … } }`. Timestamps UTC ISO-8601.
+All messages share the envelope `{ "type": "<TYPE>", "payload": { … } }`. Every **mutation** frame (§5.2, `MEMBER_ADDED` down to `CARD_DELETED`) also carries **`actor_id`** beside `type`: `{ "type": "CARD_MOVED", "actor_id": "<uuid>", "payload": { … } }` (see *Actor* under §5.2). Timestamps UTC ISO-8601.
 
 > **Handshake auth:** the connection is authenticated from the **httpOnly JWT cookie** at upgrade time (ADR-008 / §4.5 UC-18) — there is no auth message. Client→server messages are **only** the two below; all mutations go over REST (§5.1 note).
 
@@ -667,6 +681,13 @@ All messages share the envelope `{ "type": "<TYPE>", "payload": { … } }`. Time
 
 **Broadcast rule:** by default broadcast to all room members **including** the sender (so optimistic clients reconcile against the authoritative payload), except `ACTIVE_USERS` which is sent only to the joiner.
 
+**Actor (added 2026-12-04; U5 of the second design review, `docs/architecture/design-review-ux-and-look/review.md` › *Decision*; not built yet, §9).** Every mutation frame names who caused it, so the board can say which teammate moved a card. This supersedes ADR-018 §8's *"no actor field"* premise; the motion rules there stand.
+- **Where:** `actor_id` sits in the **envelope**, beside `type`, not in `payload`. Payload shapes are unchanged (they reuse the REST DTOs), and one adapter fills the field for all fourteen mutation frame types.
+- **What:** the id of the authenticated user whose REST request produced the frame. A **cascade** frame carries the user whose request started the cascade: the remover for UC-06 / UC-12d, the leaver for UC-06c / UC-10. It is always the same user as the matching `activities.user_id` (§4.6).
+- **Never null on a mutation frame.** Every mutation is a REST request by a signed-in user; there is no system-originated board change in Phase 1.
+- **An id only, not a profile.** The server does no user lookup per broadcast. The client resolves the name and face (§5.3).
+- **Not on** the presence frames (`USER_JOINED`, `USER_LEFT`, `ACTIVE_USERS`: their subject *is* the user) **or on `ACCESS_REVOKED`**: it goes to the one person evicted, and its toast names what they lost, not who did it (ADR-030 §5). Adding it there later is a wording decision first, not a contract fix.
+
 ### 5.3 Client handling (presence & join frames)
 
 The §5.2 Broadcast rule and UC-20 govern how a client reconciles **mutation** frames (dedupe against the authoritative REST response). The **presence / join** frames carry their own client obligations — settled during the step-④ build (ADR-009) and recorded here so the frontend treats them correctly:
@@ -676,6 +697,8 @@ The §5.2 Broadcast rule and UC-20 govern how a client reconciles **mutation** f
 - **`USER_JOINED` / `USER_LEFT` are idempotent deltas.** Adding an already-present user or removing an absent one is a no-op. Their ordering relative to the snapshot is **not** guaranteed (third-party joins race) — the `ACTIVE_USERS` snapshot is the source of truth.
 - **A client may receive `USER_JOINED` for itself** on its own 0→1 join (self-echo). It is an idempotent no-op — relevant only to suppress a self "joined" toast (`user.id == self`).
 - **Presence frames carry the user profile inline** — `ACTIVE_USERS.users[]` and `USER_JOINED.user` each hold `{id,name,avatar_url}`, enriched server-side (ADR-014). Render presence straight from the frame; do **not** look the user up in the board roster (a workspace-visible watcher or break-glass admin may be connected without being a board member). `USER_LEFT` carries only `user_id` — match it against the present set by ID.
+- **Resolving a mutation frame's `actor_id`** (§5.2 *Actor*): look it up in the present set first (its profiles come inline, so a break-glass admin who is not on the roster resolves), then in the board roster, then in profiles seen earlier in the session (an actor who moves a card and closes the tab sends `USER_LEFT` right after). **If it still doesn't resolve, apply the change without naming anyone** — the change itself is never held back for a name.
+- **`actor_id == self` is your own change**, from this tab or another one: it never gets a teammate's treatment (no name tag). It doesn't replace UC-20's dedupe against the REST response; it only answers *who*.
 
 ---
 
@@ -685,7 +708,7 @@ The §5.2 Broadcast rule and UC-20 govern how a client reconciles **mutation** f
 | --- | --- |
 | **User** | `id, email, name, avatar_url, system_role` |
 | **AuthResult** | `user{…}, token` |
-| **Workspace** | `id, name, description, owner_id, role, member_count, board_count, created_at, updated_at` |
+| **Workspace** | `id, name, description, owner_id, role, member_count, board_count, created_at, updated_at`; the list (UC-05) adds `boards:[{id,title,background_color}]` *(not built yet)* |
 | **Board** | `id, workspace_id, title, description, created_by, is_archived, background_color, visibility, user_role, access_status, member_count, card_count, created_at, updated_at` *(visibility, card_count = NEW; list view omits `members`, and detail omits `members` when PRIVATE + not-joined)* |
 | **Self-join result** | `joined` (bool), `message?` (present only when already a member) |
 | **Column** | `id, board_id, title, position, created_at, updated_at` |
@@ -761,6 +784,10 @@ The §5.2 Broadcast rule and UC-20 govern how a client reconciles **mutation** f
 **✅ RESOLVED (P2) — Two sources of truth for board ownership:** ~~owner is implied by both `boards.created_by` and a `board_members(BOARD_OWNER)` row~~ — `board_members.role` is now the **sole** ownership authority (ADR-006). `created_by` is a historical-creator trace only; the `canAdministerBoard()` proxy check and the `leave_board` creator guard have been replaced with role-based checks as part of UC-12e.
 
 **🟡 P1 — Password rules not enforced on the server (ADR-032, 2026-11-21):** `RegisterRequest.Password` is `required,min=8`. UC-01 now requires length + uppercase + lowercase + number + symbol, checked identically in the browser and the server (a browser-only rule protects nothing — the API is public). Same pass: return 400, not 500, for a password bcrypt cannot hash (over 72 bytes). Login is unchanged.
+
+**🔵 P2 — Mutation frames carry no actor (§5.2 *Actor*, 2026-12-04):** the `Broadcaster` port is `Broadcast(boardID, event)` and the adapter's envelope is `{type, payload}`, so no frame says who caused it. Thread the requesting user's id from every call site into the port (a parameter on `Broadcast`, or a field every `Event` carries, whichever the build prefers) and have the adapter write `actor_id` into the envelope. `BroadcastClearedCards` and the workspace cascade's `MEMBER_REMOVED` fan-out take the remover's or leaver's id. Additive on the wire, and no client exists yet, so nothing breaks. Needed before the board page's teammate name tag is *built*, not before it is drawn.
+
+**🟡 P1 — The workspace list's `board_count` is always `0`, and the list carries no boards (UC-05, 2026-12-05):** `getUserWorkspacesQuery` selects `0::bigint AS board_count`, so 2.3's tiles would read *0 boards*. Found while settling the second design review; not recorded before. Fix it with UC-05's new contract in one pass: add the second query (every visible active board in the user's workspaces, UC-08's predicate shared rather than copied), group it by workspace into `boards: [{id,title,background_color}]`, and set `board_count` to its length. Needed before 2.3 is *built*.
 
 **🔵 P2 — Transaction boundaries:** ensure create-board and create-workspace wrap their multi-insert in a single transaction (avoid orphaned rows on partial failure).
 
