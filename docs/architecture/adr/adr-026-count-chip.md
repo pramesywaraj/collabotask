@@ -1,6 +1,6 @@
 # ADR-026: The Count Chip
 
-- **Status:** Accepted
+- **Status:** Accepted — **No longer on tiles, by [ADR-053](adr-053-the-board-in-its-colour.md)** §6 (2026-12-06): tile counts are plain `type.meta` text. The column header keeps the chip.
 - **Date:** 2026-11-20
 - **Scope:** The count chip's fill, height and side padding, as three tokens (four entries), and the Count chip part's build. **Extends [ADR-017](adr-017-ui-foundations.md) §9 and supersedes nothing.** §3.4 measured `--muted-foreground` against this chip, but §9 never gave the chip a variable of its own. The code gains one CSS variable, `--chip`.
 

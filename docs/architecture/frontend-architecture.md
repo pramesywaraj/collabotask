@@ -86,6 +86,8 @@ src/
   <link rel="manifest" href="/manifest.webmanifest">
   ```
   The manifest lists `icon-192.png` and `icon-512.png` (`"purpose": "any"`), and `icon-512.png` again with `"purpose": "maskable"`.
+- **`shared/components/BoardMark.tsx`** ([ADR-053](adr/adr-053-the-board-in-its-colour.md) §2) is the logo's straight mark, three `<rect>`s, in a board's `.mark` tone. It takes a hue and a size: 16 in the sidebar's rows and on 2.3's workspace tiles, 20 in the board's bar and on board tiles. It is `aria-hidden`. It replaces the sidebar's square, the tile's rail and the strip under the bar.
+- **The state drawings** ([ADR-055](adr/adr-055-the-state-drawings-and-their-shape.md)) are nine React components made from `brand/illustrations/states/*.svg` once `shapes.py --write` has added each one's shape. Each is an inline SVG, 288 × 192, with two paths: the shape in `var(--illustration-shape)`, then the drawing in `var(--illustration-drawing)` with `fill-rule="evenodd"`. `aria-hidden`, because the title under it says the same. They are not `<img>`s, because both colours follow the theme. The sign-in drawings stay `<img>`s, light in both themes (ADR-050).
 - **`logo.svg`, `logo-dark.svg` and `logo-mono.svg`** have the name outlined, so they need no font. They are for places outside the app: the README, emails, a link preview. The app itself uses `Logo.tsx`.
 
 ## The sign-in screens: a split from 1024 up
@@ -122,7 +124,10 @@ routes/
       workspaces.$wsId._index.tsx                   → /workspaces/:wsId  (2.4)
       workspaces.$wsId.boards.$boardId.tsx          → /workspaces/:wsId/boards/:boardId
       workspaces.$wsId.boards.$boardId.cards.$cardId.tsx  → card detail modal over board
+  not-found.tsx                  → *  (the 404, signed in or not — ADR-057 §9)
 ```
+
+**Two screens replace silent redirects** ([ADR-057](adr/adr-057-the-other-ux-fixes.md) §9). An address the app doesn't have renders `not-found.tsx`, the catch-all, outside `_authenticated`, so a typo before sign-in doesn't send you to *Sign in* first; its *Go to your workspaces* does that if needed. A workspace whose detail is refused (403 or 404) renders *This workspace can’t be opened.* as the workspace layout route's error element, in 2.3's frame with no sidebar, instead of redirecting. Both use the state stack and ADR-055's drawings. **2.4's tab is in the URL**: `?view=archived` selects *Archived*, so 2.12's *See archived boards* can link to it (ADR-057 §8).
 
 **The sidebar's layout route** (`workspaces.$wsId.tsx`, [ADR-034](adr/adr-034-side-menu.md)) wraps 2.4 and the board, so the sidebar stays mounted as you move between them. When it opens, it writes the remembered workspace to `localStorage`, keyed by user id. 2.3 is `workspaces._index.tsx`, so it sits outside that layout and has no sidebar.
 
@@ -229,14 +234,20 @@ On a failure the dialog stays open with its button back at rest, and the error i
 
 **Forms** ([ADR-042](adr/adr-042-the-forms.md)). One `FormFrame` component renders a shadcn `Dialog` from 640 up (448 wide, no close button, `onInteractOutside` prevented, so pressing outside does nothing) and a full-height `Sheet` below, with *Close* in its head and one full-width button. Escape, *Cancel* and *Close* close it without asking. Every form follows the same rules:
 - **Trim every value before checking it and before sending it.** The server doesn't trim names or titles, so two spaces would pass a 2-character minimum.
-- **A minimum length is checked as you type; a missing value on submit.** The Primary button's *not satisfied* look comes from the same check. Fields stop at 255 characters (names, titles) and 1,000 (descriptions), so a too-long error never shows.
+- **A minimum length is checked as you type; a missing value on submit.** The Primary button stays plum at rest and pressing runs the checks ([ADR-057](adr/adr-057-the-other-ux-fixes.md) §11); the *not satisfied* look is left only on *Delete workspace*'s typed confirmation. Fields stop at 255 characters (names, titles) and 1,000 (descriptions), so a too-long error never shows.
 - **A server failure is the `Form message`**, the last line above the buttons, and every value is kept. 403 after a role change has its own wording.
 - **Creating puts you inside what you made**: after *Create workspace*, `/workspaces/:newId`; after *Create board*, the new board.
 - **Board settings sends only what changed** (UC-12b's PATCH). Nothing changed closes the form with no request.
 
-**A board's colour** ([ADR-042](adr/adr-042-the-forms.md) §9; SRS §4.3). `background_color` stores the hue's deep value (`#744539` … `#74395F`). `hueFromBoard(board)` reads it by case-insensitive exact match and otherwise falls back to the hue derived from the board id. Create a board starts on `firstFreeHue(boards)`, the first hue in ADR-017 §3.3's order that no active board in the workspace uses (terracotta when all are used), computed from the board list the page already holds.
+**A board's colour** ([ADR-052](adr/adr-052-the-direction-and-the-new-hues.md) §3–§6, [ADR-053](adr/adr-053-the-board-in-its-colour.md); SRS §4.3). Eight hues (brick … mulberry), each with five tones per theme: `mark`, `tint`, `ink`, `ground`, `column`, in one TypeScript constant. `background_color` stores the hue's **Light mark** (`#7D3D38` … `#6F3757`). `hueFromBoard(board)` reads it by case-insensitive exact match and otherwise falls back to the hue derived from the board id; there is no table of older values. Create a board starts on `firstFreeHue(boards)`, the first hue in ADR-052's order that no active board in the workspace uses (brick when all are used), computed from the board list the page already holds. **The board route sets `--board-canvas` and `--board-column`** on its root element to the hue's `ground` and `column` for the current theme, so every surface that reads them follows; `:root`'s neutral values are the fallback while the hue isn't known. People keep `hash(id) % 8`, with `tint` and `ink`.
 
-**Inviting people** ([ADR-042](adr/adr-042-the-forms.md) §12–§13; UC-04). One malformed address makes the server fail the whole batch with a 400, so the address field splits input on commas, semicolons, spaces and new lines, lower-cases and trims each address, drops repeats, and checks each one as it becomes a chip. *Invite* is not satisfied while any chip is invalid or none exist. The 200 answer has a row per address. Added and already-a-member addresses leave the field, while addresses with no account stay as chips. A polite live region announces *2 of 4 added to Product Team.*
+**The workspace list carries its boards** ([ADR-053](adr/adr-053-the-board-in-its-colour.md) §6; SRS UC-05, backend item 7). `['workspaces']` holds `boards: [{id, title, background_color}]` per workspace, for 2.3's row of board marks, and `board_count` is its length. So creating, archiving, unarchiving or deleting a board, and joining or leaving a private one, invalidate `['workspaces']` as well as `['boards', wsId]`, in the same `onSettled`.
+
+**Adding a card** ([ADR-056](adr/adr-056-the-card-composer.md)). *Add card* becomes one `CardComposer` per column. Which column's composer is open, and each column's unsent draft (title, due date, assignee), sit in the board's Zustand store: opening another column's composer closes the first and keeps its draft if it isn't empty, until the page changes. Enter sends one UC-14 request with the optional `assigned_to` and `due_date`, through the optimistic path above, at the column's end; the composer then closes and focus returns to *Add card*. A failure restores the composer with everything in it. The field has `maxlength="500"`, a count shows from 450, and the value is trimmed before sending. The pickers are the drawer's (ADR-041), in a `Popover` from 640 up and a `Sheet` below.
+
+**Keys on the board** ([ADR-057](adr/adr-057-the-other-ux-fixes.md) §7). One `useBoardKeys` hook: `N` opens the composer in the focused column, `Enter` opens the focused card, `M` opens *Move card to…*, `Esc` closes the innermost picker, composer or drawer. The letters act only while a card or a column has focus and never inside a text field (WCAG 2.1.4). Each element declares its key with `aria-keyshortcuts`.
+
+**Inviting people** ([ADR-042](adr/adr-042-the-forms.md) §12–§13; UC-04). One malformed address makes the server fail the whole batch with a 400, so the address field splits input on commas, semicolons, spaces and new lines, lower-cases and trims each address, drops repeats, and checks each one as it becomes a chip. *Invite* stays plum at rest; pressing it while any chip is invalid or none exist shows the field's message instead of sending (ADR-057 §11). The 200 answer has a row per address. Added and already-a-member addresses leave the field, while addresses with no account stay as chips. A polite live region announces *2 of 4 added to Product Team.* Under the last row with no account sit *Ask them to create an account, then invite them again.* and *Copy sign-up link*, which writes `${origin}/register` with `navigator.clipboard.writeText` and reads *Copied* for two seconds (ADR-057 §5).
 
 **Adding a column** ([ADR-042](adr/adr-042-the-forms.md) §14; UC-13). *Add column* appends a client-only draft column, scrolls the board to it, and focuses its header field. Enter, or blur with a name, calls UC-13, and the server's column replaces the draft. Escape, or blur when empty, drops it. No dialog is involved.
 
@@ -276,6 +287,14 @@ ACCESS_REVOKED
      — or to /workspaces when reason is removed_from_workspace (ADR-030 §6)
   → toast naming the reason (wordings: ADR-030 §5)
 ```
+
+**Who made the change** ([ADR-054](adr/adr-054-the-move-and-the-name-tag.md); SRS §5.2 *Actor*, §5.3; backend item 6). Every mutation frame carries `actor_id` beside `type`. The applier ignores it; the handler then:
+- **does nothing more when `actor_id` is you**, on this tab or another. The card still moves if its position changed, as before;
+- **resolves the name** from `wsStore.presence`, then `['board-members', boardId]`, then profiles seen this session. With no match the change is applied without a name;
+- **for `CARD_MOVED` and `CARD_CREATED` only**, marks the card in a small map keyed by card id: the −8° arrival, the `--moving` ring and the name tag. The 3 seconds count only while the card is in view and the tab is in front (`IntersectionObserver`, `document.visibilityState`); then the tag shrinks to the face for a minute. One tag per card, the newest wins, at most three full tags. More than three cards in one second skip the tilt;
+- **announces** the move or the new card in one polite live region (*Maya moved “X” to Done.*), with one summary for a burst of more than three in a second.
+
+Cascade frames (cards unassigned because their person left) carry the remover or the leaver as `actor_id`, but get no tag. Presence frames and `ACCESS_REVOKED` carry no actor.
 
 Event applier functions (`applyCardMove`, `applyCardUpdate`, etc.) are **pure functions** — same input, same output. Both the optimistic update and the WS handler reuse them.
 
@@ -335,3 +354,4 @@ No new state primitives needed unless the data has no REST equivalent (presence-
 - [ADR-034](./adr/adr-034-side-menu.md) — the sidebar on 2.4 and the board (the shared layout route, the `/` redirect to the last workspace, the persisted open state)
 - [ADR-042](./adr/adr-042-the-forms.md) — the forms (one `FormFrame`, trimming and validation, the stored board colour, the invite batch, the draft column)
 - [ADR-043](./adr/adr-043-the-lists.md) — the lists (the eight-row cap, `PersonRow`, adding one person at a time, the roster patches, the presence popover)
+- [ADR-052](./adr/adr-052-the-direction-and-the-new-hues.md) to [ADR-057](./adr/adr-057-the-other-ux-fixes.md) — the second design review: the new hues and what is stored, the board in its colour and `BoardMark`, the move and the name tag (`actor_id`), the state drawings, the card composer, the tabs, keys and the 404

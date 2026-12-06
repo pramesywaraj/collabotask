@@ -1,6 +1,6 @@
 # ADR-025: Identity Hues as Design-File Tokens
 
-- **Status:** Accepted — **§4's circle colour for Muted and Unknown superseded by [ADR-031](adr-031-presence-cluster.md)** (2026-11-20): `color.muted` cannot be seen on the white app bar, so both circles are `color.avatar-neutral`. The appearances, their content and every hue stand as written.
+- **Status:** Accepted — **§1 and §2 superseded by [ADR-052](adr-052-the-direction-and-the-new-hues.md)** (2026-12-06): `.subtle` / `.strong` become five tones per hue (`.mark`, `.tint`, `.ink`, `.ground`, `.column`), 80 entries, with no swap by theme. The Avatar takes `.tint` and `.ink`. **§4's circle colour for Muted and Unknown superseded by [ADR-031](adr-031-presence-cluster.md)** (2026-11-20): `color.muted` cannot be seen on the white app bar, so both circles are `color.avatar-neutral`. The appearances, their content and every hue stand as written.
 - **Date:** 2026-11-20
 - **Scope:** The Penpot design file only. The 16 identity colours of [ADR-017](adr-017-ui-foundations.md) §3.3 become 32 token entries that follow the `Theme` switch; `size.card-avatar` is renamed `size.avatar`; and the Avatar part's appearances are fixed, including the no-name fallback inventory §1.5 left open. **Supersedes [ADR-020](adr-020-design-tool-penpot.md) §3's second exclusion, the identity palette, and nothing else.** The code is untouched: ADR-017 §9's rule that the palette lives in a TypeScript constant stands as written.
 

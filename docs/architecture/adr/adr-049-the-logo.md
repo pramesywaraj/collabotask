@@ -1,6 +1,6 @@
 # ADR-049: The Logo — Three Cards Make a C
 
-- **Status:** Accepted — **§7 drawn, and §8's fourth look added, after acceptance** (later on 2026-11-28):
+- **Status:** Accepted — **Extended by [ADR-053](adr-053-the-board-in-its-colour.md) and [ADR-054](adr-054-the-move-and-the-name-tag.md)** (2026-12-06): the straight three-card mark, in a board's hue, is every board's mark, and the tilted card is the product's move. **§7 drawn, and §8's fourth look added, after acceptance** (later on 2026-11-28):
   - the `Logo` part's `Sidebar lockup` look (147 × 28)
   - the lockup in all five `Sidebar` looks' top rows, after the toggle. All 48 copies followed: 1 on Account, 14 on Workspaces, 33 on the Board pages
   - the full lockup on the left of 2.3's six app bars, where *CollaboTask* was

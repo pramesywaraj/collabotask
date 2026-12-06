@@ -1,6 +1,6 @@
 # ADR-047: Illustrations Are 192 Wide, Not 128
 
-- **Status:** Accepted
+- **Status:** Accepted — **The box becomes 288 × 192, and the 2px line goes, by [ADR-055](adr-055-the-state-drawings-and-their-shape.md)** (2026-12-06). `size.illustration` 192 stays as the box's height.
 - **Date:** 2026-11-27
 - **Scope:** The size of the empty-state and failure drawings, and what has to follow from it. It settles:
   - `size.illustration` goes from 128 to **192**

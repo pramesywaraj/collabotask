@@ -1,6 +1,6 @@
 # ADR-050: Login and Register — a Split Screen, With a Drawing of the Team on Each
 
-- **Status:** Accepted, and drawn on 2.1 and 2.2 the same day (2026-11-29). **§1's centring and §2's headline size changed by [ADR-051](adr-051-design-review-outcome.md)** (2026-11-30): both sides start at `spacing.auth-top` 136, and the headline is `type.title`. The binding check on both boards reports only the expected `Name`, at 20. All four Theme × Density combinations were looked at in exports, and the file was left in Light + Fine.
+- **Status:** Accepted — **§3's rule 1 widened by [ADR-055](adr-055-the-state-drawings-and-their-shape.md)** (2026-12-06): the user's style also reaches the state screens. 2.1 and 2.2 don't change., and drawn on 2.1 and 2.2 the same day (2026-11-29). **§1's centring and §2's headline size changed by [ADR-051](adr-051-design-review-outcome.md)** (2026-11-30): both sides start at `spacing.auth-top` 136, and the headline is `type.title`. The binding check on both boards reports only the expected `Name`, at 20. All four Theme × Density combinations were looked at in exports, and the file was left in Light + Fine.
 - **Date:** 2026-11-29
 - **Scope:** boards 2.1 Login and 2.2 Register, from 1024 up. It settles:
   - **the split**: a 560 form column, with a picture side filling the rest
