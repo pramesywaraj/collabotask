@@ -353,3 +353,51 @@ Score = 25 × template ÷ 4, less 6 for each signal of a person's decision; with
 - **The ADRs this touches:** it supersedes ADR-050 §3's rule 1 (*only on 2.1 and 2.2*) and ADR-033 §9's line rules for state screens, extends ADR-047's `size.illustration`, and retires `color.illustration-ink` and `-tint`.
 
 **Next: step 7**, in a new session: SRS §5 (U5) first, then ADR-052 onward.
+
+## Record (step 7)
+
+*Session 7, 2026-12-04.*
+
+**Done first, upstream of the ADRs:**
+- **SRS §5 (U5):** every mutation frame carries `actor_id` in the envelope, beside `type`: an id only, never null, the cascade's starter for a cascade frame, and absent from presence frames and `ACCESS_REVOKED`. §5.3 says how the client resolves it (the present set, then the roster, then profiles seen this session; otherwise the change is applied without a name) and that `actor_id == self` gets no name tag. §9 records it, and it is **backend item 6** in CLAUDE.md.
+- **US-15** gains *And they can see that I moved it*.
+
+**Six questions, answered by the user the same day.** Two of my recommendations changed after the user's questions:
+
+| # | Question | Answer | Recommendation taken? |
+|---|---|---|---|
+| 1 | The plate behind the state drawings | **Asked to see an example first**: [`plate-example.html`](plate-example.html), published as a private artifact, <https://claude.ai/artifact/8QWWizf6myVZMzso11WriA>. It shows the three options (the plate; no plate with the line turned light in Dark, which reads as a photo negative; no plate, Light only, the plum line at 3.02:1 on near-black), the plate on every board colour beside a plate in the board's column tint (Light only: in Dark that tint is near-black), all nine drawings, 2.13 and a phone | **Settled 2026-12-05 (round 3, below): Cloud at Smoother, in plum** | no: Cloud yes, but Smoother over the recommended Smoothest; plum as recommended |
+| 2 | The moving-plum ring is 2.55:1 on the new column tints and 2.86:1 on the white card, short of 3:1 | **`#9475CC` in Light** (3.70 on the card, 3.30 on the faintest column, 1.77 against the focus plum); Dark keeps `#A78BD9` (5.3:1 or better). A token, `color.moving`, also used by the dashed landing place. The logo keeps `#A78BD9` | yes |
+| 3 | The name tag's life, and which changes get one | **B's rule**: the tag and the ring stay for 3 s *on screen* (in view, tab in front), then the tag shrinks to the face for a minute, then goes. One tag per card, the newest wins, at most three full tags at once. **Only moves and new cards** (*Maya moved this*, *Maya added this*); no tag on edits, deletes or cascade frames. The screen reader hears the move; a burst of more than three cards in a second gets one summary | yes |
+| 4 | Where 2.3 gets each workspace's board colours | **The user's version, over my recommendation** (the browser fetching each workspace's board list): the workspace list carries a slim `boards: [{ id, title, background_color }]`, only the active boards you can see, and `board_count` becomes that list's length. One request, all or nothing, and the count can't reveal a private board you haven't joined (§2.2's 404-hide). The visibility rule is reused from `getUserBoardsInWorkspace` across all your workspaces at once, not copied. Creating or archiving a board refreshes the workspace list too. SRS UC-05 is edited first; one backend item | no: the user's own, after asking which is more robust |
+| 5 | Boards that already store an old hue | **Just the new values, no lookup**, the user's point: the app isn't live, so no real board holds an old value. Unknown values fall back to the board id, as today. SRS §4.3 gets the new eight | changed after the user's question (I had recommended reading the old eight as their new hues) |
+| 6 | How many ADRs | **Six**: 052 the direction and the hue set, 053 the board in its colour, 054 the move and the name tag, 055 the drawings and their plate, 056 the composer, 057 the other UX fixes | yes |
+
+**Question 1, round 2 (same day).** The user found the plate too plain and asked for an abstract shape with many curves that follows the drawing and covers all of it. The page was rebuilt (same artifact, republished): five looks side by side (the plate, **Hug**, **Cloud**, **Pebble**, **Layered**), each computed from the drawing in headless Chrome: blur the silhouette (r1), keep everything above threshold t1 or under a line, blur again (r2) and threshold at t2, trace the outer edge, simplify, smooth with Catmull-Rom. Settings at a 360px drawing height: Hug 12 / 0.05 / 9 / 0.5; Cloud 24 / 0.04 / 16 / 0.3; Pebble 38 / 0.04 / 26 / 0.28. Coverage: Hug and Cloud 99.5% or more on every drawing; Pebble down to 97.4%, at the floor lines' ends. The shapes are stored in the page's data. The shape is `#E9E1F5` / `#C1B9D1` (5.16:1 / 5.15:1 under the drawing). **Recommended: Cloud**, with Pebble's setting for 2.10's whiteboard, where Cloud leaves a notch. Awaiting the user's pick.
+
+**Round 3, 2026-12-05: the user asked for smoother outlines.** Two smoother levels were added beside the first, switched on the page (*As before*, *Smoother*, *Smoothest*). The traced edge is averaged along its length (a Gaussian of σ px) and its points re-spaced evenly every *step* px before the curves are drawn. Where that would pull the edge off a line, t2 is lowered by 0.05 at a time until the filled shape covers 99.7% of the drawing, or t2 reaches 0.06. Settings (r1 / t1 / r2 / t2 / σ / step): Smoother: Hug 12 / 0.05 / 10 / 0.45 / 7 / 14, Cloud 24 / 0.04 / 18 / 0.30 / 12 / 20, Pebble 38 / 0.04 / 26 / 0.28 / 16 / 26. Smoothest: Hug 14 / 0.05 / 14 / 0.40 / 12 / 22, Cloud 26 / 0.04 / 24 / 0.28 / 20 / 30, Pebble 40 / 0.04 / 32 / 0.26 / 26 / 38. At Smoothest, Cloud covers 99.7% or more of every drawing and Pebble 98.4% at worst (2.10's floor line). Shapes are 1–2 KB each. **Recommended now: Cloud at Smoothest**; at that level 2.10's notch is a gentle dip and needs no setting of its own.
+
+**The user's pick, 2026-12-05: Cloud at Smoother, in plum** (the shape stays `#E9E1F5` / `#C1B9D1` on a board's coloured ground; the column-tint variant is dropped). At Smoother, Cloud covers 99.7% or more of every drawing; on 2.10 the dip under the whiteboard is a little deeper than at Smoothest, to be looked at in the proof run. The plate (288 × 192 rectangle) is replaced: the box stays 288 × 192, the drawing 160 tall, the shape around it.
+
+**Found while answering question 4:** the workspace list's `board_count` is hard-coded to `0` (`collabotask-backend/internal/repository/postgres/workspace_queries.go`, `getUserWorkspacesQuery`), though SRS UC-05 says it counts active boards. A bug not recorded before. It is fixed by question 4's backend item. The SRS's own `board_count` also counted private boards a plain member can't see, which question 4's answer corrects.
+
+**The ADRs, written 2026-12-06** (the user approved six at question 6):
+
+| ADR | Records |
+|---|---|
+| [ADR-052](../adr/adr-052-the-direction-and-the-new-hues.md) | The direction, its accepted risks, a map of which ADR records what, and the eight hues with five tones each (80 tokens in place of 32), stored as their Light mark |
+| [ADR-053](../adr/adr-053-the-board-in-its-colour.md) | The board in its ground and column tint, the board's mark, the pale plum sidebar, titles at 600 in deep plum, column titles at 600, plain counts, 2.3's row of marks, *Add column* as a Ghost button, and the re-measure on the coloured columns |
+| [ADR-054](../adr/adr-054-the-move-and-the-name-tag.md) | The −8° lift, a teammate's tilted arrival, the 3 s `color.moving` ring, the name tag and its life, reduced motion, and the announcements |
+| [ADR-055](../adr/adr-055-the-state-drawings-and-their-shape.md) | The nine drawings, the 288 × 192 box, the computed shape, its two colour tokens, and the inline SVG |
+| [ADR-056](../adr/adr-056-the-card-composer.md) | The composer's rules from `u1-card-composer.html`, plus the count from 450 and one composer at a time, which keeps the first's draft |
+| [ADR-057](../adr/adr-057-the-other-ux-fixes.md) | Tabs, *Members*, the sidebar's loading rows, U2, U4, U7, U10, U11, U12, two faces on the phone bar, plum on the two buttons, and the token total: **241 → 300** |
+
+**Calls I made while writing, for the user to overrule:**
+- **The dashed landing place keeps stone-600**, not `color.moving` as question 2 said. **Confirmed by the user, 2026-12-06.** On the drop-target tint the moving plum measures **2.48:1** in Light, under the 3:1 a shape needs; stone-600 is 5.12 (ADR-054 §3). The plum outline would need a lighter drop-target tint.
+- **The board's mark at two sizes**, 16 and 20. The directions page drew 16, 18, 20 and 22 (ADR-053 §2).
+- **The drop-target tint stays grey** on the coloured columns, 1.33 to 1.34 (ADR-053 §9). The hue's ground would hide the column's outline under the card you carry.
+- **In Dark `color.moving` is the focus ring's colour**; they differ only in the focus ring's gap. Checked before Dark ships (ADR-054 §3).
+- **2.4's empty wordings shortened to titles**, *No boards here yet.* and *Nothing archived.*, each with a new sentence (ADR-057 §4).
+- **The tabs' hover darkens the words**, since a tab has no edge for the edge ladder (ADR-057 §1).
+
+`shapes.py` (with `shapes.html`, beside `trace.py`) reproduces the page's Cloud-at-Smoother shapes exactly. `--write` puts each shape into its drawing's SVG; it runs at step 8, after the proof run.
