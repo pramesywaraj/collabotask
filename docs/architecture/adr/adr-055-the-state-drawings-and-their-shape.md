@@ -1,6 +1,6 @@
 # ADR-055: The State Drawings, and the Shape Behind Them
 
-- **Status:** Accepted (2026-12-06). **Not drawn yet**: step 8 places the nine drawings. The shapes are made and checked (§4), but not yet written into the drawing files.
+- **Status:** Accepted (2026-12-06). **§1's table widened by [ADR-060](adr-060-drawings-on-the-workspace-load-failures.md)** (2026-12-08): `didnt-load.svg` is also on 2.3's and 2.4's load failures. **Not drawn yet**: step 8 places the nine drawings. The shapes are made and checked (§4), but not yet written into the drawing files.
 - **Date:** 2026-12-06
 - **Scope:** the drawings on the empty, failed and gone screens, how they sit on a screen, and their colours. Chosen in the second design review ([ADR-052](adr-052-the-direction-and-the-new-hues.md) §1, the critique's L6). It **supersedes** or **narrows** these, and nothing else in them:
   - [ADR-033](adr-033-workspace-screens.md) §8's size and colours, and all of §9's rules, **for the state screens**: the drawings are the user's scenes, filled, not drawn in lines
