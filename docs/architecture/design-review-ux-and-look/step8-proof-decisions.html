@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proof run decisions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a decision sheet for one person, calm and exact
+   IDEA the design file's own review row: each option drawn at real size, the pick marked like a chosen swatch
+   PICTURE crops of 2.5 Board in olive, at 1:1, one per option
+   COLOUR the product's own: white, stone ink, plum for the pick; the mocks carry the board's olive
+   TYPE Poppins throughout, as in the app
+   LAYOUT title and links, then one band per point, options side by side, recommendation first; stacks below 600 */
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#141118);--ink:light-dark(#1C1917,#ECE8F2);--mute:light-dark(#57534E,#B4AEBF);--line:light-dark(#E7E5E4,#2E2838);--plum:light-dark(#6B4E9E,#B9A2E3);--panel:light-dark(#FAF9FB,#1B1722)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:40px 0 16px}
+h1{font-size:clamp(30px,4vw,40px);line-height:1.1;letter-spacing:-.02em;font-weight:600;margin:0 0 12px;color:light-dark(#3B2F57,#D6C7EE)}
+.lede{max-width:70ch;margin:0;color:var(--mute)}
+.lede b{color:var(--ink);font-weight:500}
+.links{display:flex;gap:6px;overflow-x:auto;padding:16px 0;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.links a{flex:none;font-size:14px;color:var(--ink);text-decoration:none;padding:6px 12px;border-radius:999px;border:1px solid var(--line)}
+.links a.done{border-color:var(--plum);color:var(--plum)}
+section{padding:40px 0;border-bottom:1px solid var(--line)}
+h2{font-size:24px;line-height:1.25;font-weight:600;margin:0 0 8px;letter-spacing:-.01em}
+.why{max-width:75ch;margin:0 0 20px;color:var(--mute)}
+.opts{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,262px),1fr))}
+.opts.wide{grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr))}
+.opt{display:flex;flex-direction:column;gap:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer;position:relative}
+.opt:hover{border-color:color-mix(in srgb,var(--plum) 45%,var(--line))}
+.opt:has(input:checked){border-color:var(--plum);box-shadow:0 0 0 1px var(--plum)}
+.opt:has(input:focus-visible){outline:2px solid var(--plum);outline-offset:3px}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.oh{display:flex;align-items:flex-start;gap:10px}
+.oh b{font-weight:600;font-size:16px;line-height:1.35;flex:1}
+.tick{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);margin-top:1px}
+.opt:has(input:checked) .tick{border-color:var(--plum);background:radial-gradient(circle,var(--plum) 0 4px,transparent 5px)}
+.rec{flex:none;font-size:12px;font-weight:500;color:#fff;background:#6B4E9E;border-radius:999px;padding:2px 8px}
+.cost{margin:0;font-size:14px;line-height:1.5;color:var(--mute)}
+.cost b{color:var(--ink);font-weight:500}
+.ref{cursor:default}
+.note{font-size:14px;color:var(--mute);margin:16px 0 0}
+/* the mocks are drawings of the Light theme, whatever the page's theme */
+.plate{color-scheme:light;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;color:#1C1917;font-size:14px;line-height:20px}
+.cap{font-size:12px;line-height:16px;color:#57534E;background:#fff;padding:8px 12px}
+.cap b{color:#1C1917;font-weight:600}
+.bar{height:56px;display:flex;align-items:center;gap:8px;padding:0 12px 0 16px;background:#fff;box-shadow:inset 0 -1px 0 #E7E5E4;white-space:nowrap}
+.bt{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.2px;color:#3B2F57}
+.sp{flex:1}
+.gr{display:flex;gap:8px;padding:0 16px;background:#D0CDA4;overflow:hidden;align-items:flex-start}
+.col{flex:none;width:280px;background:#F4F3E9;border-radius:8px;padding:0 8px 8px}
+.ch{height:44px;display:flex;align-items:center;gap:8px;padding:0 4px 0 12px}
+.ch b{font-weight:600;color:#1C1917}
+.chip{height:20px;min-width:20px;padding:0 6px;border-radius:4px;background:#E7E5E4;color:#57534E;font-size:12px;line-height:20px;text-align:center}
+.dots{margin-left:auto;width:36px;height:36px;display:grid;place-items:center;color:#57534E}
+.card{position:relative;background:#fff;border:1px solid #E7E5E4;border-radius:6px;padding:8px 12px 10px;margin-top:8px}
+.ch+.card{margin-top:0}
+.ct{font-weight:500;color:#1C1917}
+.cm{display:flex;align-items:center;justify-content:space-between;margin-top:4px;min-height:20px;font-size:12px;line-height:16px;color:#57534E}
+.due{color:#B45309}
+.moved{border-color:transparent;box-shadow:0 0 0 2px #9475CC}
+.av{flex:none;display:inline-grid;place-items:center;border-radius:50%;background:var(--t);color:var(--i);font-weight:500;letter-spacing:-.2px}
+.av.r-mark{box-shadow:inset 0 0 0 1px var(--m)}
+.av.r-grey{box-shadow:inset 0 0 0 1px #A8A29E}
+.seg{padding:8px;overflow:hidden;position:relative}
+.tail{margin-top:-46px}
+.tag{position:absolute;right:8px;top:-11px;z-index:2;height:22px;display:inline-flex;align-items:center;gap:8px;padding:0 8px 0 2px;border-radius:999px;font-size:12px;line-height:16px;font-weight:500;white-space:nowrap;background:var(--t);color:var(--i);box-shadow:0 0 0 2px var(--col)}
+.tag .face{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:8px;background:var(--t);color:var(--i)}
+.tag.look-a{background:#fff;box-shadow:inset 0 0 0 1px var(--m),0 0 0 2px var(--col)}
+.tag.look-b{background:var(--i);color:var(--t)}
+.tag.look-c{box-shadow:inset 0 0 0 1px var(--m),0 0 0 2px var(--col)}
+.tag.bug{padding:0 0 0 8px}
+.tag.bug .face{margin:0 2px}
+.tag.p12{padding-right:12px}
+.tag.free{position:static}
+.lone{position:absolute;right:8px;top:-11px;z-index:2;border-radius:50%;box-shadow:0 0 0 2px var(--col)}
+.pres{display:flex;align-items:center;gap:2px}
+.seat{height:20px;padding:0 4px;border-radius:999px;background:#E7E5E4;color:#57534E;font-size:10px;line-height:20px;font-weight:500}
+.btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:6px;font-weight:500;color:#1C1917}
+.k-outline{background:#fff;box-shadow:inset 0 0 0 1px #D6D3D1}
+.k-primary{background:#6B4E9E;color:#fff}
+.k-plum{color:#6B4E9E}
+.side{display:flex;align-items:center;gap:8px;height:52px;padding:0 20px;background:#F4F0FA;box-shadow:inset 0 1px 0 #E7E5E4}
+.phw{background:#fff;padding:0 12px 14px}
+.cut{-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent)}
+.ph{-webkit-mask-image:linear-gradient(transparent,#000 40px);mask-image:linear-gradient(transparent,#000 40px)}
+.sep{border-top:1px solid #E7E5E4}
+.ph{position:relative;height:200px;max-width:390px;background:#D0CDA4;overflow:hidden;border:1px solid #A8A29E;border-top:0;border-radius:0 0 22px 22px}
+.ph>div{position:absolute}
+.pc{background:#F4F3E9}
+.foot{display:flex;align-items:center;gap:8px;padding:0 20px;color:#57534E;box-shadow:inset 0 1px 0 #E7E5E4;border-radius:0 0 8px 8px}
+.zoom{padding:20px 16px 28px;background:#F4F3E9;display:flex;flex-direction:column;gap:20px;align-items:flex-start}
+.z2{zoom:2}
+.picks{display:grid;gap:8px;margin:0 0 16px;padding:0;list-style:none}
+.picks li{display:flex;gap:12px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.picks span{flex:none;width:2.5em;font-weight:600}
+.picks em{font-style:normal;color:var(--mute)}
+.copy{font:500 16px Poppins,sans-serif;height:44px;padding:0 18px;border-radius:8px;border:0;background:#6B4E9E;color:#fff;cursor:pointer}
+.copy:focus-visible{outline:2px solid var(--plum);outline-offset:3px}
+#copied{margin-left:12px;color:var(--mute);font-size:14px}
+@media(max-width:600px){header{padding-top:28px}section{padding:28px 0}h2{font-size:21px}}
+@media(prefers-reduced-motion:no-preference){.opt{transition:border-color .15s,box-shadow .15s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Proof run decisions</h1>
+<p class="lede">Your six notes on <b>2.5 Board — at rest</b>, drawn as options at real size in Light, Fine, on the olive board. In each row, my recommendation comes first. Pick one per row and your picks collect at the bottom, ready to copy back to me. <b>Point 2 is settled</b>: the sidebar stays pale plum. Nothing in Penpot has changed yet.</p>
+</header>
+<nav class="links" aria-label="Points">
+<a href="#space" data-g="s1">1 Space above and below</a>
+<a href="#tag" data-g="s3">3 Name tag</a>
+<a href="#ring" data-g="s4">4 Avatar ring</a>
+<a href="#addcol" data-g="s5a">5a Add column</a>
+<a href="#after" data-g="s5d">5d After 3 seconds</a>
+<a href="#pad" data-g="s6">6 Tag padding</a>
+<a href="#picks">Your picks</a>
+</nav>
+
+<section id="space">
+<h2>1. The columns get a frame of space above and below</h2>
+<p class="why">Today the columns touch the bar, and the long one runs into the bottom edge. Each pixel above or below comes out of the phone's peek, the part of the next card that shows a column goes on. The phone uses Coarse, where the column gap is 12. Each option shows the top of the desktop board, then the bottom of a phone column.</p>
+<div class="opts wide">
+<label class="opt"><input type="radio" name="s1" value="a" data-sum="8 above and below at Fine, 12 at Coarse (the column gap); phone peek 24"><div class="oh"><span class="tick"></span><b>a. The same as the gap between columns: 8 at Fine, 12 at Coarse</b><span class="rec">Recommended</span></div><div class="plate" data-mock="pad" data-top="8" data-pt="12" data-pb="12"></div><p class="cost">An even frame, as wide as the gutters. <b>Phone peek 48 → 24.</b> On desktop the long column ends 8 above the bottom. Reopens ADR-023 §2.3.</p></label>
+<label class="opt"><input type="radio" name="s1" value="b" data-sum="16 above and below (the screen edge); phone peek 16"><div class="oh"><span class="tick"></span><b>b. The same as the left edge: 16 above and below</b></div><div class="plate" data-mock="pad" data-top="16" data-pt="16" data-pb="16"></div><p class="cost">The roomiest. <b>Phone peek 48 → 16</b>, barely the top edge of a card. Desktop's long column is 32 shorter.</p></label>
+<label class="opt"><input type="radio" name="s1" value="c" data-sum="16 above only; phone peek 32"><div class="oh"><span class="tick"></span><b>c. 16 above only</b></div><div class="plate" data-mock="pad" data-top="16" data-pt="16" data-pb="0"></div><p class="cost">Frees the bar. <b>Phone peek 48 → 32.</b> The long column still runs into the bottom edge, so the frame is uneven.</p></label>
+<label class="opt"><input type="radio" name="s1" value="d" data-sum="keep today's: no space above or below; phone peek 48"><div class="oh"><span class="tick"></span><b>d. Keep today's: none</b></div><div class="plate" data-mock="pad" data-top="0" data-pt="0" data-pb="0"></div><p class="cost">Phone peek stays 48. The columns touch the bar.</p></label>
+</div>
+</section>
+
+<section id="tag">
+<h2>3. A name tag that stands apart from any board</h2>
+<p class="why">Each option shows two cases: Maya (indigo) on the olive board, and the worst case, Maya's colour the same as the board's. Your pick here also draws the tags in points 5d and 6.</p>
+<div class="opts">
+<label class="opt"><input type="radio" name="s3" value="b" data-sum="a dark pill: the person's ink, words in their tint"><div class="oh"><span class="tick"></span><b>b. A dark pill: the person's ink, words in their tint</b><span class="rec">Recommended</span></div><div class="plate" data-mock="tag" data-look="b"></div><p class="cost">Stands apart on every ground and column, the same hue included. The words measure 8:1 or better. <b>The loudest thing on the board, for its 3 seconds.</b> In Dark the two swap, so the pill is pale.</p></label>
+<label class="opt"><input type="radio" name="s3" value="a" data-sum="a white pill with a 1px edge in the person's mark"><div class="oh"><span class="tick"></span><b>a. A white pill, 1px edge in the person's mark</b></div><div class="plate" data-mock="tag" data-look="a"></div><p class="cost">Calm. Where it overlaps the white card, only the thin edge separates the two.</p></label>
+<label class="opt"><input type="radio" name="s3" value="c" data-sum="today's tint fill plus a 1px edge in the person's mark"><div class="oh"><span class="tick"></span><b>c. Today's fill plus a 1px edge in the mark</b></div><div class="plate" data-mock="tag" data-look="c"></div><p class="cost">ADR-054's own fallback, the smallest change. When the hues match, only the edge shows.</p></label>
+<label class="opt"><input type="radio" name="s3" value="today" data-sum="keep today's tint fill, edge in the column's colour"><div class="oh"><span class="tick"></span><b>d. Keep today's</b></div><div class="plate" data-mock="tag" data-look="today"></div><p class="cost">The pill's fill vanishes into a column of the same hue. Only the words and the face carry it.</p></label>
+</div>
+</section>
+
+<section id="ring">
+<h2>4. A thin ring on avatars</h2>
+<p class="why">A person's pale tint on white measures about 1.1:1, so the circle's edge disappears and only the initials show. That happens on cards too, not only in the sidebar. The question is where the ring goes, and in what colour.</p>
+<div class="opts">
+<label class="opt"><input type="radio" name="s4" value="mark" data-sum="1px ring in the person's mark, on every avatar"><div class="oh"><span class="tick"></span><b>a. 1px in the person's mark, on every avatar</b><span class="rec">Recommended</span></div><div class="plate" data-mock="ring" data-ring="mark"></div><p class="cost">One rule, set on the Avatar part, so a person looks the same everywhere. Avatars on cards get <b>a little heavier</b>.</p></label>
+<label class="opt"><input type="radio" name="s4" value="grey" data-sum="1px grey ring on every avatar"><div class="oh"><span class="tick"></span><b>b. 1px grey, on every avatar</b></div><div class="plate" data-mock="ring" data-ring="grey"></div><p class="cost">The same separation and no extra colour, but the ring doesn't help tell people apart.</p></label>
+<label class="opt"><input type="radio" name="s4" value="side" data-sum="mark ring in the sidebar only"><div class="oh"><span class="tick"></span><b>c. In the sidebar only</b></div><div class="plate" data-mock="ring" data-ring="side"></div><p class="cost">Cards stay as light as today. The same person looks different in different places.</p></label>
+<label class="opt"><input type="radio" name="s4" value="none" data-sum="keep today's: no ring"><div class="oh"><span class="tick"></span><b>d. Keep today's: no ring</b></div><div class="plate" data-mock="ring" data-ring="none"></div><p class="cost">Only the initials show where the circle sits on white or pale plum.</p></label>
+</div>
+</section>
+
+<section id="addcol">
+<h2>5a. How loud <em>Add column</em> should be</h2>
+<p class="why">Finding U3, marked fix: a filled plum button pulled the eye on every visit, for an action taken a few times in a board's life. On the empty board (2.10), where adding a column <em>is</em> the next step, it is already filled plum (ADR-053 §8). Each option shows the bar over the top of the board.</p>
+<div class="opts wide">
+<label class="opt"><input type="radio" name="s5a" value="outline" data-sum="Outline: white with a grey edge"><div class="oh"><span class="tick"></span><b>a. Outline: white with a grey edge</b><span class="rec">Recommended</span></div><div class="plate" data-mock="btn" data-kind="outline"></div><p class="cost">Plainly a button and easy to find, and the cards stay the loudest thing on screen. The critique's own suggestion for U3.</p></label>
+<label class="opt"><input type="radio" name="s5a" value="primary" data-sum="filled plum (reopens U3 and ADR-053 §8)"><div class="oh"><span class="tick"></span><b>b. Filled plum</b></div><div class="plate" data-mock="btn" data-kind="primary"></div><p class="cost">The strongest thing on the board again. <b>Undoes U3</b>, which you marked fix.</p></label>
+<label class="opt"><input type="radio" name="s5a" value="plum" data-sum="Ghost with plum words and plus"><div class="oh"><span class="tick"></span><b>c. Ghost with plum words</b></div><div class="plate" data-mock="btn" data-kind="plum"></div><p class="cost">Some colour, no box. Elsewhere, plum means <em>where you are</em>.</p></label>
+<label class="opt"><input type="radio" name="s5a" value="ghost" data-sum="keep today's Ghost"><div class="oh"><span class="tick"></span><b>d. Keep today's Ghost</b></div><div class="plate" data-mock="btn" data-kind="ghost"></div><p class="cost">The quietest. It reads as words until you point at it.</p></label>
+</div>
+</section>
+
+<section id="after">
+<h2>5d. What a card keeps after its 3 seconds</h2>
+<p class="why">Today the tag shrinks to the mover's face for a minute. Here Arif moved <em>Choose the launch date</em>, and the card below is assigned to him: the lone face reads as a misplaced assignee. Each option shows the card after its 3 seconds of being seen.</p>
+<div class="opts">
+<label class="opt"><input type="radio" name="s5d" value="none" data-sum="drop the face stage: the tag and ring leave together after 3 s; a 4th change at once gets the ring without a tag"><div class="oh"><span class="tick"></span><b>a. Nothing: the tag and ring leave together</b><span class="rec">Recommended</span></div><div class="plate" data-mock="after" data-mode="none"></div><p class="cost">Calm cards. The 3 seconds count only while the card is on screen and the tab is in front, and the screen reader still hears every move. <b>One rule changes:</b> a fourth change at once gets the ring, without a tag.</p></label>
+<label class="opt"><input type="radio" name="s5d" value="pill" data-sum="a small pill, face and first name, for a minute"><div class="oh"><span class="tick"></span><b>b. A small pill, face and name, for a minute</b></div><div class="plate" data-mock="after" data-mode="pill"></div><p class="cost">Reads as a label, not an assignee. A busy board collects pills for a minute.</p></label>
+<label class="opt"><input type="radio" name="s5d" value="face" data-sum="keep today's lone face for a minute"><div class="oh"><span class="tick"></span><b>c. Keep today's lone face</b></div><div class="plate" data-mock="after" data-mode="face"></div><p class="cost">Looks like a misplaced assignee, as you found.</p></label>
+</div>
+</section>
+
+<section id="pad">
+<h2>6. Room at the end of the tag</h2>
+<p class="why">This one was a drawing mistake, not a design choice. I set 8 on the right, and Penpot moved it to the left: when only one side is set, it uses that value for the left (the trap ADR-046 records). Each tag is shown at real size, then at 2×.</p>
+<div class="opts">
+<div class="opt ref"><div class="oh"><b>As drawn now: 8 on the left, 0 on the right</b></div><div class="plate" data-mock="fix" data-pr="bug"></div><p class="cost">The words touch the pill's end. Fixed whatever you pick.</p></div>
+<label class="opt"><input type="radio" name="s6" value="8" data-sum="8 at the end, as ADR-054 says"><div class="oh"><span class="tick"></span><b>a. 8, as ADR-054 says</b><span class="rec">Recommended</span></div><div class="plate" data-mock="fix" data-pr="8"></div><p class="cost">The same 8 as between the face and the words.</p></label>
+<label class="opt"><input type="radio" name="s6" value="12" data-sum="12 at the end"><div class="oh"><span class="tick"></span><b>b. 12</b></div><div class="plate" data-mock="fix" data-pr="12"></div><p class="cost">More air at the end; the tag is 4 wider and cuts its words off sooner on a narrow card.</p></label>
+</div>
+</section>
+
+<section id="picks">
+<h2>Your picks</h2>
+<p class="why">Copy this and paste it back to me. I'll then write the decisions into <em>review.md</em> and one new ADR, and redraw the parts and 2.5 in Penpot.</p>
+<ul class="picks" id="list"></ul>
+<button class="copy" id="copy" type="button">Copy my picks</button><span id="copied" aria-live="polite"></span>
+<p class="note">The mocks are drawn in HTML from the design file's values (ADR-052 §3's olive, indigo, moss and ochre, and today's sizes). Penpot is the source of truth; I'll check Dark there after you decide.</p>
+</section>
+</div>
+
+<script>
+{
+const HUE={olive:['#554F01','#F2F1E1','#4F4901','#D0CDA4','#F4F3E9'],indigo:['#2C4678','#E9F1FF','#2E4775','#B7CBEF','#EDF3FC'],moss:['#629565','#E7F4E8','#25542A','#B4D5B6','#EDF5ED'],ochre:['#A57543','#FBEEE1','#663D07','#E4C4A5','#F9F1E9'],mulberry:['#6F3757','#FCEBF3','#683351','#E6BDD2','#FAEFF4'],lake:['#237293','#E2F3FC','#024F6A','#A6D2E8','#E9F4FA'],teal:['#1F857C','#E1F5F2','#00544D','#A2D7D0','#E9F6F4']};
+const WHO={AP:'lake',AR:'moss',MK:'indigo',JT:'ochre',SL:'mulberry',DN:'teal'};
+const COL=HUE.olive[4];
+const hv=h=>`--m:${HUE[h][0]};--t:${HUE[h][1]};--i:${HUE[h][2]}`;
+const av=(ini,o={})=>{const s=o.s||20;return `<span class="av ${o.ring?'r-'+o.ring:''}" style="${hv(o.h||WHO[ini])};width:${s}px;height:${s}px;font-size:${s<20?8:10}px">${ini}</span>`};
+const mark=`<svg width="20" height="20" viewBox="0 0 32 32" fill="${HUE.olive[0]}" aria-hidden="true"><rect x="4" y="4" width="9" height="24" rx="1.5"/><rect x="15" y="4" width="13" height="9" rx="1.5"/><rect x="15" y="19" width="13" height="9" rx="1.5"/></svg>`;
+const plus=`<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M8 2.5v11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+const dots=`<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="8" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="13" cy="8" r="1.3"/></svg>`;
+const card=(t,meta,ini,o={})=>`<div class="card ${o.cls||''}">${o.tag||''}<div class="ct">${t}</div><div class="cm"><span class="${o.mc||''}">${meta||''}</span>${ini?av(ini,{ring:o.ring}):''}</div></div>`;
+const head=(t,n)=>`<div class="ch"><b>${t}</b><span class="chip">${n}</span><span class="dots">${dots}</span></div>`;
+const bar=right=>`<div class="bar">${mark}<span class="bt">Q3 Launch Plan</span><span class="sp"></span>${right||''}</div>`;
+const pres=ring=>`<span class="pres">${['AP','AR','MK','JT','SL'].map(i=>av(i,{ring})).join('')}<span class="seat">+3</span></span>`;
+const tag=(look,p,words,ini,cls='')=>`<span class="tag look-${look} ${cls}" style="${hv(p)};--col:${COL}"><span class="face">${ini}</span>${words}</span>`;
+let look='b';
+
+const M={
+pad(el){
+ const t=+el.dataset.top,pt=+el.dataset.pt,pb=+el.dataset.pb,peek=48-pt-pb,F=44,H=80;
+ const c6=pb+F-(H-peek),c5=pb+F+peek+12,c4=c5+H+12;
+ el.innerHTML=`<div class="cap"><b>Desktop</b>, 1440 at Fine: the top of the board, ${t?t+' between the bar and the columns':'the columns touching the bar'}</div>`+bar(pres()+`<span class="btn">${plus}Add column</span>`)+
+ `<div class="gr cut" style="padding-top:${t}px;height:180px"><div class="col">${head('To Do',12)}${card('Draft the Q4 positioning brief for review','Nov 28','MK')}${card('Collect launch quotes from the beta customers','','AR')}</div><div class="col">${head('In Progress',3)}${card('Write the launch announcement','Nov 28','AP')}${card('Final pricing sign-off','Overdue · Nov 20','SL')}</div></div>`+
+ `<div class="cap sep" style="padding-top:14px"><b>Phone</b>, 390 at Coarse, the bottom of a long column: ${peek}px of the sixth card shows${pb?`, then ${pb} of ground`:''}</div>`+
+ `<div class="phw"><div class="ph"><div class="pc" style="left:16px;width:318px;top:0;bottom:${pb}px;border-radius:0 0 8px 8px"></div><div class="pc" style="left:346px;width:318px;top:0;bottom:${pb}px"></div>`+
+ [['Record the product walkthrough video',c4],['Translate onboarding emails into Bahasa',c5],['Book a venue for the launch event',c6]].map(([x,b])=>`<div class="card" style="left:24px;width:302px;height:${H}px;bottom:${b}px;margin:0"><div class="ct">${x}</div></div>`).join('')+
+ `<div class="pc foot" style="left:16px;width:318px;height:${F}px;bottom:${pb}px">${plus}Add card</div></div></div>`;
+},
+tag(el){
+ const lk=el.dataset.look;
+ el.innerHTML=[['indigo','Maya is indigo, on the olive board'],['olive','The worst case: Maya’s colour is the board’s']].map(([p,cap])=>
+ `<div class="cap">${cap}</div><div class="seg" style="background:${COL}">${card('Write the launch announcement','Nov 28','AP',{cls:'tail'})}${card('Send the press kit to the three trade outlets','Due tomorrow','JT',{cls:'moved',mc:'due',tag:tag(lk,p,'Maya moved this','MK')})}</div>`).join('');
+},
+ring(el){
+ const r=el.dataset.ring,onCard=r==='mark'||r==='grey'?r:'',onSide=r==='side'?'mark':onCard;
+ el.innerHTML=`<div class="cap">On cards</div><div class="seg" style="background:${COL}">${card('Agree the three pricing tiers with finance','','AR',{ring:onCard})}${card('Set up the waitlist landing page','Dec 2','MK',{ring:onCard})}</div>`+
+ `<div class="cap">In the bar</div><div class="bar" style="box-shadow:inset 0 1px 0 #E7E5E4">${pres(onCard)}</div>`+
+ `<div class="cap">In the sidebar</div><div class="side">${av('AP',{ring:onSide})}Ayu Pratama</div>`;
+},
+btn(el){
+ const k=el.dataset.kind;
+ el.innerHTML=bar(pres()+`<span class="btn k-${k}">${plus}Add column</span><span class="dots" style="color:#1C1917">${dots}</span>`)+
+ `<div class="gr" style="padding-top:8px;height:120px"><div class="col">${head('To Do',12)}${card('Draft the Q4 positioning brief for review','Nov 28','MK')}</div><div class="col">${head('In Progress',3)}${card('Write the launch announcement','Nov 28','AP')}</div></div>`;
+},
+after(el){
+ const m=el.dataset.mode;
+ const mk=m==='pill'?tag(look,'moss','Arif','AR'):m==='face'?`<span class="lone" style="--col:${COL}">${av('AR')}</span>`:'';
+ el.innerHTML=`<div class="cap">Done, a few seconds later</div><div class="seg" style="background:${COL}">${card('Set up the waitlist landing page','','MK')}${card('Choose the launch date','','',{tag:mk})}${card('Agree the three pricing tiers with finance','','AR')}</div>`;
+},
+fix(el){
+ const pr=el.dataset.pr,cls=pr==='bug'?'bug':pr==='12'?'p12':'';
+ el.innerHTML=`<div class="seg" style="background:${COL};padding-top:20px">${card('Send the press kit to the three trade outlets','Due tomorrow','JT',{cls:'moved',mc:'due',tag:tag(look,'indigo','Maya moved this','MK',cls)})}</div><div class="cap">At 2×</div><div class="zoom"><span class="z2">${tag(look,'indigo','Maya moved this','MK',cls+' free')}</span></div>`;
+}
+};
+const draw=sel=>document.querySelectorAll(sel).forEach(el=>M[el.dataset.mock](el));
+
+const groups=[['s1','1','Space above and below'],['s3','3','Name tag'],['s4','4','Avatar ring'],['s5a','5a','Add column'],['s5d','5d','After 3 seconds'],['s6','6','Tag padding']];
+const list=document.getElementById('list');
+const picked=()=>groups.map(([n,num,label])=>{const i=document.querySelector(`input[name=${n}]:checked`);return {n,num,label,v:i?i.value:'',s:i?i.dataset.sum:''}});
+const sync=()=>{
+ const p=picked();
+ list.innerHTML=p.map(x=>`<li><span>${x.num}</span><div>${x.label}: ${x.v?`<b>${x.v}</b> — ${x.s}`:'<em>not picked yet</em>'}</div></li>`).join('');
+ p.forEach(x=>{const a=document.querySelector(`.links a[data-g=${x.n}]`);if(a)a.classList.toggle('done',!!x.v)});
+ try{localStorage.setItem('step8-picks',JSON.stringify(p.map(x=>[x.n,x.v])))}catch(e){}
+};
+try{const saved=JSON.parse(localStorage.getItem('step8-picks')||'[]');saved.forEach(([n,v])=>{const i=v&&document.querySelector(`input[name=${n}][value="${v}"]`);if(i)i.checked=true})}catch(e){}
+const s3=document.querySelector('input[name=s3]:checked');if(s3)look=s3.value;
+draw('.plate[data-mock]');
+sync();
+document.addEventListener('change',e=>{
+ if(e.target.name==='s3'){look=e.target.value;draw('.plate[data-mock=after],.plate[data-mock=fix]')}
+ sync();
+});
+document.getElementById('copy').addEventListener('click',async()=>{
+ const txt='Step 8 proof run, my picks:\n'+picked().map(x=>`${x.num}. ${x.label}: ${x.v?`${x.v} (${x.s})`:'not picked'}`).join('\n');
+ const out=document.getElementById('copied');
+ try{await navigator.clipboard.writeText(txt);out.textContent='Copied.'}catch(e){out.textContent='Copy was blocked; select the list above instead.'}
+});
+}
+</script>
+</body>
+</html>

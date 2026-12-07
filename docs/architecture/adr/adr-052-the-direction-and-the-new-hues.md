@@ -1,6 +1,6 @@
 # ADR-052: The Direction, and a New Set of Eight Hues
 
-- **Status:** Accepted (2026-12-06). **Not drawn yet**: the Penpot file was read-only through steps 1 to 7 of the second design review, and step 8 draws this.
+- **Status:** Accepted (2026-12-06). **§3's tone table narrowed by [ADR-058](adr-058-what-the-proof-run-changed.md)** (2026-12-07): a name tag is filled with the person's **ink** and its words are their **tint**, and the **mark** also rings every avatar at 1px. **Not drawn yet**: the Penpot file was read-only through steps 1 to 7 of the second design review, and step 8 draws this.
 - **Date:** 2026-12-06
 - **Scope:** the look the second design review chose, and the eight hues every direction shared. Five more ADRs record the rest, and §2 says which records what. This one **supersedes** these, and nothing else in them:
   - [ADR-017](adr-017-ui-foundations.md) §3.3's table of eight hues, the deep/pale role swap and its contrast figures. `hash(id) % 8` stands

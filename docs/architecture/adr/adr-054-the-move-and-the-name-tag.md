@@ -1,6 +1,6 @@
 # ADR-054: The Move, and the Name Tag
 
-- **Status:** Accepted (2026-12-06). **Not built**: the name tag needs backend item 6 (`actor_id`). **Not drawn yet**: step 8 draws the looks.
+- **Status:** Accepted (2026-12-06). **§5's *Fill*, *Words* and *Face* rows and its face stage superseded by [ADR-058](adr-058-what-the-proof-run-changed.md)** (2026-12-07): the tag is a dark pill (the person's ink, words in their tint), its end padding is drawn, and the tag leaves with the ring after 3 s. A fourth change at once gets the ring without a tag. §8's minute timer goes with it. **Not built**: the name tag needs backend item 6 (`actor_id`). **Not drawn yet**: step 8 draws the looks.
 - **Date:** 2026-12-06
 - **Scope:** the second design review's signature move: the tilt, the moving-plum ring and the name tag ([ADR-052](adr-052-the-direction-and-the-new-hues.md) §1). It **supersedes** or **narrows** these, and nothing else in them:
   - [ADR-018](adr-018-state-vocabulary.md) §8's *"It needs no actor field"*. What triggers motion is unchanged, but a moved card now says who moved it (§5)

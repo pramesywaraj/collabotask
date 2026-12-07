@@ -401,3 +401,23 @@ Score = 25 × template ÷ 4, less 6 for each signal of a person's decision; with
 - **The tabs' hover darkens the words**, since a tab has no edge for the edge ladder (ADR-057 §1).
 
 `shapes.py` (with `shapes.html`, beside `trace.py`) reproduces the page's Cloud-at-Smoother shapes exactly. `--write` puts each shape into its drawing's SVG; it runs at step 8, after the proof run.
+
+## The proof run (step 8)
+
+**Drawn 2026-12-06**: 2.5 in olive, with copies in ochre and lake (handoff, *Progress* row 8). The user looked at it on 2026-12-07 and sent six notes. Point 2 was settled at once: **the sidebar stays pale plum** beside a board in another hue. The other five were drawn as options at real size on a decision page, [`step8-proof-decisions.html`](step8-proof-decisions.html), published as a private artifact, <https://claude.ai/artifact/TRhRwq5JD2awqJBYiKMStX>.
+
+**Found while preparing it:** the Full name tag's 8px right padding was drawn on the left. A flex board with one side's padding set in Penpot's *simple* mode takes that value for the left (ADR-046's operational note). So the words ended flush with the pill's end. A drawing mistake, not a design choice.
+
+**The user's picks, 2026-12-07.** Every recommendation was taken:
+
+| # | Note | Answer | Recommendation taken? |
+|---|---|---|---|
+| 1 | Space above and below the columns | **`spacing.column-gap` above and below the columns**, 8 at Fine and 12 at Coarse, so the columns sit in a frame as wide as the gutters between them. The phone's peek of the sixth card falls from 48 to 24. Reopens ADR-023 §2.3's zero vertical padding | yes |
+| 2 | The sidebar beside a board in another hue | **Stays pale plum** | — |
+| 3 | The name tag should stand apart from the board, fill and edge | **A dark pill**: the person's `.ink` fills it, and the words are their `.tint` (in Dark the two swap, so the pill is pale). The face keeps its tint circle; the 2px edge in `color.board-column` stays. It stands apart on every ground and column, the person's hue matching the board's included | yes |
+| 4 | A thin ring on avatars | **1px in the person's `.mark`, on every avatar**, set on the Avatar part, so a person looks the same everywhere. A pale tint on white measures about 1.1:1, so without it only the initials show | yes |
+| 5a | *Add column* should stand out more | **Outline** (white, a grey edge), not filled. U3 holds: the resting board has no plum button; 2.10's stack button stays Primary | yes (the user had asked for filled) |
+| 5d | The lone face on a card's top edge looked like a mistake | **No face stage**: the tag and the ring leave together after their 3 s of being seen. *At most three full tags; a fourth shows its face only* becomes *a fourth change at once gets the ring, without a tag* | yes |
+| 6 | The Full tag has no room at its end | **8**, as ADR-054 says, now drawn on the right | yes |
+
+The decisions are recorded as [ADR-058](../adr/adr-058-what-the-proof-run-changed.md).
