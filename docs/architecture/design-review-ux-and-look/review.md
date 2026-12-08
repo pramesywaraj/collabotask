@@ -421,3 +421,9 @@ Score = 25 × template ÷ 4, less 6 for each signal of a person's decision; with
 | 6 | The Full tag has no room at its end | **8**, as ADR-054 says, now drawn on the right | yes |
 
 The decisions are recorded as [ADR-058](../adr/adr-058-what-the-proof-run-changed.md).
+
+### The rollout (step 8)
+
+| # | Question | Decision | Recommendation taken? |
+|---|---|---|---|
+| R1 | ADR-057 §6 says the drawer's description *already sits inside the field's padding*, so nothing moves when the hover edge comes. In the drawing it didn't: the text sat flush with the labels, so an edge drawn outside it touched the *Description* label and ran 4 from the drawer's edge (2026-12-08, session 13) | **Inset the text at rest on every drawer**: the description sits in a `Box` padded `spacing.control-padding-x` / `-y` with `radius.control` and no edge at rest; on hover the same box takes the 1px `color.border-hover` edge. The text now starts 12 in from its label and wraps a little sooner. This makes the ADR's premise true rather than changing it, so no new ADR | yes |
