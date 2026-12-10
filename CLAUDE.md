@@ -8,6 +8,8 @@ The frontend architecture is settled and documented (`docs/architecture/frontend
 
 ## Now
 
+**Next session: start from [`docs/handoff/handoff-after-design.md`](docs/handoff/handoff-after-design.md)** (2026-12-10): cleanup first → merge the design branch → export the tokens → scaffold, then the seven backend items on their own branch.
+
 **Phase 1 backend is complete. Frontend implementation — not started.**
 
 Build order (spec §9.1): ① P0 fixes ✅ → ② positioning ✅ → ③ REST features ✅ → ③.5 cookie auth ✅ → ④ WebSocket ✅ → ⑤ integrity pass ✅ — **all closed.**
