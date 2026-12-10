@@ -352,3 +352,36 @@ The binding check reports only the expected name text. **Not yet:** the link-pre
 - **Checks:** the binding check reports only expected rows on every page touched, and the fit check nothing. Looked at in Light + Fine only.
 - **Found on the way:** Register's second password rule was clipped by its part, and is fixed. Penpot drops a text's decoration when a typography token is applied, ignores a maximum height on a frame that hugs its content, and can switch a bound margin back to the same value top and bottom.
 - **Open:** whether the phone bar shows two faces below 640, since *Q3 Launch Plan* is 5px short at Coarse. And whether two other grey buttons turn plum.
+
+## Second design review: brand identity, the look and the UX ✅ closed 2026-12-10
+
+[Handoff](handoff/handoff-design-review-ux-and-look.md) · [reference study](architecture/design-review-ux-and-look/reference-study.md) · [review.md](architecture/design-review-ux-and-look/review.md) (the record) · [directions](architecture/design-review-ux-and-look/directions.html) · [ADR-052](architecture/adr/adr-052-the-direction-and-the-new-hues.md) to [ADR-060](architecture/adr/adr-060-drawings-on-the-workspace-load-failures.md)
+
+The user found the design generic, with no brand identity of its own, and asked for it to be compared with other task apps before any code was written. It ran in nine steps over fifteen sessions, from 2026-11-30 to 2026-12-10. Impeccable's reference files were the rubric, applied by hand to Penpot exports, since its tools read only code. They were pinned at commit `89dd7ea` and deleted at the close (review.md says how to fetch them again).
+
+- **Reference study** (2026-11-30): Notion, Monday, Trello, ClickUp and Linear, from 42 screenshots of real accounts and the products' design systems. CollaboTask sat in Linear's calm, dense corner, but warm. Ten open places, led by live collaboration given a face and the logo's tilted card.
+- **Critique** (2026-12-01): UX 28/40, *Good*; well made, easy to use, and *anonymous rather than generic*. 20 findings, and the user added a 21st (no 404). **Triage:** 18 fix, 3 won't fix.
+- **Directions** (2026-12-01): A *Picked up*, B *Who's here*, C *Colour by place*, with one new hue set for all three. **The user picked A, with B's name tag and C's colours on the board** (2026-12-04), and supplied nine state drawings.
+- **Recorded** (2026-12-06) as **ADR-052 to ADR-057**, after SRS §5 (`actor_id`), UC-05 (the workspace list carries its boards), §4.3, §6, §9 and US-15:
+  - eight new hues, brick to mulberry, five tones each
+  - the board's ground and columns in its hue, the logo's three cards as every board's mark, a pale plum sidebar, titles at 600 in deep plum
+  - a lifted card tilts −8°; a teammate's change arrives with a moving-plum ring and a name tag
+  - the state drawings on a plum shape computed from each one
+  - the card composer
+  - tabs, *Members*, the 404, four keys, and ADR-051 §10's two answers (two faces on a phone bar; plum on two more form buttons)
+- **Drawn** (2026-12-06 to -10): a proof run on 2.5 in three hues, which the user looked at; their six notes became **ADR-058** (space above and below the columns, the name tag a dark pill, a ring on every avatar, an Outline *Add column*). Then the rollout, one page group a session. **ADR-059** sized 2.3's cold-load blocks to its tiles, and **ADR-060** gave 2.3's and 2.4's load failures 2.11's drawing (the user's call).
+- **Parts and tokens:** `Tab`, `Composer`, `Board mark` and `Name tag` are new; `Segment` is gone. 241 → **301 tokens**; the 39 old identity tokens are deleted.
+- **The final check:** the binding check is clean on all nine pages (about 35,700 shapes), and all four Theme × Density combinations were looked at. Coarse was checked on throwaway copies, because a Density switch on the whole file failed to save at Penpot's gateway. The file is left in Light + Fine.
+- **The user's last two answers** (2026-12-10): every board mark at 16 draws the 16 geometry, and the phone bar's title is drawn truncated, *Q3 Launch Pl…*, as code truncates it at Coarse.
+
+**Backend items added:** 6 (`actor_id` on every mutation frame, needed before the name tag is built) and 7 (the workspace list carries its boards, and `board_count`, hard-coded to `0`, is fixed).
+
+**Found on the way:**
+- Changing geometry inside a part's main can reset every copy's size: fixing the marks inside `Tile` set every tile back to 84 tall. Tiles now hug their content.
+- `applyToken` with the token already bound removes the binding; it is the only way found to unbind a size.
+- A plugin-fired Density switch can land in the sets but not reach the shapes.
+- The plugin can `fetch` from this machine when the server answers with `Access-Control-Allow-Private-Network: true` and CORS headers.
+
+**Not looked at by eye after the last change:** the truncated phone title, because Penpot's export server timed out twice.
+
+**This closes the design work.** What remains is ① scaffolding and the seven backend items.
