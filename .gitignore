@@ -45,7 +45,6 @@ go.work
 # Penpot exports for the second design review (re-exportable; the Penpot file is the source of truth)
 docs/architecture/design-review-ux-and-look/exports/
 docs/architecture/design-review-ux-and-look/references/
-docs/architecture/design-review-ux-and-look/impeccable/
 # The user's original state drawings (ChatGPT PNGs, ~1.1 MB each); kept on their machine.
 # The traced SVGs in brand/illustrations/states/ are tracked; trace.py beside the PNGs remakes them.
 brand/illustrations/source/states/*.png

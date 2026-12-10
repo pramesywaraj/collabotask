@@ -257,6 +257,27 @@ The design file holds the foundations board, **19 parts** and **all fifteen whol
 
 **Question 4 was asked before every stage: "which values here have no token, and which choices were never made?"** It fired at seventeen stages out of seventeen, and each answer became an ADR before anything was drawn. With the inventory's corrections (ADR-021) and the side menu (ADR-034), that is nineteen ADRs, ADR-021 to ADR-039, most decided by the user on a rendered page with every option shown in both themes.
 
+ADR by ADR, for finding the right one (each ADR holds its values, the user's calls and its *Code consequence*):
+- [ADR-021](architecture/adr/adr-021-design-inventory-corrections.md): the inventory's five open questions. Archive is two-way, columns get Move left / right, four rules for overlays below 640, Join on the read-only banner.
+- [ADR-022](architecture/adr/adr-022-form-control-geometry.md): a control's size. Height 36/44, padding 12, field gap 16/20, form width 400.
+- [ADR-023](architecture/adr/adr-023-spacing-between-objects.md): the space between objects. Screen edge, column gap, board rail, border widths, section gap.
+- [ADR-024](architecture/adr/adr-024-control-and-field-internals.md): inside a field and a control. Inner and icon gaps, icon 16, the 2px focus ring at a 2px offset.
+- [ADR-025](architecture/adr/adr-025-identity-hues-as-tokens.md): the identity hues as tokens, and the Avatar's looks.
+- [ADR-026](architecture/adr/adr-026-count-chip.md): the count chip (`color.chip`, height 20, padding 6).
+- [ADR-027](architecture/adr/adr-027-column-header.md): the column header's inside, and the ⋯ shown at rest.
+- [ADR-028](architecture/adr/adr-028-banner.md): the read-only banner, with one look.
+- [ADR-029](architecture/adr/adr-029-skeleton-block.md): the skeleton block (`color.skeleton`, no pulse).
+- [ADR-030](architecture/adr/adr-030-toast.md): the inverted toast, and *removed from workspace* lands on `/workspaces`.
+- [ADR-031](architecture/adr/adr-031-presence-cluster.md): the presence cluster and its `+N` seat.
+- [ADR-032](architecture/adr/adr-032-auth-form-errors-and-password-rules.md): where Login and Register report errors, and the four password rules (the user's call against NIST).
+- [ADR-033](architecture/adr/adr-033-workspace-screens.md): the two workspace screens, the `Tile`, and the empty-state drawings.
+- [ADR-034](architecture/adr/adr-034-side-menu.md): the side menu, beside the content from 1024 and sliding over below.
+- [ADR-035](architecture/adr/adr-035-sidebar-loading-failure-and-switcher-mark.md): the sidebar's loading, failure and switcher dot.
+- [ADR-036](architecture/adr/adr-036-one-sided-rules-as-inset-shadows.md): one-sided rules drawn as inset shadows (code still uses borders).
+- [ADR-037](architecture/adr/adr-037-board-at-rest.md): 2.5 Board at rest, *Add card*, late dates in words.
+- [ADR-038](architecture/adr/adr-038-board-states-group-d.md): 2.6 to 2.13, the card drawer and the state screens.
+- [ADR-039](architecture/adr/adr-039-drag-and-phone-board.md): 2.14 Drag and 2.15 Phone.
+
 Things drawing found that reading would not have:
 - **The skeleton was invisible** in Light: `--muted` is the column's own colour (ADR-029).
 - **No one-sided rule had ever drawn.** Penpot saves per-side stroke widths and draws none of them, so 54 rules became inset shadows (ADR-036).
@@ -373,6 +394,17 @@ The user found the design generic, with no brand identity of its own, and asked 
 - **Parts and tokens:** `Tab`, `Composer`, `Board mark` and `Name tag` are new; `Segment` is gone. 241 → **301 tokens**; the 39 old identity tokens are deleted.
 - **The final check:** the binding check is clean on all nine pages (about 35,700 shapes), and all four Theme × Density combinations were looked at. Coarse was checked on throwaway copies, because a Density switch on the whole file failed to save at Penpot's gateway. The file is left in Light + Fine.
 - **The user's last two answers** (2026-12-10): every board mark at 16 draws the 16 geometry, and the phone bar's title is drawn truncated, *Q3 Launch Pl…*, as code truncates it at Coarse.
+
+ADR by ADR:
+- [ADR-052](architecture/adr/adr-052-the-direction-and-the-new-hues.md): direction A, *Picked up*, and the eight new hues.
+- [ADR-053](architecture/adr/adr-053-the-board-in-its-colour.md): the board in its hue, the board's mark, and titles at 600 in deep plum.
+- [ADR-054](architecture/adr/adr-054-the-move-and-the-name-tag.md): the lifted card's −8° tilt, and a teammate's ring and name tag.
+- [ADR-055](architecture/adr/adr-055-the-state-drawings-and-their-shape.md): the user's nine state drawings and the plum shape behind each.
+- [ADR-056](architecture/adr/adr-056-the-card-composer.md): the card composer.
+- [ADR-057](architecture/adr/adr-057-the-other-ux-fixes.md): the other UX fixes. Tabs, *Members*, the 404, four keys, and ADR-051 §10's two answers.
+- [ADR-058](architecture/adr/adr-058-what-the-proof-run-changed.md): the user's six notes on the proof run.
+- [ADR-059](architecture/adr/adr-059-workspace-tile-skeleton-height.md): 2.3's cold-load blocks sized to its tiles.
+- [ADR-060](architecture/adr/adr-060-drawings-on-the-workspace-load-failures.md): 2.11's drawing on 2.3's and 2.4's load failures.
 
 **Backend items added:** 6 (`actor_id` on every mutation frame, needed before the name tag is built) and 7 (the workspace list carries its boards, and `board_count`, hard-coded to `0`, is fixed).
 

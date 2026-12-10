@@ -19,15 +19,33 @@ the frontend reaches the screens that need it. Step 6 is optional.
 
 ---
 
-## 1. Cleanup (agreed 2026-12-10, not done yet)
+## 1. Cleanup (agreed 2026-12-10)
 
 Do it on `docs/frontend-design`, so the committed half rides into step 2's merge. Two kinds of change:
 
-- **Local only** (git never sees them): the deletions, `CLAUDE.md` (git-ignored) and the memory index.
-- **Committed on this branch**: `.gitignore` and `docs/build-log.md`. Leave them staged for the user
+- **Local only** (git never sees them): the deletions and the memory index.
+- **Committed on this branch**: `.gitignore`, `docs/build-log.md` and `CLAUDE.md`. `CLAUDE.md` is
+  listed in `.gitignore` but git already tracks it, so its changes are committed. Leave them staged for the user
   to review. Never commit without being asked (memory: *no auto-commit*).
 
 Work through it in the order below.
+
+**Status 2026-12-10: step 1 is done.** a, b and c are finished, and the repo changes are staged.
+
+- c: no stray files. `Collabotask App` is the only file in Drafts, and the three
+  `THROWAWAY — Coarse check A/B/C` copies are already in the Trash, which empties itself; the API can't
+  delete them for good. All nine pages have only boards at the top level, with no duplicate names.
+  **One leftover:** the Board page still holds step 8's proof row, *Doc / Row label / Proof run — 2.5 in
+  other hues* and two boards, *2.5 Board — at rest, lake (proof)* and *ochre (proof)*. No doc listed them as
+  part of the file. **The user looked at them and had them deleted** (2026-12-10). The Board page went from
+  17 top-level boards to 14, and the real *2.5 Board — at rest* (olive) is untouched. ADR-058 mentions the
+  copies only as history.
+
+- a: the four items deleted (about 55 MB).
+- b: the `.gitignore` line removed. The build log had the ADRs only as ranges (*ADR-021 to ADR-039*,
+  *ADR-052 to ADR-060*), so an ADR-by-ADR list was added to both entries. `## Now` was cut from 57 KB to
+  5.5 KB (the old text is in git history; the seven backend items are kept word for word). The memory
+  index went from 11 KB to 5.7 KB.
 
 **a. Delete (local only, not in git; ask first):**
 
@@ -65,7 +83,7 @@ pages or boards, for example from the Coarse checks (memory: *Coarse check on a 
 compare against inventory §7.2's list of pages. Do it with the plugin connected and the Penpot window
 beside VS Code. **Read only; ask before deleting anything** in the file.
 
-**Done when:** the four local items are gone, `.gitignore` and the build log are staged, `## Now` is
+**Done when:** the four local items are gone, `.gitignore`, the build log and `CLAUDE.md` are staged, `## Now` is
 a few lines, the memory index is short, and the Penpot check is reported. Then go to step 2.
 
 ## 2. Merge the design branch
