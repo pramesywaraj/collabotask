@@ -1,6 +1,6 @@
 # Handoff — after the design file: what comes next
 
-**Written:** 2026-12-10 · **Updated:** 2026-12-11
+**Written:** 2026-12-10 · **Updated:** 2026-12-11 (step 4's open questions settled: ADR-061)
 **Repo:** `collabotask`
 **Branch:** `feat/app-zone-scaffold`, made from `main` at `20b2f4f` (the merge of PR #17). Steps 3 and 4
 both happen on this branch: the token export is its first commit (`7096cba`), and the scaffold follows.
@@ -17,7 +17,9 @@ in step 5.
 | 1 | Cleanup | **Done** 2026-12-10 |
 | 2 | Merge the design branch | **Done** 2026-12-11: PR #17, merged into `main` |
 | 3 | Export the design tokens into the repo | **Done** 2026-12-11: `docs/architecture/tokens/`, `7096cba` |
-| 4 | Scaffold the app zone | **Next**, plan first |
+| 4 | Scaffold the app zone | **Next**. Questions settled 2026-12-11 (ADR-061); the plan is [`handoff-app-zone-scaffold.md`](handoff-app-zone-scaffold.md), awaiting approval |
+| 4a | CI: one GitHub Actions workflow for both halves | Own small branch, right after the scaffold merges |
+| 4b | Playwright, the browser tests | With Login and Register, the first feature branch |
 | 5 | The seven backend items | Own branch, before the screens that need them |
 | 6 | `gofmt` on five backend files | Optional |
 
@@ -94,6 +96,47 @@ connection.
 The Vite + React SPA comes first; the Astro landing page comes later. **Write a plan and wait for the
 user's approval before writing code.**
 
+### Settled on 2026-12-11, before the plan
+
+Every open question was put to the user and answered. The ones that change an earlier ADR are in
+[ADR-061](../architecture/adr/adr-061-the-app-zone-scaffold.md); the rest are in
+`frontend-architecture.md` › *Tooling* and *Density, digits and the CSP*. Don't reopen them.
+
+- **What the scaffold contains:** the foundation and a running app, no screens.
+  - **Tooling:** Vite, TypeScript, Tailwind, shadcn and the Router.
+  - **Tokens:** Light, Dark, Fine and Coarse.
+  - **Every component the ADRs restyle,** brought in and restyled: Button, Input, Textarea, Label,
+    Skeleton, Sonner, DropdownMenu, Select, Command, Calendar, Sheet, Dialog, AlertDialog, Popover,
+    RadioGroup, Tabs, Avatar, Sidebar, plus `IconButton`. Phosphor replaces Lucide in each.
+  - **Shared pieces:** `Logo`, `TabularNumber`, the axios client, the query client, empty
+    `uiStore` / `wsStore`.
+  - **Routes:** the route tree with empty pages, the guard and the 404.
+  - **Brand files:** copied into `public/`, with the manifest.
+  - **Gallery:** a dev-only page at `/dev/components`.
+
+  **Not in it:** Login and Register (the first feature branch), real screens, the WebSocket code,
+  dnd-kit.
+- **React Router data mode** (`createBrowserRouter`, `loader`, `lazy`), not framework mode: framework
+  mode writes inline scripts that break the strict CSP (ADR-061 §1).
+- **React 19 and Tailwind v4** (§2).
+- **Colours are the file's exact hex,** each naming its Tailwind step in a comment (§3).
+- **Node 24 LTS and pnpm,** pinned.
+- **Token values are hand-written.** `tokens.css` and `identity-hues.ts` are written by hand,
+  checked by `pnpm check:tokens` against the export, with a short list of deliberate differences.
+- **Poppins comes from Fontsource.** No Poppins build has `tnum`, so `TabularNumber` gives the column
+  count and the composer's count fixed-width digits (§4).
+- **Density is `data-density` on `:root`,** set from `matchMedia('(pointer: coarse)')`. The gallery
+  can flip it (§5).
+- **A build-only `<meta>` CSP** comes from a small Vite plugin (§6).
+- **Development is cross-origin:** Vite on port 3000, `VITE_API_URL` and `VITE_WS_URL`, no proxy
+  (§7).
+- **Tests and lint:** Vitest, Testing Library, jsdom; ESLint (`typescript-eslint`, `react-hooks`,
+  `jsx-a11y`) and Prettier; `pnpm check`.
+- **The manifest:** `name` / `short_name` *CollaboTask*, `start_url` `/`, `display` `browser`,
+  `theme_color` and `background_color` `#FFFFFF`, plus ADR-049's icons.
+- **`.impeccable/` is kept,** git-ignored. It holds the installed plugin's settings for this project.
+- **CI and Playwright come later:** steps 4a and 4b below.
+
 **Where the app goes:** `collabotask-frontend/` at the repo root, beside `collabotask-backend/`. That
 name is set in `frontend-architecture.md`'s *Scope* line. The architecture is ADR-011/012/013.
 
@@ -135,12 +178,31 @@ From ADR-018's item 6 and the later ADRs:
   variables from Tailwind's steps; only theme- or density-dependent values become CSS variables; one
   `IconButton`; the destructive fill is `#E11D48`.
 - axios `timeout: 10000`.
-- Confirm Phosphor's import path and default weight, the Tailwind major version, and that the
-  self-hosted Poppins carries `tnum` (ADR-026 §6).
+- Confirm Phosphor's import path and default weight (ADR-018 §9). The Tailwind major is v4 and Poppins
+  has no `tnum`, both settled in ADR-061.
 - Copy the favicons, the manifest icons and the illustrations from `brand/` into `public/`
   (ADR-049, ADR-050; `frontend-architecture.md` lists them).
-- Decide about `.impeccable/` (local Impeccable plugin settings, git-ignored): keep it if its checker
-  will run on the real code, otherwise delete it.
+- ~~Decide about `.impeccable/`~~: kept, git-ignored (2026-12-11).
+- Poppins's `tnum`: checked 2026-12-11, absent in every build, hence `TabularNumber` (ADR-061 §4).
+
+## 4a. CI, right after the scaffold merges
+
+Decided 2026-12-11, while settling step 4. The repo has no CI (no `.github/`). Add one GitHub Actions
+workflow on its own small branch once the scaffold is on `main`:
+- the app: `pnpm check` (types, lint, the token check, the unit tests)
+- the backend, which has never had CI: `go test`, `golangci-lint` (its ADR-016 `forbidigo` rule), and
+  `gofmt -l` once step 6 is done
+- Playwright joins the same workflow when 4b lands.
+
+**Ask the user first:** whether the repo is public or private (free Actions minutes), and whether a red
+check should block merging. CI runs on GitHub's servers, so it's outward-facing.
+
+## 4b. Playwright, with Login and Register
+
+Decided 2026-12-11. Add Playwright in the Login + Register branch, the first feature branch after the
+scaffold. Before Login there is nothing to click through. Sign-in is the first flow it covers: the cookie,
+CORS, the `?next=` return and the `_authenticated` guard. **Decide in that branch:** whether the tests start
+the Go backend and Postgres themselves, or expect them running.
 
 ## 5. The seven backend items: one pass, its own branch
 

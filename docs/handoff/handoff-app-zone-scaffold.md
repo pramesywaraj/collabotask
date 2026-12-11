@@ -1,0 +1,956 @@
+# Handoff — the app-zone scaffold: the plan, step by step
+
+**Written:** 2026-12-11 · **Status:** awaiting the user's review. No code is written until it's approved.
+**Branch:** `feat/app-zone-scaffold` (its first commit, `7096cba`, is the token export)
+**Decisions behind it:** [ADR-061](../architecture/adr/adr-061-the-app-zone-scaffold.md), and the
+*Settled on 2026-12-11* list in [`handoff-after-design.md`](handoff-after-design.md) step 4. This plan
+doesn't reopen them; it says how to carry them out.
+
+## How to use this plan
+
+- **The steps run in order.** Each one ends in something you can see or run, and a **Check** that says
+  what "done" looks like. A step depends only on the steps above it.
+- **Each step is one commit.** After a step's check passes, the changes are left staged for review, and
+  the commit is made only when you ask (no `Co-Authored-By` line). The suggested message is under each
+  step.
+- **Every rule names its source**, an ADR and section, so you can check why a value is what it is.
+  Values come from the token export, never from memory:
+  `docs/architecture/tokens/collabotask-tokens.json`.
+- **"The file"** means the Penpot design file `Collabotask App`. You don't need it open for any step
+  except the visual check in step 14.
+- **Doing it yourself:** every command is written out. Where a tool may ask a question, the answer is
+  given. Where a tool's output may differ from what's written here (a newer version), the step says
+  what to look for.
+
+## Three things found while writing the plan, all settled
+
+These came up after the 2026-12-11 decisions. The first two were put to the user and answered the same
+day; the third is a fact.
+
+1. **React Router 8, not 7. Decided 2026-12-11: v8**, recorded in ADR-061 §2. v8.0 came out on 2026-06-17, and 8.5.4 is the latest. The docs say
+   "v7" only because they were written before v8. Data mode is unchanged in v8: `createBrowserRouter`,
+   `loader`, `lazy`, `redirect()` and `RouterProvider` are all still there. What changed doesn't touch a
+   new data-mode app:
+   - `react-router-dom` is gone; import from `react-router`, and `RouterProvider` from
+     `react-router/dom`
+   - it needs Node 22.22+ and React 19.2.7+
+   - middleware is always on
+
+   v7 now gets security fixes only. **Recommended: v8.**
+2. **The CSP's `style-src`. Decided 2026-12-11: `'self' 'unsafe-inline'`**, recorded in ADR-061 §6, plus an ESLint rule against `dangerouslySetInnerHTML` (step 3). ADR-061 §6 first wrote `style-src 'self'`. Two libraries we are installing
+   write their own `<style>` tag at runtime, which that policy blocks:
+   - **Sonner** puts its whole stylesheet into a `<style>` tag when it loads (checked in
+     `sonner` 2.0.8)
+   - **Radix's scroll lock** does the same while a Dialog, Sheet or menu is open
+     (`react-remove-scroll`); its content changes with the scrollbar's width, so it can't be hashed
+
+   Under `style-src 'self'`, toasts would show unstyled and scroll locking would misbehave.
+   **Recommended:** `style-src 'self' 'unsafe-inline'`, keeping `script-src 'self'` strict. Scripts are
+   what an attacker needs, and injected CSS is a far smaller risk. This would be recorded as a
+   correction to ADR-061 §6.
+3. **Two versions held back**, a fact rather than a choice, for your information:
+   - **TypeScript 6.0, not 7.0:** `typescript-eslint` supports TypeScript only below 6.1.
+   - **ESLint 9, not 10:** `eslint-plugin-jsx-a11y` supports ESLint only up to 9.
+
+   Both can move up when those plugins catch up.
+
+## What this plan builds, and what it leaves out
+
+**Builds:** a running app with no screens. That means:
+- **Tooling:** Vite, TypeScript, Tailwind v4, shadcn, React Router (data mode), the code checks and the
+  tests.
+- **Tokens:** every theme and density token, in Light, Dark, Fine and Coarse, with a script that
+  checks them against the export.
+- **Every shadcn component the ADRs restyle,** restyled, plus `IconButton`, `TabularNumber`, `Logo`
+  and `BoardMark`.
+- **Shared pieces:** the axios client, the query client, and the two stores (empty but typed).
+- **Routes:** the whole route tree with placeholder pages, the guard, the 404, and the `/` redirect.
+- **Brand files:** the favicons, the manifest and the sign-in drawings.
+- **The CSP:** in the production build.
+- **The gallery:** `/dev/components`.
+
+**Leaves out**, each for the first screen that needs it:
+- Login and Register (the first feature branch, with Playwright)
+- every real screen
+- the WebSocket code
+- dnd-kit
+- `FormFrame`, `PersonRow` and `CardComposer`
+- the nine state drawings (they need `shapes.py --write` first; ADR-055)
+- `hueFromBoard`, `firstFreeHue` and the people hue (`hash(id) % 8`): the constant they read is built
+  here, the functions come with 2.3 and 2.4
+- the theme switch (none ships in Phase 1, ADR-017 §7)
+
+---
+
+## Step 0 — Prepare the machine
+
+Nothing is committed in this step.
+
+1. **Node 24 LTS.** Your machine has Node 20.18, which current Vite refuses.
+   ```sh
+   nvm install 24
+   nvm use 24
+   node -v          # v24.x
+   ```
+2. **pnpm through Corepack**, Node's built-in way to pin a package manager. Step 1 pins the version in
+   `package.json`, and Corepack then uses exactly that one.
+   ```sh
+   corepack enable
+   pnpm -v
+   ```
+3. **The backend, for steps 11 and 15 only.** In `collabotask-backend/.env` set:
+   ```
+   COOKIE_SECURE=false
+   COOKIE_NAME=token
+   CORS_ALLOWED_ORIGINS=http://localhost:3000
+   ```
+   The first two are what `.env.example` says for local http. The third is its default.
+
+**Check:** `node -v` prints v24, and `pnpm -v` prints a version.
+
+---
+
+## Step 1 — Create the Vite project
+
+**Why:** the empty shell everything else goes into.
+
+1. From the repo root:
+   ```sh
+   pnpm create vite@latest collabotask-frontend --template react-ts
+   cd collabotask-frontend
+   ```
+   If it asks about extras (React Compiler, a router, rolldown), decline each one: none was decided.
+2. **Pin the tools in `package.json`.** Add these fields, using the pnpm version `pnpm -v` printed:
+   ```json
+   "packageManager": "pnpm@10.33.2",
+   "engines": { "node": ">=24" },
+   ```
+   Then add an `.nvmrc` holding `24`.
+3. **Port 3000 for both dev and preview** (ADR-061 §7). The preview server gets the same port, or the
+   backend's CORS would refuse it. In `vite.config.ts`:
+   ```ts
+   server: { port: 3000, strictPort: true },
+   preview: { port: 3000, strictPort: true },
+   ```
+4. **The `@/` import alias.** shadcn needs it, and it saves `../../../`.
+   - `pnpm add -D @types/node`
+   - in `vite.config.ts`: `resolve: { alias: { '@': path.resolve(__dirname, './src') } }`
+   - in `tsconfig.json` and `tsconfig.app.json`: `"paths": { "@/*": ["./src/*"] }`
+5. **Pin TypeScript 6.0** (see *Three things found while writing the plan*, item 3): `pnpm add -D typescript@~6.0.3`.
+6. **Remove the template's demo:** `App.css`, the counter in `App.tsx`, `assets/react.svg`, and
+   `public/vite.svg`. `App.tsx` can render a plain `<p>CollaboTask</p>` for now.
+7. **`index.html`:** set `<html lang="en">` and `<title>CollaboTask</title>`. The icon links come in
+   step 10.
+
+**Check:** `pnpm dev` serves `http://localhost:3000` showing *CollaboTask*. While it's running, a second
+`pnpm dev` fails with "port in use" instead of moving to 3001.
+
+**Commit:** `feat(app): create the Vite + React app on port 3000`
+
+---
+
+## Step 2 — Tailwind v4 and shadcn
+
+**Why:** the styling engine and the component tool. The tokens come in step 4, so shadcn's default
+colours stay only until then.
+
+1. **Tailwind v4:**
+   ```sh
+   pnpm add tailwindcss @tailwindcss/vite
+   ```
+   Add `tailwindcss()` to the `plugins` in `vite.config.ts`, and make `src/index.css` hold one line:
+   `@import "tailwindcss";`
+2. **shadcn:**
+   ```sh
+   pnpm dlx shadcn@latest init
+   ```
+   Answers:
+   - **component library:** Radix (`frontend-architecture.md`), if it asks
+   - **base colour:** Stone. It's the closest to ADR-017's neutrals, and step 4 replaces the values anyway
+   - **CSS variables:** yes
+
+   It writes `components.json`, `src/lib/utils.ts` (the `cn()` helper) and its variables into
+   `src/index.css`.
+3. **Install the app's libraries**, so later steps only use them:
+   ```sh
+   pnpm add react-router@^8 @tanstack/react-query zustand axios @phosphor-icons/react @fontsource/poppins
+   ```
+
+**Check:** a `<button className="rounded-md bg-primary px-3 py-2 text-primary-foreground">` in
+`App.tsx` renders as shadcn's dark-grey button. That shows Tailwind and shadcn's variables work.
+
+**Commit:** `feat(app): add Tailwind v4, shadcn and the app's libraries`
+
+---
+
+## Step 3 — Code checks and tests
+
+**Why:** so every later step is checked as it's written.
+
+1. **ESLint 9** (the template's `eslint.config.js` already has `typescript-eslint`, `react-hooks` and
+   `react-refresh`):
+   ```sh
+   pnpm add -D eslint@^9 @eslint/js@^9 eslint-plugin-jsx-a11y eslint-config-prettier
+   ```
+   - Add `jsxA11y.flatConfigs.recommended` to the config, and `eslint-config-prettier` last, so
+     ESLint doesn't argue with Prettier about formatting.
+   - **Ban `dangerouslySetInnerHTML`** (ADR-061 §6), as an error, with no extra plugin:
+     ```js
+     'no-restricted-syntax': ['error', {
+       selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
+       message: 'Renders text as HTML, the one way around React’s escaping. If it is truly needed, sanitise the HTML and disable this line with a reason (ADR-061 §6).',
+     }],
+     ```
+     It's the only way around React's escaping, so every use must be deliberate. A use then needs an
+     `// eslint-disable-next-line no-restricted-syntax -- <reason>` comment, which shows up in review.
+   - Ignore `dist/`.
+   - shadcn's vendored files in `src/components/ui/` export helpers beside components. If
+     `react-refresh/only-export-components` complains there, turn that one rule off for that folder
+     only.
+2. **Prettier:** `pnpm add -D prettier prettier-plugin-tailwindcss`.
+   - `.prettierrc`: `{ "semi": false, "singleQuote": true, "plugins": ["prettier-plugin-tailwindcss"] }`.
+     These match the style of the snippets in `frontend-architecture.md`.
+   - The Tailwind plugin sorts class names into one order, which keeps diffs of long `className`s
+     readable.
+3. **Vitest and Testing Library:**
+   ```sh
+   pnpm add -D vitest jsdom @testing-library/react @testing-library/jest-dom @testing-library/user-event
+   ```
+   - In `vite.config.ts`: `test: { environment: 'jsdom', setupFiles: ['./src/test/setup.ts'] }`.
+   - `src/test/setup.ts` imports `@testing-library/jest-dom/vitest`.
+4. **The scripts** in `package.json`:
+   ```json
+   "dev": "vite",
+   "build": "tsc -b && vite build",
+   "build:gallery": "VITE_GALLERY=true vite build",
+   "preview": "vite preview",
+   "typecheck": "tsc -b --noEmit",
+   "lint": "eslint .",
+   "format": "prettier --write .",
+   "format:check": "prettier --check .",
+   "test": "vitest run",
+   "test:watch": "vitest",
+   "check:tokens": "node scripts/check-tokens.ts",
+   "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm check:tokens && pnpm test"
+   ```
+   `check:tokens` is written in step 5. Until then, take it out of `check`.
+5. **One smoke test**, `src/test/smoke.test.tsx`: render `<App />` and expect the text *CollaboTask*.
+   It proves the test setup works, and it's deleted in step 11, when `App.tsx` goes.
+
+**Check:** `pnpm check` passes. Then try two mistakes, and `pnpm lint` must fail on each:
+- an `<img src="x">` with no `alt`, named as `jsx-a11y/alt-text`
+- a `<div dangerouslySetInnerHTML={{ __html: 'x' }} />`, with the message above
+
+**Commit:** `chore(app): add ESLint, Prettier, Vitest and pnpm check`
+
+---
+
+## Step 4 — The tokens: `src/styles/tokens.css` and `src/shared/identity-hues.ts`
+
+**Why:** every colour and density value the screens will read. This is the biggest step to review,
+because every later look depends on it.
+
+### 4.1 What becomes a CSS variable (ADR-051 §8 rule 3)
+
+| From the export | Becomes | Count |
+|---|---|---|
+| `theme-light` / `theme-dark`, except the identity hues | a variable in `:root` (Light) and `.dark` (Dark) | 63 per theme |
+| `theme-*` › `color.identity.*` | **no variable**: entries in `identity-hues.ts` (§4.5) | 40 per theme |
+| `density-fine` / `density-coarse` | a variable in `:root` (Fine) and `:root[data-density="coarse"]` (Coarse) | 17 each |
+| `base` tokens whose value refers to a density token | a variable built with `calc()`: `--list-max-height`, `--workspace-tile-skeleton-height` | 2 |
+| every other `base` token (fixed sizes, the type scale, radii) | **no variable**: a Tailwind value in the component that uses it (`w-[224px]`), or a Tailwind step (§4.4) | — |
+
+Some theme tokens exist only for the file, because Penpot draws something the code does differently.
+They become no variable, and step 5's check lists them as deliberate differences:
+- **`shadow.rule-top` / `-right` / `-bottom` / `-left`:** the code draws one-sided rules as borders
+  (ADR-036).
+- **`shadow.focus-ring` and `shadow.avatar-ring`:** the code draws them with Tailwind's `ring-*`
+  (ADR-024, ADR-031).
+
+### 4.2 The naming rule (ADR-051 §8 rule 2)
+
+- **Colours:** drop `color.`, turn dots into hyphens: `color.scene.side` → `--scene-side`,
+  `color.logo.still` → `--logo-still`.
+- **Sizes and spacing:** drop `size.` / `spacing.` the same way: `spacing.card-gap` → `--card-gap`,
+  `size.control-height` → `--control-height`. These are the names every ADR's code note already uses.
+- **Shadows keep their prefix:** `shadow.overlay` → `--shadow-overlay`, as ADR-017 §9 writes it.
+
+### 4.3 How a value is written (ADR-061 §3)
+
+- **The export's exact hex**, upper case, with the Tailwind step in a comment where there is one:
+  ```css
+  --border: #E7E5E4;            /* stone-200 */
+  --primary: #6B4E9E;           /* plum: no Tailwind step */
+  ```
+- **A reference stays a reference:** `color.ring` is `{color.primary}`, so `--ring: var(--primary)`.
+  The token keeps following its source, as it does in the file.
+- **The scrim** is written `rgb(12 10 9 / 0.32)` (ADR-034 *Operational note*). The file stores
+  `rgba(12, 10, 9, 0.32)` only because Penpot refuses the space-separated form. The check treats both as
+  equal.
+- **Shadows** are written as CSS from the export's layers. For example, `shadow.overlay` is
+  `0 4px 12px 0 #1C19171A, 0 2px 4px 0 #1C191714`.
+- **Sizes get `px`.**
+- **Every value carries its ADR in a comment** at the start of its group (`/* ADR-030: the toast */`).
+
+### 4.4 The shadcn mappings, and what Tailwind exposes
+
+In `tokens.css`, after the token values:
+- **ADR-051 §8 rule 1:**
+  - `--accent: transparent` and `--accent-foreground: var(--foreground)` in both themes. The file
+    stores `#F5F5F4` for `color.accent`, so this is a deliberate difference.
+  - `--secondary` / `--secondary-foreground` take the export's values (they equal `--muted` /
+    `--foreground`).
+  - `--popover-foreground` takes the export's value.
+- **The sidebar** (ADR-034 §14, as ADR-053 changed it):
+  - `--sidebar` is the export's `color.sidebar` (`#F4F0FA` Light).
+  - `--sidebar-foreground: var(--foreground)`, `--sidebar-border: var(--border)`,
+    `--sidebar-primary: var(--primary)`, `--sidebar-primary-foreground: var(--primary-foreground)`,
+    `--sidebar-accent: transparent`, `--sidebar-accent-foreground: var(--foreground)`,
+    `--sidebar-ring: var(--ring)`.
+- **`--radius: 8px`.** shadcn's Tailwind v4 setup derives `rounded-sm` / `-md` / `-lg` from it as
+  `--radius − 4`, `− 2` and `--radius`, which gives 4 / 6 / 8. That's exactly `radius.badge` /
+  `radius.control` / `radius.surface` (ADR-017 §5). Confirm `@theme inline` says so after `shadcn init`.
+- **An `@theme inline` block exposes each colour as a utility:** `--color-board-canvas:
+  var(--board-canvas)` gives `bg-board-canvas`, and so on for every colour variable, plus
+  `--shadow-overlay` and `--shadow-dragged`.
+- **Type and motion as Tailwind steps.** These are fixed values used by many components, so they are
+  named once instead of repeated as literals. This is a judgement call: ADR-051 rule 3 is about one
+  component's sizes.
+  - `--font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif`
+  - type sizes from the export's `type.*`:
+    - `type.meta` 12/16 is Tailwind's `text-xs`
+    - `type.body` / `label` / `card-title` / `column-title` 14/20 are `text-sm` with a weight
+    - `type.description` 16/24 is `text-base`
+    - `type.title` 20/28, −0.2px, is `text-xl` plus `tracking-[-0.2px]`
+    - `type.heading` 28/36, −0.28px, becomes a custom `--text-heading`
+  - easings from ADR-018 §8: `--ease-arrive: cubic-bezier(0.2, 0, 0, 1)` and
+    `--ease-leave: cubic-bezier(0.4, 0, 1, 1)`. The durations (120, 200, 260, 110 ms) are Tailwind's
+    `duration-*` numbers.
+- **Delete shadcn's default colour values** from `index.css`. `index.css` becomes the Tailwind import,
+  `@import "./styles/tokens.css"`, and the base layer (body font and colours).
+
+### 4.5 `src/shared/identity-hues.ts` (ADR-052 §3–§6, ADR-053)
+
+- **One constant:** the eight hues in ADR-052's order (brick … mulberry), each with `mark`, `tint`,
+  `ink`, `ground` and `column` for `light` and `dark`. It's typed so a missing tone is a type error.
+  The values come from the export's `color.identity.*`.
+- **Nothing else yet.** `hueFromBoard`, `firstFreeHue` and the people hue come with the first screen
+  that uses them.
+
+### 4.6 Start state: Light and Fine
+
+- **Light:** no class on `<html>`.
+- **Fine:** no `data-density` attribute. Step 6 sets it.
+
+**Check:**
+- **By eye:** the step 2 test button is now plum `#6B4E9E` with white text.
+- **Dark:** adding `class="dark"` to `<html>` in the browser's inspector turns it `#A78BD9` with dark
+  text.
+- **Coarse:** setting `data-density="coarse"` on `<html>` changes `--control-height` from 36px to 44px
+  (computed styles).
+
+The thorough check is step 5.
+
+**Commit:** `feat(app): add the design tokens as CSS variables and the hue constant`
+
+---
+
+## Step 5 — The token check: `scripts/check-tokens.ts`
+
+**Why:** the proofreader. It catches the code's copy drifting from the design file (ADR-061, *Also
+settled*).
+
+**What it does, in order:**
+1. **Reads the export** and flattens each set into `name → value`, following references, including
+   arithmetic like `{size.control-height} * 7.5 + {spacing.list-gap} * 7`.
+2. **Reads `tokens.css`** and collects the variables in four blocks: `:root`, `.dark`,
+   `:root[data-density="coarse"]`, and the fixed values in `:root`.
+3. **Imports `identity-hues.ts` directly** (Node 24 runs TypeScript files as they are).
+4. **Compares every theme and density token with its variable or hue entry**, using §4.2's naming
+   rule, and every Coarse token with the coarse block. Before comparing it normalises the format: hex
+   case, `rgba()` against `rgb( / )`, `px`, and a `var(--x)` reference against the value it resolves
+   to.
+5. **Skips the deliberate differences.** A list at the top of the script, each entry naming its ADR:
+   - `color.accent` (transparent, ADR-051 §8)
+   - the four `shadow.rule-*` (ADR-036)
+   - `shadow.focus-ring` (ADR-024)
+   - `shadow.avatar-ring` (ADR-031)
+   - …and any other found while writing step 4, each with its reason
+6. **Prints one line per difference** (`color.border: file #D6D3D1, code #E7E5E4 (theme-light)`) and
+   exits 1. Silence and exit 0 means they match.
+7. **Also fails on a variable in `tokens.css` that no token and no shadcn mapping explains**, so an
+   invented value can't slip in.
+
+**Setup:** the script lives outside `src/`. `tsconfig.node.json` (from the template) gets `scripts/`
+in its `include`, with `"allowImportingTsExtensions": true` and `"noEmit": true`, so the script can
+import `../src/shared/identity-hues.ts` by its full name.
+
+**Its own test**, `scripts/check-tokens.test.ts`, runs the comparison on three small fixtures:
+- one matching
+- one with a wrong value, which it must report
+- one with a listed deliberate difference, which it must accept
+
+**Check:**
+- `pnpm check:tokens` prints nothing and exits 0.
+- Change one hex in `tokens.css` and it names that token. Change it back.
+- Put `check:tokens` back into `pnpm check`.
+
+**Commit:** `feat(app): add pnpm check:tokens, comparing the code's tokens with the export`
+
+---
+
+## Step 6 — Density and the start-up in `main.tsx`
+
+**Why:** ADR-061 §5. Coarse on a coarse pointer, and a switch the gallery can use.
+
+1. **`src/lib/density.ts`:**
+   - `applyDensity()` reads `matchMedia('(pointer: coarse)')`. It sets
+     `document.documentElement.dataset.density = 'coarse'` when that matches, and removes the attribute
+     when it doesn't.
+   - It listens for the query's `change` event (a tablet's keyboard attached or removed) and applies
+     again.
+   - `setDensityOverride('fine' | 'coarse' | null)` is for the gallery. While an override is set, the
+     listener leaves the attribute alone.
+2. **`main.tsx` calls `applyDensity()` before `createRoot(...).render(...)`**, so the first paint
+   already has the right density, with nothing jumping.
+3. **A test**, with `matchMedia` mocked:
+   - coarse sets the attribute
+   - fine removes it
+   - a `change` event re-applies it
+   - an override wins until it's cleared
+
+**Check:**
+- Chrome DevTools › More tools › Sensors › *Touch: Force enabled*, then reload: `<html
+  data-density="coarse">`.
+- Turn it off and reload: no attribute.
+
+**Commit:** `feat(app): set data-density from the pointer before the first render`
+
+---
+
+## Step 7 — Poppins and `TabularNumber`
+
+**Why:** the one family (ADR-017 §6), self-hosted. And the fixed-width digits Poppins doesn't have
+(ADR-061 §4).
+
+1. **In `main.tsx`:**
+   ```ts
+   import '@fontsource/poppins/400.css'
+   import '@fontsource/poppins/500.css'
+   import '@fontsource/poppins/600.css'
+   ```
+   `--font-sans` (step 4) applies the family to `body`.
+2. **`src/shared/components/TabularNumber.tsx`:**
+   - It takes `value: number`, renders the digits, and wraps each in
+     `<span className="inline-block w-[8px] text-center">`.
+   - 8px is Poppins's widest digit at 12px (ADR-026 §2's measurements). Its only users, the count chip
+     and the composer's count, are both at 12px (`type.meta`).
+   - A screen reader must hear the number once, not digit by digit: the outer element carries
+     `aria-label={String(value)}`, and the digit spans are `aria-hidden`.
+3. **Tests:**
+   - `1` and `8` render the same width of boxes
+   - `1234` renders four boxes
+   - the accessible name is the whole number
+
+**Check:**
+- In the Network panel, three `poppins-latin-*.woff2` files load from `localhost:3000`, not from
+  Google.
+- In step 14's gallery, `<TabularNumber value={11} />` and `<TabularNumber value={88} />` are the same
+  width.
+
+**Commit:** `feat(app): self-host Poppins and add TabularNumber`
+
+---
+
+## Step 8 — Phosphor icons: the import path
+
+**Why:** ADR-018 §9 warns that importing from the package's main entry can slow Vite's dev server,
+because there are about 9,000 icon components behind it. This step measures it once and picks the
+path.
+
+1. **Time a cold start:** `rm -rf node_modules/.vite && pnpm dev`, with one component importing
+   `{ CheckIcon } from '@phosphor-icons/react'`. Note how long the first page load takes.
+2. **Compare** with `import { CheckIcon } from '@phosphor-icons/react/dist/csr/Check'`, the per-icon
+   path the package exports (checked in 2.1.10).
+3. **Pick one:**
+   - **If the main-entry import is under a second slower,** use the main entry. It's shorter, and the
+     production build drops unused icons either way.
+   - **Otherwise,** use per-icon paths, and add an ESLint `no-restricted-imports` rule that blocks the
+     main entry, so it stays that way.
+
+   Write the choice and the two timings at the top of `src/shared/icons.ts`.
+4. **`src/shared/icons.ts` re-exports the icons the app uses**, so a component imports
+   `{ CheckIcon } from '@/shared/icons'`. The ADRs name these:
+   - ADR-040 §15: `PlusIcon`, `GearIcon`, `UsersIcon`, `ArchiveIcon`, `DoorOpenIcon`, `PencilSimpleIcon`,
+     `ArrowLeftIcon`, `ArrowRightIcon`, `TrashIcon`, `ArrowsOutIcon`, `KanbanIcon`, `SignOutIcon`,
+     `XIcon`
+   - ADR-041 §17: `CaretUpDownIcon`, `CaretLeftIcon`, `CaretRightIcon`, `MagnifyingGlassIcon`,
+     `UserIcon`
+   - ADR-042 §18: `CheckIcon`
+   - ADR-027: `DotsThreeIcon`
+   - ADR-034: `SidebarSimpleIcon`
+   - ADR-032: `CircleIcon`
+   - ADR-018 §9: `LockIcon` (the only one ever `weight="fill"`)
+   - for the busy spinner: `CircleNotchIcon`
+
+   Regular weight at 16px is the default (ADR-018 §9). Set it once with Phosphor's `IconContext`
+   (`size: 16, weight: 'regular'`) in `main.tsx`.
+5. **The Lucide rewrite rule for step 9:** every vendored shadcn file that imports `lucide-react` is
+   changed to import from `@/shared/icons`. Then `pnpm remove lucide-react`, and an ESLint
+   `no-restricted-imports` rule bans it.
+
+**Check:** `pnpm lint` passes. `grep -r lucide-react src` finds nothing after step 9.
+
+**Commit:** `feat(app): add Phosphor icons through one module`
+
+---
+
+## Step 9 — The shadcn components, restyled
+
+**Why:** ADR-061's scope, *every component the ADRs restyle*. They're done in five batches; each batch
+is one commit, so it can be reviewed on its own.
+
+**Shared helpers first**, in `src/lib/styles.ts`, used by every batch:
+- **`focusRing`:** `outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
+  focus-visible:ring-offset-background`. A 2px ring with a 2px gap, on every focusable thing, never
+  removed (ADR-018 §6, ADR-024).
+- **`edgeLadder`:** `border border-border hover:border-border-hover active:border-border-pressed`.
+  Hover and pressed step the edge, never fill (ADR-018 §6, ADR-051 §8 rule 1).
+- **`currentRing`:** `ring-2 ring-ring ring-offset-2`, for a current row, segment or chosen option
+  (ADR-051 §9).
+- **`chromeTransition`:** `transition-[color,background-color,border-color,box-shadow] duration-120
+  ease-linear` (ADR-018 §8). Under `motion-reduce:` it's the same, since a colour fade doesn't move
+  anything.
+
+**For every component in every batch:**
+1. **Bring it in** with `pnpm dlx shadcn@latest add <name>`.
+2. **Remove every `disabled:` class** (`disabled:opacity-50`, `disabled:pointer-events-none`, …).
+   *Nothing in this app is disabled* (ADR-018 §5): a control you may not use is absent, and a waiting
+   control is Busy.
+3. **Replace every `focus-visible:ring-[3px]` / `focus-visible:border-ring` pair with `focusRing`.**
+4. **Replace every `hover:bg-accent` / `focus:bg-accent` / `data-[highlighted]:bg-accent` with the edge
+   ladder.** Keyboard highlight in a menu uses `data-[highlighted]:border-border-hover`.
+5. **Switch its icons to `@/shared/icons`.**
+6. **Add a section to the gallery** (step 14) showing it.
+
+### 9a — Button, IconButton, Label, Input, Textarea
+
+`button`, `label`, `input` and `textarea`:
+
+- **Button kinds:**
+  - **`default`, the Primary:** plum fill; hover and pressed `bg-primary-hover` (ADR-024 §3).
+  - **`outline`:** `bg-background`, the edge ladder (ADR-033 §6).
+  - **`ghost`:** no fill, the edge ladder (ADR-053).
+  - **`destructive`:** `bg-destructive`, hover and pressed `bg-destructive-hover`, replacing shadcn's
+    `bg-destructive/90` (ADR-040 §8, §15). The fill is `#E11D48` (ADR-051 §8 rule 5).
+  - **Remove `secondary` and `link`:** unused (ADR-051 §8).
+- **Button sizes:** one height, `h-[var(--control-height)]` (36 / 44), with `px-3` (ADR-022). Text
+  `text-sm font-medium`, icon gap `gap-2` (ADR-024).
+- **Busy** (ADR-018 §5, ADR-040 §8):
+  - a `busy` prop sets `aria-busy`, ignores presses, and shows `CircleNotchIcon` spinning before the
+    label
+  - fill `bg-primary-subtle text-primary-subtle-foreground`, or on `destructive`
+    `bg-destructive-subtle text-destructive-subtle-foreground`
+  - under `motion-reduce` there's no spinner, only the label change (which the caller makes)
+- **Not satisfied** (ADR-018 §5): a `notSatisfied` prop, `bg-muted text-muted-foreground border
+  border-border`, which still runs `onClick`. Only *Delete workspace*'s typed confirmation will use it
+  (`frontend-architecture.md`, *Forms*).
+- **`IconButton`**, a new file in `src/shared/components/` (ADR-051 §8 rule 4):
+  - a square of `size-[var(--target-min)]` (24 / 44) with a 16px icon in `text-muted-foreground`
+  - `rounded-md`, no fill at rest, the edge ladder, `focusRing`
+  - `aria-label` is a required prop
+- **Input** (ADR-024 §4):
+  - `bg-background`, not `bg-transparent`
+  - `h-[var(--control-height)] px-3`, the `--input` edge, `focusRing`
+  - `aria-invalid` turns the edge `border-destructive`
+- **Textarea** (ADR-042 §18): Input's look plus `field-sizing-content min-h-[var(--control-height)]
+  py-[var(--control-padding-y)] resize-none`, with `rows={1}` by default.
+- **Label:** shadcn's as shipped, `text-sm font-medium` (ADR-051 §9).
+
+**Commit:** `feat(app): restyle Button, Input, Textarea and Label; add IconButton`
+
+### 9b — Skeleton, Sonner, Avatar
+
+`skeleton`, `sonner` and `avatar`:
+
+- **Skeleton** (ADR-018 §7, ADR-029): remove `animate-pulse`. The fill is `bg-skeleton`.
+- **Sonner** (ADR-030 §8, ADR-044):
+  - **The wrapper re-points Sonner's variables:** `--normal-bg: var(--toast)`,
+    `--normal-text: var(--toast-foreground)`, `--normal-border: var(--toast)`. Confirm those
+    variable names in the vendored file.
+  - **The `Toaster` props:** `position="bottom-right"`, `offset` and `mobileOffset` of 16px
+    (`spacing.screen-x`), `gap={8}`, `visibleToasts={3}`, `expand`, `duration={Infinity}`,
+    `closeButton`.
+  - **Each toast:** `width: min(358px, 100vw - 32px)`, 12px padding, 8px between the message and the
+    ×, `text-sm`, `rounded-lg`, `shadow-overlay`, no border.
+  - **No icons:** ADR-030 §3 says no icon and no hue.
+  - **The CSP:** Sonner injects its own `<style>`, which is why `style-src` allows inline (ADR-061 §6).
+- **Avatar** (ADR-025, ADR-031):
+  - `size-[var(--avatar)]` (20 / 24), `ring-2 ring-background`, initials in `text-xs`
+  - a `hue` prop takes `{ tint, ink }` from `identity-hues.ts`
+  - a `neutral` look in `bg-avatar-neutral` for the Muted and Unknown faces
+  - no negative margin: faces sit side by side (ADR-051 §9)
+
+**Commit:** `feat(app): restyle Skeleton, Sonner and Avatar`
+
+### 9c — DropdownMenu, Popover, Dialog, AlertDialog, Sheet
+
+`dropdown-menu`, `popover`, `dialog`, `alert-dialog` and `sheet`:
+
+- **DropdownMenu** (ADR-040 §15):
+  - the content: `w-[224px] p-1 gap-1 bg-popover border shadow-overlay rounded-lg`
+  - items: `rounded-md`, the edge ladder (with `border-transparent` at rest), `text-sm`
+  - defaults `align="end"` and `sideOffset={4}`
+- **Popover:** the menu's surface. The presence list uses `w-[224px]` (ADR-043).
+- **Every overlay** (Dialog, AlertDialog and Sheet): `bg-scrim`, replacing `bg-black/50` (ADR-034 §14,
+  ADR-040 §15).
+- **AlertDialog** (ADR-040 §7, §15):
+  - `w-[min(448px,calc(100vw-32px))] p-6`
+  - its first focus on *Cancel*
+- **Dialog** (ADR-042 §18):
+  - `w-[448px] p-6`
+  - `showCloseButton={false}` by default
+  - `onInteractOutside` prevented, so pressing outside does nothing
+- **Sheet** (ADR-040 §9, ADR-042 §2):
+  - the `bottom` side for the phone menus
+  - a full-height variant for the phone's forms
+  - the close glyph from `@/shared/icons`
+- **Motion** (ADR-018 §8): open and close take 260ms, `--ease-arrive` in and `--ease-leave` out, and a
+  110ms cross-fade under `motion-reduce`.
+- **Not built here:** `FormFrame` itself (the switch between Dialog and Sheet at 640) comes with the
+  first form.
+
+**Commit:** `feat(app): restyle the menus, popover, dialogs and sheets`
+
+### 9d — Select, Command, Calendar, RadioGroup, Tabs
+
+`select`, `command`, `calendar`, `radio-group` and `tabs`:
+
+- **Select and Command items:** the menu's rows, with the edge ladder instead of `bg-accent`
+  (ADR-051 §8 rule 1, ADR-041 §17).
+- **Calendar** (ADR-041 §9, §10, §17):
+  - days `size-[var(--control-height)] rounded-md`, the edge ladder
+  - the selected day `text-primary` with a 1px inset `ring-primary` and no fill
+  - today `font-semibold`, with no `bg-accent`
+  - `fixedWeeks`, `showOutsideDays={false}`, nothing disabled
+  - `weekStartsOn` from the locale
+  - the arrows are `IconButton`s
+  - keep whichever `react-day-picker` version `shadcn add calendar` installs
+- **RadioGroup** (ADR-042 §8, §10): the Radix primitive, restyled. The chosen option uses `currentRing`.
+  The colour swatches themselves come with *Create a board*.
+- **Tabs** (ADR-057 §1, §13):
+  - an underline, not a filled track
+  - the current tab has plum text and a 2px plum line under it, drawn as a `border-b-2` (ADR-036:
+    borders, not inset shadows)
+  - the URL wiring (`?view=archived`) comes with 2.4
+
+**Commit:** `feat(app): restyle Select, Command, Calendar, RadioGroup and Tabs`
+
+### 9e — Sidebar
+
+`sidebar`:
+
+**Five changes** from shadcn's version (ADR-034 §14):
+1. **Width:** `SIDEBAR_WIDTH` and the mobile width are `var(--sidebar-width)` (240px; a variable,
+   because the vendored component reads it, ADR-051 §8 rule 3).
+2. **Shortcut:** `SIDEBAR_KEYBOARD_SHORTCUT` is `\`.
+3. **Remembering the open state:** in `localStorage` through `uiStore.sidebarOpen`, read inside
+   `try`/`catch`, not the `sidebar_state` cookie. Remove the cookie code.
+4. **Breakpoint:** the sheet below **1024**, not 768. A `useMediaQuery('(min-width: 1024px)')` hook in
+   `src/shared/hooks/` replaces `useIsMobile` for the sidebar only.
+5. **Icon:** the trigger's icon is `SidebarSimpleIcon`.
+
+**Also:**
+- **Rows** (`SidebarMenuButton`):
+  - the edge ladder instead of `--sidebar-accent`
+  - the current row is `bg-sidebar-current` with plum text and a plum edge (ADR-034 §10.3, ADR-053)
+  - `SidebarRail` is not used
+- **Motion:** sliding takes 260ms. From 1024 up, the content glides with it by a width change plus a
+  `transform`, not a width animation (ADR-034, handoff appendix), and moves in one step under
+  `motion-reduce`.
+
+**Commit:** `feat(app): restyle the Sidebar to ADR-034`
+
+**Check for all of step 9:**
+- `pnpm check` passes.
+- `grep -rn "disabled:" src/components/ui` finds nothing.
+- `grep -rn "bg-accent\|ring-\[3px\]\|lucide-react" src` finds nothing.
+- Each component shows in the gallery (step 14).
+
+---
+
+## Step 10 — Brand: `Logo`, `BoardMark`, the icons and the manifest
+
+**Why:** ADR-049, ADR-050, ADR-053 §2, and `frontend-architecture.md` › *The logo and the brand files*.
+
+1. **Copy into `collabotask-frontend/public/`:**
+   - from `brand/`: `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`
+   - from `brand/illustrations/`: `login.svg` and `register.svg`, into `public/illustrations/`
+
+   Not `brand/illustrations/source/`: those are the user's originals, not shipped.
+2. **`public/manifest.webmanifest`:**
+   ```json
+   {
+     "name": "CollaboTask",
+     "short_name": "CollaboTask",
+     "start_url": "/",
+     "display": "browser",
+     "theme_color": "#FFFFFF",
+     "background_color": "#FFFFFF",
+     "icons": [
+       { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+       { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+       { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+     ]
+   }
+   ```
+3. **`index.html` `<head>`:** the four links exactly as `frontend-architecture.md` lists them.
+4. **`src/shared/components/Logo.tsx`:**
+   - the mark as an inline SVG, its fills `var(--logo-still)` and `var(--logo-moving)`, `aria-hidden`
+   - the name as real text, *CollaboTask*, Poppins 600 in `var(--logo-name)`
+   - a `size` prop:
+     - `32`: a 20px name
+     - `28`: a 17.5px name
+     - below 24: the straight version, never below 16
+   - the gap is `gap-2`
+   - **Take the paths from `brand/logo-mark.svg`** (and the straight mark's from `favicon.svg`), not
+     from memory. ADR-049 §2 and §5 say which is which.
+5. **`src/shared/components/BoardMark.tsx`:**
+   - the straight mark as three `<rect>`s in a hue's `mark` tone, `aria-hidden`
+   - a `hue` prop and a `size` prop (16 or 20)
+
+**Check:**
+- The tab shows the favicon.
+- `http://localhost:3000/manifest.webmanifest` serves the JSON.
+- In the gallery, the Logo at 32, 28 and 20 matches the file's *Brand* page, and in Dark its colours
+  turn to the Dark values.
+
+**Commit:** `feat(app): add the logo, the board mark and the brand files`
+
+---
+
+## Step 11 — The shared plumbing: `lib/`
+
+**Why:** what every feature will use. All of it is from `frontend-architecture.md`, and none of it
+fetches anything yet except the profile.
+
+1. **`.env.example`** (committed) and `.env.local` (git-ignored; the root `.gitignore` already covers
+   it):
+   ```
+   VITE_API_URL=http://localhost:8080/api/v1
+   VITE_WS_URL=ws://localhost:8080/api/v1/ws
+   ```
+   `src/vite-env.d.ts` types both.
+2. **`src/lib/api.ts`:** the axios client exactly as `frontend-architecture.md` › *axios instance*
+   shows it:
+   - `withCredentials`
+   - `timeout: 10000`
+   - the CSRF header on every method but GET, HEAD and OPTIONS
+   - 401 → `uiStore.setSessionEnded(true)`, except on `/user/profile`
+
+   Plus the response envelope's type: the backend wraps everything as
+   `{ success, status_code, message, data, error: { code, message, details } }`.
+3. **`src/lib/queryClient.ts`:** one `QueryClient`. Its defaults:
+   - `retry: 1` for queries
+   - `retry: 0` for mutations, since a repeat of a refused change must not happen
+   - `refetchOnWindowFocus: false`, because the WebSocket keeps data fresh (ADR-012)
+
+   Note these in the file. They are defaults, not decisions; change them if a screen needs to.
+4. **`src/lib/uiStore.ts`** (Zustand):
+   - `sessionEnded` and `setSessionEnded`
+   - `sidebarOpen`, persisted to `localStorage` with Zustand's `persist`, inside `try`/`catch` (ADR-034
+     §6)
+5. **`src/lib/wsStore.ts`** (Zustand): the state's shape only, `status: 'idle'`, `joinedRooms`,
+   `presence`, with `connect()` / `disconnect()` doing nothing yet. A comment points to *WebSocket
+   lifecycle* in `frontend-architecture.md`.
+6. **`src/lib/safeNext.ts`:** `safeNext(value)` returns the value only if it starts with `/` and not
+   with `//` or `/\`, otherwise `/`. It's the open-redirect guard from *Session expired, 2.13*.
+7. **`src/features/auth/api.ts`:**
+   - `fetchProfile()`, a GET to `/user/profile` returning `data`: `{ id, email, name, avatar_url?,
+     system_role }`
+   - `src/features/auth/hooks/useCurrentUser.ts` reads `['profile']`
+8. **Tests:**
+   - `safeNext`:
+     - `/workspaces/1` passes
+     - `//evil.com`, `/\evil.com`, `https://evil.com` and an empty string all give `/`
+   - the interceptors, against a mocked adapter:
+     - a POST carries `X-CSRF-Protection: 1`, and a GET doesn't
+     - a 401 on `/workspace` sets `sessionEnded`, and a 401 on `/user/profile` doesn't
+   - `uiStore`: `sidebarOpen` survives a reload, and a `localStorage` that throws falls back to open
+9. **Delete the step 3 smoke test** and `App.tsx`. Step 12 replaces them.
+
+**Check:** `pnpm check` passes with the new tests.
+
+**Commit:** `feat(app): add the axios client, query client, stores and safeNext`
+
+---
+
+## Step 12 — The routes, in data mode
+
+**Why:** ADR-061 §1 and `frontend-architecture.md` › *Route tree*. The pages are placeholders. The
+guard and the redirects are real.
+
+1. **`src/router.tsx`**, with `createBrowserRouter`. Each route is `lazy: () => import('./routes/…')`,
+   and a route module exports `Component`, plus `loader` and `ErrorBoundary` where it has them:
+   ```
+   /login                         routes/login.tsx            placeholder: “Sign in — coming next”
+   /register                      routes/register.tsx         placeholder
+   (layout, no path)              routes/_authenticated.tsx   the guard
+     /                            routes/_index.tsx           redirect only
+     /workspaces                  routes/workspaces._index.tsx                     placeholder (2.3)
+     /workspaces/:wsId            routes/workspaces.$wsId.tsx  layout: Sidebar + <Outlet/>
+       (index)                    routes/workspaces.$wsId._index.tsx               placeholder (2.4)
+       boards/:boardId            routes/workspaces.$wsId.boards.$boardId.tsx      placeholder + <Outlet/>
+         cards/:cardId            routes/workspaces.$wsId.boards.$boardId.cards.$cardId.tsx  placeholder
+   /dev/components                routes/dev.components.tsx   the gallery, DEV only (step 14)
+   *                              routes/not-found.tsx        placeholder 404
+   ```
+2. **The guard, `_authenticated.tsx`:**
+   - **`loader`:** `await queryClient.ensureQueryData({ queryKey: ['profile'], queryFn: fetchProfile })`.
+     On a 401 it does `throw redirect('/login')`.
+   - **The component:** when `uiStore.sessionEnded` is set it renders a placeholder *Session ended*
+     block in place of the `<Outlet/>` (2.13 comes later); otherwise the `<Outlet/>`. It calls
+     `wsStore.connect()` on mount, which does nothing yet.
+3. **`/`, `_index.tsx`:** its `loader` reads the remembered workspace from `localStorage` under a key
+   holding the user's id (`collabotask:last-workspace:<userId>`), inside `try`/`catch`. It redirects
+   there, or to `/workspaces`.
+   - **It needs the user's id, so it calls `ensureQueryData(['profile'])` itself.** React Router runs a
+     parent's and a child's loaders at the same time, not one after the other, so the guard's result
+     isn't there yet. The two calls share one request, because TanStack Query dedupes them.
+4. **The workspace layout, `workspaces.$wsId.tsx`:**
+   - it renders the Sidebar (step 9e) with a placeholder body, and writes the remembered workspace on
+     mount
+   - its `ErrorBoundary` is a placeholder *This workspace can’t be opened.* (ADR-057 §9). The real
+     403/404 handling comes with 2.4, when the route fetches the workspace
+5. **The gallery route** is only added `if (import.meta.env.DEV || import.meta.env.VITE_GALLERY === 'true')`.
+   - A normal production build drops it and its module.
+   - `pnpm build:gallery` (`VITE_GALLERY=true vite build`) keeps it, so step 13 can check the toasts,
+     dialogs and menus under the CSP. Never deploy that build.
+6. **`main.tsx`** renders, in this order:
+   - `<QueryClientProvider client={queryClient}>`
+   - `<RouterProvider router={router} />`, imported from `react-router/dom` (v8)
+   - Sonner's `<Toaster />` beside it
+7. **A test for the guard's loader:**
+   - a mocked 401 throws a redirect to `/login`
+   - a mocked 200 returns, and fills `['profile']`
+
+**Check, against the running backend** (steps 0.3 and 11.1):
+- Signed out, `http://localhost:3000/workspaces` lands on `/login`.
+- `http://localhost:3000/nowhere` shows the 404 placeholder **without** going to `/login`.
+- **Signed in:**
+  1. Open the backend's Swagger UI at `http://localhost:8080/swagger/index.html` and call
+     `POST /auth/login` with a real account.
+  2. The browser now holds the `token` cookie for `localhost`. Browsers share cookies across ports
+     on the same host, so the app sends it too.
+  3. `/workspaces` now shows its placeholder.
+  4. `/` redirects to `/workspaces`.
+  5. Open `/workspaces/<any id>`, then `/` again: `/` now redirects to that workspace.
+- The Network panel shows `GET /api/v1/user/profile` once, with the cookie, and no CORS error.
+
+**Commit:** `feat(app): add the route tree in data mode, with the guard and the redirects`
+
+---
+
+## Step 13 — The CSP in the production build
+
+**Why:** ADR-061 §6.
+
+1. **`vite/csp.ts`, a small Vite plugin.** It uses `transformIndexHtml` with `apply: 'build'`, so it
+   never runs in development. It inserts a meta tag first in `<head>`:
+   ```html
+   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' http://localhost:8080 ws://localhost:8080; base-uri 'self'; form-action 'self'">
+   ```
+   - **`connect-src`** is built from the origins of `VITE_API_URL` and `VITE_WS_URL` at build time
+     (`loadEnv`), so a production build lists production's API.
+   - **`style-src 'unsafe-inline'`** is for Sonner's and Radix's injected `<style>` tags (ADR-061 §6).
+     Scripts stay strict.
+   - **`base-uri` and `form-action`** are two cheap extra locks: no page can change where relative
+     links point, or post a form to another site.
+2. **Wire it in** to `vite.config.ts`'s `plugins`.
+3. **A test:** run the plugin's transform on a sample `index.html`, and check the tag is there with the
+   origins from the env.
+
+**Check:**
+1. Run `pnpm build && pnpm preview`, and open `http://localhost:3000`.
+2. The console shows **no** CSP violation while you navigate the placeholders signed out and signed
+   in (through Swagger, as in step 12).
+3. **Then the parts that inject styles:**
+   1. Run `pnpm build:gallery && pnpm preview`.
+   2. On `/dev/components`, raise a toast, and open a dialog, a sheet and a menu.
+   3. The console shows no CSP violation, and each looks as it does in `pnpm dev`. This is where the
+      `style-src` decision is proven.
+4. `dist/index.html` contains no inline `<script>` (only `<script type="module" src=…>`).
+
+**Commit:** `feat(app): add the Content Security Policy to the production build`
+
+---
+
+## Step 14 — The gallery, `/dev/components`
+
+**Why:** one page to compare the code with the file's *Components* page, and to see every part in
+every theme and density (ADR-061, *Also settled*).
+
+1. **`src/routes/dev.components.tsx`:**
+   - **A bar at the top:**
+     - *Light / Dark* toggles `.dark` on `<html>`
+     - *Fine / Coarse / Pointer* calls `setDensityOverride` (step 6)
+   - **A section per part, in the order of the file's *Components* page,** each showing every variant
+     and state side by side:
+     - **Button:** each kind at rest, hover and pressed (forced with a `data-force` class the gallery
+       adds only), Busy and Not satisfied
+     - **IconButton**
+     - **Input and Textarea:** empty, filled, invalid, focused
+     - **Label**
+     - **Skeleton**
+     - **Toasts:** a button that raises one, then four to show the stack of three
+     - **Avatar:** each hue, and neutral
+     - **Menus:** open in place, with the open state forced
+     - **Popover, Dialog, AlertDialog and Sheet:** buttons that open them
+     - **Select, Command and Calendar:** the Calendar with a selected day and today
+     - **RadioGroup and Tabs**
+     - **Sidebar:** a small framed instance
+     - **Logo:** 32, 28 and 20
+     - **BoardMark:** all eight hues at 16 and 20
+     - **TabularNumber:** 11 against 88
+     - **The colour swatches:** every colour variable as a labelled chip with its value, so a wrong
+       value is visible
+2. **It's not tested and not linted for accessibility beyond the defaults:** it's a tool, never shipped.
+
+**Check, the visual review** (this is the step you review by eye):
+1. Open the gallery beside the file's *Components* page in Light + Fine.
+2. Compare each part, then switch to Dark, then Coarse, and compare again.
+3. Write any difference down as a fix in this step, or as a finding if it needs a decision.
+
+**Commit:** `feat(app): add the component gallery at /dev/components`
+
+---
+
+## Step 15 — Close out
+
+1. **`pnpm check`, `pnpm build` and `pnpm preview`** all pass. The step 12 manual check passes again.
+2. **`collabotask-frontend/README.md`** gets five short sections, the way `collabotask-backend/README.md`
+   is the backend's front page:
+   - how to run
+   - the scripts
+   - the env variables
+   - where the tokens come from and how `check:tokens` works
+   - where the gallery is
+3. **`docs/build-log.md`:** an entry for the scaffold, with the commits and ADR-061.
+4. **`handoff-after-design.md`:** step 4 marked done, and step 4a (CI) next.
+5. **`CLAUDE.md` › `## Now`:** point to step 4a.
+6. **Ask before pushing or opening the pull request.**
+
+**Commit:** `docs: close out the app-zone scaffold`
+
+---
+
+## Risks and how each step handles them
+
+| Risk | Where it's caught |
+|---|---|
+| A tool's newer version prompts or writes something different from this plan | Steps 1 and 2 say what to answer and what to look for; the step's check proves the result, whatever the prompt was |
+| shadcn's vendored code differs from what ADR-030, ADR-034 and ADR-041 expected (variable names, sizes) | Each ADR said *confirm at scaffold time*; step 9 confirms in the vendored file, and the gallery shows the result |
+| A token copied wrong | Step 5's check, on every `pnpm check` |
+| A library breaks the CSP | Step 13's console check, and again every time a library is added later |
+| Dark or Coarse never looked at | Step 14's review covers all four combinations; ADR-051 recorded that the file's Dark and Coarse were never looked at by eye, so this is the first look |
+| The board's hue colours in Dark never looked at (ADR-052 L3) | Step 14, the BoardMark section in Dark |

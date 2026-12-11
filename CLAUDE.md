@@ -8,7 +8,7 @@ The frontend architecture is settled and documented (`docs/architecture/frontend
 
 ## Now
 
-**Next session: start from [`docs/handoff/handoff-after-design.md`](docs/handoff/handoff-after-design.md)** (updated 2026-12-11): cleanup, the merge (PR #17) and the token export (`docs/architecture/tokens/collabotask-tokens.json`, checked against the live file) are done. **Next: plan the app-zone scaffold on `feat/app-zone-scaffold`, and wait for approval before coding**; then the seven backend items on their own branch.
+**Next session: start from [`docs/handoff/handoff-after-design.md`](docs/handoff/handoff-after-design.md)** (updated 2026-12-11): cleanup, the merge (PR #17) and the token export (`docs/architecture/tokens/collabotask-tokens.json`, checked against the live file) are done. Step 4's open questions were settled on 2026-12-11 in [ADR-061](docs/architecture/adr/adr-061-the-app-zone-scaffold.md) (data mode, React 19 + Tailwind v4, pnpm + Node 24, build-only CSP, …; the full list is in the handoff's step 4). **Next: the user reviews the scaffold plan, [`docs/handoff/handoff-app-zone-scaffold.md`](docs/handoff/handoff-app-zone-scaffold.md) (its two open answers settled the same day: React Router 8, and inline styles allowed by the CSP); no code before approval**; then CI (4a), and the seven backend items on their own branch.
 
 **Phase 1 backend is complete. The design file is finished. No frontend code is written yet.**
 
@@ -46,7 +46,7 @@ Per-step history, decisions and dates: `docs/build-log.md`.
 ## Tech Stack
 
 - Backend: Go, Gin, PostgreSQL (pgx), Google Wire, JWT, WebSocket
-- Frontend (app zone): React + Vite SPA, TypeScript, React Router v7, TanStack Query, Zustand, axios, shadcn/ui, Tailwind, dnd-kit
+- Frontend (app zone): React + Vite SPA, TypeScript, React Router v8 (data mode), TanStack Query, Zustand, axios, shadcn/ui, Tailwind, dnd-kit
 - Frontend (public zone): Astro (SSG) — landing only; React islands where interactivity is needed
 
 
