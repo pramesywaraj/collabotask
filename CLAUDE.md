@@ -8,7 +8,7 @@ The frontend architecture is settled and documented (`docs/architecture/frontend
 
 ## Now
 
-**Next session: start from [`docs/handoff/handoff-after-design.md`](docs/handoff/handoff-after-design.md)** (updated 2026-12-11): cleanup and the merge (PR #17) are done. **Next: export the tokens, then scaffold, on `feat/app-zone-scaffold`**; then the seven backend items on their own branch.
+**Next session: start from [`docs/handoff/handoff-after-design.md`](docs/handoff/handoff-after-design.md)** (updated 2026-12-11): cleanup, the merge (PR #17) and the token export (`docs/architecture/tokens/collabotask-tokens.json`, checked against the live file) are done. **Next: plan the app-zone scaffold on `feat/app-zone-scaffold`, and wait for approval before coding**; then the seven backend items on their own branch.
 
 **Phase 1 backend is complete. The design file is finished. No frontend code is written yet.**
 

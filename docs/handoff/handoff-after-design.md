@@ -3,7 +3,7 @@
 **Written:** 2026-12-10 · **Updated:** 2026-12-11
 **Repo:** `collabotask`
 **Branch:** `feat/app-zone-scaffold`, made from `main` at `20b2f4f` (the merge of PR #17). Steps 3 and 4
-both happen on this branch: the token export is its first commit, and the scaffold follows.
+both happen on this branch: the token export is its first commit (`7096cba`), and the scaffold follows.
 
 ## Where things stand
 
@@ -16,12 +16,12 @@ in step 5.
 |---|---|---|
 | 1 | Cleanup | **Done** 2026-12-10 |
 | 2 | Merge the design branch | **Done** 2026-12-11: PR #17, merged into `main` |
-| 3 | Export the design tokens into the repo | **Next** |
-| 4 | Scaffold the app zone | After 3, plan first |
+| 3 | Export the design tokens into the repo | **Done** 2026-12-11: `docs/architecture/tokens/`, `7096cba` |
+| 4 | Scaffold the app zone | **Next**, plan first |
 | 5 | The seven backend items | Own branch, before the screens that need them |
 | 6 | `gofmt` on five backend files | Optional |
 
-The order was the user's call (2026-12-10): clean up, merge, export the tokens, scaffold. Do 3 → 4.
+The order was the user's call (2026-12-10): clean up, merge, export the tokens, scaffold. Step 4 is next.
 
 **Working rules that apply throughout** (from memory and `CLAUDE.md`): plan non-trivial work and wait
 for approval before coding; never commit without being asked, and leave changes staged; commit messages
@@ -57,44 +57,37 @@ ADR-060, `brand/`, the ADR index and this handoff. Don't merge again.
 (backend, frontend architecture, design in seven groups), with the ADRs that touch both sides. **It's
 the quickest way to find an ADR.** Every new ADR adds a line to it.
 
-## 3. Export the design tokens into the repo ← next
+## 3. Export the design tokens into the repo ✅ done 2026-12-11
 
-The scaffold needs every token value as a CSS variable. Today the values exist only in Penpot. They
-are explained across the ADRs, but no one file holds them. Exporting them once means the scaffold
-doesn't need the Penpot connection.
+**The file:** [`docs/architecture/tokens/collabotask-tokens.json`](../architecture/tokens/collabotask-tokens.json),
+committed as `7096cba`, the branch's first commit. The user exported it from Penpot's Tokens panel, and it's
+kept exactly as Penpot wrote it. The scaffold reads its values from this file and doesn't need the Penpot
+connection.
 
-**Before starting:** the user opens `Collabotask App` in Penpot, connects the Penpot MCP plugin, and keeps
-the Penpot window **beside** VS Code, not behind it, because a covered tab sleeps. The check below
-reads the live file through the plugin. Read the plugin's *High-Level Overview* once per session before
-the first `execute_code` call.
+**Checked against the live file** through the plugin (the plugin sent the live catalogue to a receiver on
+`127.0.0.1:8765`, and a script compared the two token by token). Nothing differed:
+- 301 tokens: `base` 61, `theme-light` 103, `theme-dark` 103, `density-fine` 17, `density-coarse` 17. Every
+  name, type and value matches.
+- The four themes in `$themes` turn on the same sets as in the file (`Theme` Light / Dark, `Density`
+  Fine / Coarse, each with `base`), and `$metadata.tokenSetOrder` matches.
+- 38 tokens keep their references, for example `{color.muted}`, or
+  `{size.form-width} + {spacing.dialog-padding} * 2`.
+- `color.scrim` is `rgba(12, 10, 9, 0.32)` in light and `rgba(0, 0, 0, 0.6)` in dark (ADR-034).
+  `size.drawer-width` 560 (ADR-038), `size.auth-column` 560 (ADR-050), and the eight hues (brick to
+  mulberry), each with `mark` / `tint` / `ink` / `ground` / `column` in both themes (ADR-052).
 
-**Where:** `docs/architecture/tokens/` (new folder). Commit it as the branch's first commit, when the
-user asks. Don't reuse the name `design-tokens.md`: that was the old file ADR-017 superseded.
-
-**How (the user does this in Penpot, preferred):**
-1. Open the Tokens panel in `Collabotask App`.
-2. Use the panel's menu → **Export**. Penpot gives one JSON file, or a folder or zip with one file
-   per set. Keep whatever it produces, as it is. Penpot's own format is preferred, because tools such
-   as Style Dictionary can read it.
-3. The user says where the file is, and it goes into `docs/architecture/tokens/`.
-
-**How (fallback, through the plugin):** if the export menu is missing or its result looks wrong, read
-every set and both theme groups through `mcp__penpot__execute_code` (`penpot.library.local.tokens`:
-`sets`, `themes`, each token's `name`, `type` and `value`) and **return the data from the call**. Then
-write the file on this machine, because the plugin's `fetch` can't reach it (ADR-050). Keep `value`
-(the reference, such as `{color.border}`), not `resolvedValue`.
-
-**Check the export against the live file before committing it:**
-- **301 tokens** in all, matching the Foundations page's catalogue.
-- Both theme groups are present: `Theme` (Light / Dark) and `Density` (Fine / Coarse), with their sets.
-- References are kept as references (for example `{color.border}`), not flattened to values.
-- `color.scrim` is stored as `rgba()` (ADR-034).
-- Spot-check a few values against their ADRs: `size.drawer-width` 560 (ADR-038),
-  `size.auth-column` 560 (ADR-050), and the eight new hues, brick to mulberry (ADR-052).
-
-**What the scaffold does with it:** it turns the tokens into CSS variables following **ADR-051 §8**.
-Only a value that changes with theme or density becomes a CSS variable; the rest come from Tailwind's
-steps. A small script that generates the CSS from the JSON is optional: decide that in step 4's plan.
+**How to read the file (for step 4):**
+- The top-level keys are the five sets, then `$themes` and `$metadata`. Inside a set, names nest by their
+  dots (`color.identity.lake.mark` is `color` › `identity` › `lake` › `mark`), and every token has `$value`,
+  `$type` and `$description`.
+- Typography values use Penpot's plural keys: `fontFamilies`, `fontSizes`, `fontWeights`, `lineHeights`,
+  plus `letterSpacing`, `textCase` and `textDecoration`. Shadows are lists of
+  `{offsetX, offsetY, blur, spread, color, inset}`.
+- **`$metadata.activeThemes` and `activeSets` are empty**: the export doesn't say which theme and density
+  are the default. The app starts in **Light + Fine**, as the design file does. Say so in step 4's plan.
+- What becomes a CSS variable follows **ADR-051 §8**: only a value that changes with theme or density does
+  (the `theme-*` and `density-*` sets, and `base` tokens that reference them). The rest come from Tailwind's
+  steps. A script that generates the CSS from this JSON is optional: decide in step 4's plan.
 
 ## 4. Scaffold the app zone
 
@@ -119,7 +112,9 @@ read them end to end.** Read these, which hold the code-facing parts:
    requires* section, item 6: the scaffold-time checklist.
 5. **The appendix at the end of this file**: the code consequences of ADR-024 to ADR-050, one line each,
    recovered from the old `## Now`.
-6. **The token export** from step 3, for the values.
+6. **The token export** from step 3, for the values:
+   [`docs/architecture/tokens/collabotask-tokens.json`](../architecture/tokens/collabotask-tokens.json).
+   Step 3 above says how to read it.
 
 For any one question, use the [ADR index](../architecture/adr/README.md) to find the ADR, then read
 its *Decision* section only. **Watch the names:** an ADR's *Downstream edits this ADR requires* section
