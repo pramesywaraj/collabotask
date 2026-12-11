@@ -58,7 +58,7 @@ Per-step history, decisions and dates: `docs/build-log.md`.
 - User stories — `docs/product/001-user-stories.md`
 - Software spec — `docs/spesifications/001-software-specifications.md`
 - Backend technical — `collabotask-backend/README.md` (conventions + "add an endpoint" recipe), `collabotask-backend/TESTING.md` (test approach)
-- Architecture — `docs/architecture/backend-architecture.md` (backend), `docs/architecture/frontend-architecture.md` (frontend), `docs/architecture/adr/`
+- Architecture — `docs/architecture/backend-architecture.md` (backend), `docs/architecture/frontend-architecture.md` (frontend), `docs/architecture/adr/` (find one by area in its `README.md` index; add a line there with every new ADR)
 - Design file inventory — `docs/architecture/design-file-inventory.md` (what to draw in Penpot: the 15 whole-screen boards, ~16 overlays, a 39-state coverage check — derived from ADR-017/018/019/020/021, decides nothing. Its §6 is closed; the answers live in ADR-021)
 
 
