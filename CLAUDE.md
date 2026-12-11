@@ -8,13 +8,13 @@ The frontend architecture is settled and documented (`docs/architecture/frontend
 
 ## Now
 
-**Next session: start from [`docs/handoff/handoff-after-design.md`](docs/handoff/handoff-after-design.md)** (2026-12-10): cleanup first → merge the design branch → export the tokens → scaffold, then the seven backend items on their own branch.
+**Next session: start from [`docs/handoff/handoff-after-design.md`](docs/handoff/handoff-after-design.md)** (updated 2026-12-11): cleanup and the merge (PR #17) are done. **Next: export the tokens, then scaffold, on `feat/app-zone-scaffold`**; then the seven backend items on their own branch.
 
 **Phase 1 backend is complete. The design file is finished. No frontend code is written yet.**
 
 **Backend:** build order (spec §9.1) ① P0 fixes → ② positioning → ③ REST features → ③.5 cookie auth → ④ WebSocket → ⑤ integrity pass, **all closed**; ⑤ merged to `main` 2026-11-02 (PR #15). Open: the seven items below, and five files that fail `gofmt` (own branch, no rush; `docs/handoff/handoff-integrity-pass-findings.md` › #3).
 
-**Frontend, settled and not built:** the architecture is ADR-011/012/013 and [`frontend-architecture.md`](docs/architecture/frontend-architecture.md), which also gathers the routing, state and component consequences of the design ADRs. The design decisions are **ADR-017 to ADR-060**. Each ends with a *Code consequence*, and ADR-051 §8 holds five rules for the scaffold. `docs/build-log.md` has an ADR-by-ADR list. The responsive and touch scope is ADR-019, the state vocabulary ADR-018, the logo ADR-049 (assets in `brand/`), and the sign-in screens ADR-050.
+**Frontend, settled and not built:** the architecture is ADR-011/012/013 and [`frontend-architecture.md`](docs/architecture/frontend-architecture.md), which also gathers the routing, state and component consequences of the design ADRs. The design decisions are **ADR-017 to ADR-060**. What the code must do sits in each ADR's *Decision* section, not its *Downstream edits* section (which lists doc edits); ADR-017 §9 is the CSS-variable spec, ADR-051 §8 holds five rules for the scaffold, and the handoff's appendix has a line per ADR. `docs/build-log.md` and the [ADR index](docs/architecture/adr/README.md) list them by area. The responsive and touch scope is ADR-019, the state vocabulary ADR-018, the logo ADR-049 (assets in `brand/`), and the sign-in screens ADR-050.
 
 **The design file** is Penpot `Collabotask App` (ADR-020; not in git): **301 tokens** in token sets with two theme groups (`Theme` Light/Dark, `Density` Fine/Coarse), **35 parts**, and nine pages: Brand, Foundations, Components, Account, Workspaces, Board, Board — what opens over it, Card, Board — phone. One row per screen: at rest, its states, what opens over it, its phone versions last (ADR-045, ADR-048). The binding check is clean on every page, and the file is left in Light + Fine. [`design-file-inventory.md`](docs/architecture/design-file-inventory.md) §7 is where a drawing session starts.
 

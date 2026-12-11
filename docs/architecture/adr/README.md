@@ -52,8 +52,10 @@ How the app is built, before any design. The working detail is in
 ## Design
 
 What the app looks like and how it behaves: the tokens, the parts, every screen and the Penpot file.
-The design file itself is Penpot `Collabotask App` (not in git). Each ADR ends with a *Code consequence*
-saying what the code must do.
+The design file itself is Penpot `Collabotask App` (not in git). What the code must do is in each ADR's
+*Decision* section. Its *Downstream edits this ADR requires* section lists mostly doc edits, not code.
+ADR-017 §9 is the CSS-variable spec, and later ADRs extend it with notes there. For a line per ADR, see
+the appendix of [`handoff-after-design.md`](../../handoff/handoff-after-design.md).
 
 ### Foundations
 

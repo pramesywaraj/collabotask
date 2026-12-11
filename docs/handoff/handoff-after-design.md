@@ -1,143 +1,134 @@
 # Handoff — after the design file: what comes next
 
-**Date:** 2026-12-10
+**Written:** 2026-12-10 · **Updated:** 2026-12-11
 **Repo:** `collabotask`
-**Branch:** `docs/frontend-design` · HEAD `6b3fb96 docs(design): close the second design review (step 9)`, which is
-61 commits ahead of `main`, 9 of them not pushed.
+**Branch:** `feat/app-zone-scaffold`, made from `main` at `20b2f4f` (the merge of PR #17). Steps 3 and 4
+both happen on this branch: the token export is its first commit, and the scaffold follows.
 
-## What just happened
+## Where things stand
 
 The Penpot design file `Collabotask App` is finished: the second design review closed on 2026-12-10
 (ADR-052 to ADR-060). It has 301 tokens, the binding check is clean on all nine pages, and the file is
 left in Light + Fine. **No frontend code exists yet.** The backend is complete apart from the seven items
 in step 5.
 
-This file collects the next steps and the cleanup agreed on 2026-12-10, so a new session can start here.
-**Order (the user's call, 2026-12-10): clean up first, then merge, then export the tokens, then
-scaffold.** Do steps 1 → 2 → 3 → 4 in that order. Step 5 runs on its own branch, in one pass, before
-the frontend reaches the screens that need it. Step 6 is optional.
+| Step | What | Status |
+|---|---|---|
+| 1 | Cleanup | **Done** 2026-12-10 |
+| 2 | Merge the design branch | **Done** 2026-12-11: PR #17, merged into `main` |
+| 3 | Export the design tokens into the repo | **Next** |
+| 4 | Scaffold the app zone | After 3, plan first |
+| 5 | The seven backend items | Own branch, before the screens that need them |
+| 6 | `gofmt` on five backend files | Optional |
+
+The order was the user's call (2026-12-10): clean up, merge, export the tokens, scaffold. Do 3 → 4.
+
+**Working rules that apply throughout** (from memory and `CLAUDE.md`): plan non-trivial work and wait
+for approval before coding; never commit without being asked, and leave changes staged; commit messages
+carry no `Co-Authored-By` line; ask before pushing or opening a pull request.
 
 ---
 
-## 1. Cleanup (agreed 2026-12-10)
+## 1. Cleanup ✅ done 2026-12-10
 
-Do it on `docs/frontend-design`, so the committed half rides into step 2's merge. Two kinds of change:
+For the record, so nothing is redone:
+- Deleted, local only (about 55 MB): the review's screenshots of other apps (`references/`), the old
+  Penpot exports (`exports/`), `collabotask-backend/cov.out` and `temp_unit-test-checklist.md`.
+- `.gitignore`: the line for the deleted `impeccable/` folder removed.
+- `docs/build-log.md`: an ADR-by-ADR list added to the design entries.
+- `CLAUDE.md` › `## Now`: cut from 57 KB to 5.5 KB. The old text is in git history
+  (`git show 315165b^:CLAUDE.md`). The seven backend items were kept word for word.
+- The memory index shortened from 11 KB to 5.7 KB.
+- Penpot: no stray files (`Collabotask App` is the only file in Drafts, and the three
+  `THROWAWAY — Coarse check` copies are in the Trash, which empties itself). The step 8 proof row on the
+  Board page (*2.5 Board — at rest, lake / ochre (proof)* and its label) was deleted at the user's request.
+  The Board page went from 17 top-level boards to 14.
 
-- **Local only** (git never sees them): the deletions and the memory index.
-- **Committed on this branch**: `.gitignore`, `docs/build-log.md` and `CLAUDE.md`. `CLAUDE.md` is
-  listed in `.gitignore` but git already tracks it, so its changes are committed. Leave them staged for the user
-  to review. Never commit without being asked (memory: *no auto-commit*).
+**Kept on purpose:** the four decision pages in `docs/architecture/design-review-ux-and-look/` (ADRs
+link to them); `shapes.py`, `trace.py` and `shapes.html` in `brand/illustrations/source/states/` (they
+rebuild the state drawings); and the user's nine original drawings there (`*.png`, git-ignored).
 
-Work through it in the order below.
+## 2. Merge the design branch ✅ done 2026-12-11
 
-**Status 2026-12-10: step 1 is done.** a, b and c are finished, and the repo changes are staged.
+`docs/frontend-design` was merged into `main` as **PR #17** (`20b2f4f`). `main` now has ADR-017 to
+ADR-060, `brand/`, the ADR index and this handoff. Don't merge again.
 
-- c: no stray files. `Collabotask App` is the only file in Drafts, and the three
-  `THROWAWAY — Coarse check A/B/C` copies are already in the Trash, which empties itself; the API can't
-  delete them for good. All nine pages have only boards at the top level, with no duplicate names.
-  **One leftover:** the Board page still holds step 8's proof row, *Doc / Row label / Proof run — 2.5 in
-  other hues* and two boards, *2.5 Board — at rest, lake (proof)* and *ochre (proof)*. No doc listed them as
-  part of the file. **The user looked at them and had them deleted** (2026-12-10). The Board page went from
-  17 top-level boards to 14, and the real *2.5 Board — at rest* (olive) is untouched. ADR-058 mentions the
-  copies only as history.
+**Also added before the merge:** `docs/architecture/adr/README.md`, an index of every ADR by area
+(backend, frontend architecture, design in seven groups), with the ADRs that touch both sides. **It's
+the quickest way to find an ADR.** Every new ADR adds a line to it.
 
-- a: the four items deleted (about 55 MB).
-- b: the `.gitignore` line removed. The build log had the ADRs only as ranges (*ADR-021 to ADR-039*,
-  *ADR-052 to ADR-060*), so an ADR-by-ADR list was added to both entries. `## Now` was cut from 57 KB to
-  5.5 KB (the old text is in git history; the seven backend items are kept word for word). The memory
-  index went from 11 KB to 5.7 KB.
-
-**a. Delete (local only, not in git; ask first):**
-
-| What | Size | Why it can go |
-|---|---|---|
-| `docs/architecture/design-review-ux-and-look/references/` | 44 MB | Screenshots of other apps for the closed review. `reference-study.md` keeps the findings. |
-| `docs/architecture/design-review-ux-and-look/exports/` | 11 MB | Penpot exports, some from before the final changes (`step8-proof-*`). They can be exported again. |
-| `collabotask-backend/cov.out` | 8 KB | A coverage output file. |
-| `collabotask-backend/temp_unit-test-checklist.md` | 32 KB | A temporary checklist from finished backend work. |
-
-**b. Tidy:**
-- `.gitignore`: remove the line `docs/architecture/design-review-ux-and-look/impeccable/`. The folder
-  was deleted at the review's close.
-- **Shrink `CLAUDE.md`'s `## Now`.** It is 57 KB of the file's 61 KB and loads into every session.
-  The project's rule is that it is *a pointer, not a log*. Do it in this order:
-  1. Add the missing entries to `docs/build-log.md`. These ADRs have **no mention there**: 022, 023,
-     024, 025, 026, 027, 028, 030, 031, 032, 033, 035, 038, 053, 054, 055, 056. Fold them into the
-     existing *Design file, Stages 1 to 4* and *Second design review* entries rather than adding a
-     section each.
-  2. Cut `## Now` to a few lines: the design is finished, then the current step, the seven backend
-     items (or a pointer to this file), the `gofmt` item and the Penpot operational notes worth keeping.
-- Shorten the Penpot line in the memory index (`MEMORY.md`), which runs to several KB. The detail
-  belongs in `frontend-design-tool-penpot.md`, not the index.
-
-**Keep: they look unused but aren’t:**
-- The four decision pages in `design-review-ux-and-look/` (`directions.html`, `plate-example.html`,
-  `step8-proof-decisions.html`, `u1-card-composer.html`): ADR-052, -055, -056 and -058 link to them.
-- `brand/illustrations/source/states/` `shapes.py`, `trace.py` and `shapes.html`: they rebuild the state
-  drawings, and `frontend-architecture.md` refers to `shapes.py`.
-- The user's nine original drawings (`brand/illustrations/source/states/*.png`, 10 MB, git-ignored):
-  kept on the user's machine on purpose, since `trace.py` needs them.
-
-**c. Check the Penpot file for throwaway copies.** This was never checked: look for leftover duplicate
-pages or boards, for example from the Coarse checks (memory: *Coarse check on a throwaway copy*), and
-compare against inventory §7.2's list of pages. Do it with the plugin connected and the Penpot window
-beside VS Code. **Read only; ask before deleting anything** in the file.
-
-**Done when:** the four local items are gone, `.gitignore`, the build log and `CLAUDE.md` are staged, `## Now` is
-a few lines, the memory index is short, and the Penpot check is reported. Then go to step 2.
-
-## 2. Merge the design branch
-
-**Only once step 1 is complete** (the user's call). `main` has none of the design ADRs (017 to 060),
-`brand/` or `frontend-architecture.md`'s later edits, so the token export and the scaffold branch
-must start after this merge.
-
-- Commit step 1's staged changes when the user asks, together with this handoff file, which is also
-  not committed yet.
-- Push the unpushed commits on `docs/frontend-design` (9 on 2026-12-10, more after step 1).
-- Open a pull request to `main` and merge it. **Ask before pushing or opening the PR.**
-- Commit messages carry no `Co-Authored-By` line (memory: *commit without co-author trailer*).
-
-## 3. Export the design tokens into the repo
+## 3. Export the design tokens into the repo ← next
 
 The scaffold needs every token value as a CSS variable. Today the values exist only in Penpot. They
-are explained across the ADRs, but there is no one file holding them. Exporting them once means the
-scaffold session doesn't need the Penpot connection.
+are explained across the ADRs, but no one file holds them. Exporting them once means the scaffold
+doesn't need the Penpot connection.
 
-**Where:** `docs/architecture/tokens/` (new folder). Commit it. Don't reuse the name
-`design-tokens.md`: that was the old file ADR-017 superseded.
+**Before starting:** the user opens `Collabotask App` in Penpot, connects the Penpot MCP plugin, and keeps
+the Penpot window **beside** VS Code, not behind it, because a covered tab sleeps. The check below
+reads the live file through the plugin. Read the plugin's *High-Level Overview* once per session before
+the first `execute_code` call.
+
+**Where:** `docs/architecture/tokens/` (new folder). Commit it as the branch's first commit, when the
+user asks. Don't reuse the name `design-tokens.md`: that was the old file ADR-017 superseded.
 
 **How (the user does this in Penpot, preferred):**
-1. Open `Collabotask App` and the Tokens panel.
+1. Open the Tokens panel in `Collabotask App`.
 2. Use the panel's menu → **Export**. Penpot gives one JSON file, or a folder or zip with one file
-   per set. Keep whatever it produces, as it is.
-3. Put the result in `docs/architecture/tokens/`.
+   per set. Keep whatever it produces, as it is. Penpot's own format is preferred, because tools such
+   as Style Dictionary can read it.
+3. The user says where the file is, and it goes into `docs/architecture/tokens/`.
 
-**How (fallback, through the Penpot plugin):** if the UI export is missing or unclear, read every set
-and both theme groups through `mcp__penpot__execute_code` and return them as JSON. **Return the data
-from the call** and write the file on this machine: the plugin's `fetch` can't reach this machine
-(ADR-050). Keep the Penpot window beside VS Code, not behind it, or the tab sleeps.
+**How (fallback, through the plugin):** if the export menu is missing or its result looks wrong, read
+every set and both theme groups through `mcp__penpot__execute_code` (`penpot.library.local.tokens`:
+`sets`, `themes`, each token's `name`, `type` and `value`) and **return the data from the call**. Then
+write the file on this machine, because the plugin's `fetch` can't reach it (ADR-050). Keep `value`
+(the reference, such as `{color.border}`), not `resolvedValue`.
 
-**Check the export before committing it:**
+**Check the export against the live file before committing it:**
 - **301 tokens** in all, matching the Foundations page's catalogue.
 - Both theme groups are present: `Theme` (Light / Dark) and `Density` (Fine / Coarse), with their sets.
 - References are kept as references (for example `{color.border}`), not flattened to values.
 - `color.scrim` is stored as `rgba()` (ADR-034).
-- Spot-check a few values against their ADRs, such as `size.drawer-width` 560 (ADR-038),
-  `size.auth-column` 560 (ADR-050) and the eight new hues (ADR-052).
+- Spot-check a few values against their ADRs: `size.drawer-width` 560 (ADR-038),
+  `size.auth-column` 560 (ADR-050), and the eight new hues, brick to mulberry (ADR-052).
 
 **What the scaffold does with it:** it turns the tokens into CSS variables following **ADR-051 §8**.
-Only a value that changes with theme or density becomes a CSS variable, and the rest come from
-Tailwind's steps. Each ADR's *Code consequence* names the variables it adds. A small script that
-generates the CSS from the JSON is optional. Decide that in step 4's plan.
+Only a value that changes with theme or density becomes a CSS variable; the rest come from Tailwind's
+steps. A small script that generates the CSS from the JSON is optional: decide that in step 4's plan.
 
-## 4. Scaffold the app zone (the main next step)
+## 4. Scaffold the app zone
 
-The Vite + React SPA comes first; the Astro landing page comes later. The architecture is in
-`docs/architecture/frontend-architecture.md` (ADR-011/012/013). **Plan first and wait for the user's
-approval before writing code.**
+The Vite + React SPA comes first; the Astro landing page comes later. **Write a plan and wait for the
+user's approval before writing code.**
 
-The checklist is **ADR-018 §*Downstream edits* item 6**, plus these from later ADRs:
+**Where the app goes:** `collabotask-frontend/` at the repo root, beside `collabotask-backend/`. That
+name is set in `frontend-architecture.md`'s *Scope* line. The architecture is ADR-011/012/013.
+
+### What to read, and in what order
+
+The 44 design ADRs come to about 900 KB, more than one session can hold beside the work, so **don't
+read them end to end.** Read these, which hold the code-facing parts:
+
+1. **[`frontend-architecture.md`](../architecture/frontend-architecture.md)** (31 KB), in full. It holds
+   the routing, state, data and component decisions, including those from the design ADRs (030, 034,
+   037, 038, 040–044, 049, 050 and 052–057 all edited it).
+2. **[ADR-017](../architecture/adr/adr-017-ui-foundations.md) §9, *Token reference*** (about 12 KB).
+   It's the CSS-variable spec. Later ADRs extend it with notes under §9, so read those notes too.
+3. **[ADR-051](../architecture/adr/adr-051-design-review-outcome.md) §8, *Rules for the scaffold*.**
+4. **[ADR-018](../architecture/adr/adr-018-state-vocabulary.md)**, its *Downstream edits this ADR
+   requires* section, item 6: the scaffold-time checklist.
+5. **The appendix at the end of this file**: the code consequences of ADR-024 to ADR-050, one line each,
+   recovered from the old `## Now`.
+6. **The token export** from step 3, for the values.
+
+For any one question, use the [ADR index](../architecture/adr/README.md) to find the ADR, then read
+its *Decision* section only. **Watch the names:** an ADR's *Downstream edits this ADR requires* section
+lists mostly **doc** edits (annotations, the inventory, Penpot), not code. The code consequences sit in
+each ADR's *Decision* section, and the per-ADR summaries are in the appendix.
+
+### The checklist
+
+From ADR-018's item 6 and the later ADRs:
 - Override shadcn's `disabled:opacity-50` (ADR-018).
 - Remove `animate-pulse` from shadcn's Skeleton (ADR-029 §6).
 - Point Sonner's `--normal-*` variables at `--toast` / `--toast-foreground` (ADR-030 §8). Its
@@ -156,15 +147,12 @@ The checklist is **ADR-018 §*Downstream edits* item 6**, plus these from later 
 - Decide about `.impeccable/` (local Impeccable plugin settings, git-ignored): keep it if its checker
   will run on the real code, otherwise delete it.
 
-**Gather every *Code consequence*:** ADR-017 to ADR-060 each end with what the code must do. Read them
-in order before planning. `frontend-architecture.md` already holds the routing, state and component
-parts of them.
-
 ## 5. The seven backend items: one pass, its own branch
 
 None of them blocks the scaffold. Each must land **before the screen that needs it is built**, not
 before it is drawn. The full wording, with file names, is in `CLAUDE.md` › `## Now` › *Seven backend
-items are open*. Edit the SRS first where an item says so.
+items are open*. Edit the SRS first where an item says so. The ADR index's *ADRs that touch both sides*
+table shows which ADR opened each.
 
 | # | Item | Needed before building |
 |---|---|---|
@@ -182,3 +170,39 @@ After item 3, add 2.12's third wording, *This board's workspace was deleted.*, t
 
 Five backend files fail `gofmt`. Use their own branch; nothing enforces formatting. See
 `handoff-integrity-pass-findings.md` › #3.
+
+---
+
+## Appendix: code consequences, ADR by ADR
+
+Recovered from the old `CLAUDE.md` › `## Now` (`git show 315165b^:CLAUDE.md`), where each design ADR's
+summary ended with what the code must do. Doc-editing notes are left out. **"§9 gains `--x`"** means
+ADR-017 §9 has a note adding that CSS variable; its value is in the token export. Where a later ADR
+changed one, it says so in *Later*. ADR-017 to ADR-023 and ADR-025 had no such line: their values are
+in §9 itself and in the tokens.
+
+| ADR | What the code must do |
+|---|---|
+| 024 | Override shadcn's Input and Button focus classes (`ring-[3px]`, no offset, `bg-transparent`), in the same pass as ADR-018's `disabled:` override. Pressed on a filled button uses `--primary-hover`. |
+| 026 | §9 gains `--chip` in both modes. Counts use `tabular-nums`. *Later:* ADR-053 §6 takes the chip off tiles; their counts are plain text. |
+| 029 | §9 gains `--skeleton` and `--skeleton-height`. shadcn's Skeleton loses `animate-pulse`. |
+| 030 | §9 gains `--toast`, `--toast-foreground` and `--toast-width`. With shadcn's Sonner, re-point its `--normal-*` variables. *Later:* ADR-044 sets where toasts sit. |
+| 031 | §9 gains `--avatar-neutral` and `--seat-padding-x`. The faces and the seat wear `ring-2 ring-background`. *Later:* ADR-051 removed the overlap, so there is **no** `--avatar-overlap`; ADR-057 §10 shows two faces on a phone bar. |
+| 033 | §9 gains the tile, grid, app-bar and illustration variables. shadcn's `outline` button is restyled to the edge ladder. |
+| 034 | shadcn's `Sidebar` differs in five places: width, shortcut, cookie, breakpoint, icon (ADR-034 §14). The route tree gains a shared layout route and a `/` redirect (frontend-architecture.md). From 1024 up the board glides 240px with the sidebar: one width change plus a `transform` slide, not a width animation. |
+| 035 | §9 gains `--dot`. The sidebar's retry is a `SidebarMenuButton`, not a `Button`. |
+| 036 | Build one-sided rules as borders (`border-r` / `-b` / `-t`), whatever Penpot's inspect tab says. |
+| 037 | No CSS variable. The column body takes `pt` / `gap` of `--card-gap`. *Add card* is `position: sticky`, with a top border only while stuck. One function turns a due date into its wording and colour. |
+| 038 | `--drawer-width` and `--field-label`. The axios 401 handler sets `uiStore.sessionEnded` instead of navigating, and Login honours a same-site `?next=` (frontend-architecture.md). |
+| 039 | None in CSS. The drop target is the column panel; the tint goes on the card list, not on what holds *Add card*. The board ⋯ menu renders *Add column* first below 640. |
+| 040 | §9 gains `--menu-padding`, `--menu-width`, `--dialog-padding`, `--dialog-width` and the three rose variables. shadcn's `DropdownMenu`, `Sheet` (bottom, below 640), `AlertDialog` and the `destructive` button are restyled (ADR-040 §15). |
+| 041 | No CSS variable. shadcn's `Calendar` restyled: no fill on the picked day, no `bg-accent` on today, `fixedWeeks`, no outside days. The in-place pickers are disclosures, not popovers, and Move is one component in three places. A due date is a calendar day at midnight UTC (frontend-architecture.md). |
+| 042 | §9 gains `--control-padding-y`. One `FormFrame` component (shadcn `Dialog` / `Sheet`), `Textarea` restyled, the colour and visibility choices as Radix `RadioGroup`s, `hueFromBoard` and `firstFreeHue`, trim before validating, and a client-only draft column (frontend-architecture.md). |
+| 043 | No CSS variable. One `PersonRow`; `FormFrame` holds the lists; the presence list is shadcn's `Popover`; `MEMBER_ADDED`, `MEMBER_REMOVED` and `OWNERSHIP_TRANSFERRED` patch the board's roster (frontend-architecture.md). |
+| 044 | No CSS variable. Sonner at the bottom right with offsets of `--screen-x`, `gap={8}`, `visibleToasts={3}`, `expand`, `duration={Infinity}`. One error helper for board mutations that reloads after a 403 or 404. 2.12 keeps the board's room joined (frontend-architecture.md). |
+| 045 | None. |
+| 047 | `--illustration-size: 192px`, and a line that doesn't scale with the drawing. *Later:* ADR-055 makes the box 288 × 192 and drops the 2px line for the state drawings. |
+| 049 | §9 gains `--logo-still`, `--logo-moving` and `--logo-name`. `Logo.tsx` is an inline SVG with the name as real text. The favicons and manifest are copied from `brand/` into both `public/` folders (frontend-architecture.md). |
+| 050 | §9 gains `--auth-column`, `--scene-width` and three `--scene-*` colours that are the same in both modes. The drawing is an `<img>`, copied into `public/illustrations/` (frontend-architecture.md). |
+| 051 | The five rules in §8 (see step 4's checklist). |
+| 052–060 | Their code-facing parts are in frontend-architecture.md (ADR-052 to ADR-057 edited it) and their values in the token export: the eight hues, the board in its hue, the −8° lifted card, the name tag, the card composer, tabs and the 404. **The name tag also needs backend item 6** (`actor_id`). |

@@ -257,7 +257,7 @@ The design file holds the foundations board, **19 parts** and **all fifteen whol
 
 **Question 4 was asked before every stage: "which values here have no token, and which choices were never made?"** It fired at seventeen stages out of seventeen, and each answer became an ADR before anything was drawn. With the inventory's corrections (ADR-021) and the side menu (ADR-034), that is nineteen ADRs, ADR-021 to ADR-039, most decided by the user on a rendered page with every option shown in both themes.
 
-ADR by ADR, for finding the right one (each ADR holds its values, the user's calls and its *Code consequence*):
+ADR by ADR, for finding the right one (each ADR holds its values and the user's calls; what the code must do is in its *Decision* section):
 - [ADR-021](architecture/adr/adr-021-design-inventory-corrections.md): the inventory's five open questions. Archive is two-way, columns get Move left / right, four rules for overlays below 640, Join on the read-only banner.
 - [ADR-022](architecture/adr/adr-022-form-control-geometry.md): a control's size. Height 36/44, padding 12, field gap 16/20, form width 400.
 - [ADR-023](architecture/adr/adr-023-spacing-between-objects.md): the space between objects. Screen edge, column gap, board rail, border widths, section gap.
