@@ -1,0 +1,1343 @@
+<title>CollaboTask Directions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
+<style>
+/* Layout: a decision page. The recommendation first, then the three directions side by side, then each direction in full
+   (principles, identity board, five mockups, usability, cost), then the shared hue set and the fixes that hold in every direction.
+   The page chrome follows the viewer's theme. The mockups are the product and keep their own tokens (ADR-017 and later ADRs),
+   switched only by the page's Light / Dark control. */
+:root {
+  --pg-bg: #FFFFFF; --pg-fg: #1C1917; --pg-muted: #57534E; --pg-border: #E7E5E4; --pg-soft: #F5F5F4;
+  --pg-accent: #6B4E9E; --pg-accent-soft: #F4F0FA; --pg-accent-fg: #FFFFFF; --pg-good: #047857; --pg-warn: #B45309;
+  --pg-shadow: 0 1px 2px rgb(28 25 23 / 0.06);
+  --font: "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --pg-bg: #0C0A09; --pg-fg: #FAFAF9; --pg-muted: #D6D3D1; --pg-border: #44403C; --pg-soft: #1C1917;
+  --pg-accent: #A78BD9; --pg-accent-soft: #241D33; --pg-accent-fg: #1C1917; --pg-good: #34D399; --pg-warn: #FBBF24;
+  --pg-shadow: none; color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --pg-bg: #0C0A09; --pg-fg: #FAFAF9; --pg-muted: #D6D3D1; --pg-border: #44403C; --pg-soft: #1C1917;
+  --pg-accent: #A78BD9; --pg-accent-soft: #241D33; --pg-accent-fg: #1C1917; --pg-good: #34D399; --pg-warn: #FBBF24;
+  --pg-shadow: none; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--pg-bg); color: var(--pg-fg); font: 14px/22px var(--font); }
+.page { max-width: 1200px; margin: 0 auto; padding-block: 40px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 56px; }
+h1 { font-size: 32px; line-height: 40px; font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { font-size: 24px; line-height: 32px; font-weight: 600; margin: 0; letter-spacing: -0.005em; text-wrap: balance; }
+h3 { font-size: 17px; line-height: 24px; font-weight: 600; margin: 0; text-wrap: balance; }
+h4 { font-size: 14px; line-height: 20px; font-weight: 600; margin: 0; }
+p { margin: 0; text-wrap: pretty; }
+ul, ol { margin: 0; padding-left: 20px; }
+li + li { margin-top: 4px; }
+a { color: var(--pg-accent); }
+code { font: 500 12.5px/18px ui-monospace, "SF Mono", Menlo, monospace; background: var(--pg-soft); padding: 1px 4px; border-radius: 4px; }
+em { font-style: italic; }
+.muted { color: var(--pg-muted); }
+.small { font-size: 12.5px; line-height: 18px; }
+.measure { max-width: 72ch; }
+section { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.stack-8 { display: flex; flex-direction: column; gap: 8px; }
+.stack-12 { display: flex; flex-direction: column; gap: 12px; }
+.stack-16 { display: flex; flex-direction: column; gap: 16px; }
+.tag { display: inline-flex; align-items: center; gap: 4px; font: 500 11.5px/16px var(--font); color: var(--pg-muted); border: 1px solid var(--pg-border); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.tag.re { color: var(--pg-warn); border-color: currentColor; }
+.tag.u5 { color: var(--pg-accent); border-color: currentColor; }
+.tag.ok { color: var(--pg-good); border-color: currentColor; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* header + recommendation */
+.hero { display: flex; flex-direction: column; gap: 12px; }
+.hero .lede { max-width: 72ch; color: var(--pg-muted); }
+.rec { border: 1px solid var(--pg-accent); border-radius: 12px; padding: 24px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px 32px; background: var(--pg-accent-soft); }
+.rec h2 { color: var(--pg-fg); }
+.rec .kicker { font: 600 12px/16px var(--font); letter-spacing: 0.04em; text-transform: uppercase; color: var(--pg-accent); }
+.rec ol li { padding-left: 2px; }
+@media (max-width: 860px) { .rec { grid-template-columns: minmax(0, 1fr); } }
+
+/* controls */
+.controls { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--pg-bg); border: 1px solid var(--pg-border); border-radius: 10px; padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; box-shadow: var(--pg-shadow); }
+@media (max-width: 720px) { .controls { position: static; } }
+.ctl { display: flex; align-items: center; gap: 8px; border: 0; padding: 0; margin: 0; min-width: 0; flex-wrap: wrap; }
+.ctl legend, .ctl .lbl { font: 500 12px/16px var(--font); color: var(--pg-muted); float: left; margin-right: 8px; padding: 0; }
+.seg { display: inline-flex; border: 1px solid var(--pg-border); border-radius: 8px; padding: 2px; gap: 2px; background: var(--pg-soft); }
+.seg label { position: relative; }
+.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg span { display: block; font: 500 12.5px/18px var(--font); padding: 4px 10px; border-radius: 6px; color: var(--pg-muted); cursor: pointer; }
+.seg input:checked + span { background: var(--pg-bg); color: var(--pg-fg); box-shadow: 0 0 0 1px var(--pg-border); }
+.seg input:focus-visible + span { outline: 2px solid var(--pg-accent); outline-offset: 1px; }
+.hues { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.hues label { position: relative; }
+.hues input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.hues span { display: block; width: 22px; height: 22px; border-radius: 6px; border: 2px solid transparent; box-shadow: inset 0 0 0 2px var(--pg-bg); cursor: pointer; }
+.hues input:checked + span { border-color: var(--pg-fg); }
+.hues input:focus-visible + span { outline: 2px solid var(--pg-accent); outline-offset: 2px; }
+.check { display: inline-flex; align-items: center; gap: 6px; font: 500 12.5px/18px var(--font); color: var(--pg-muted); cursor: pointer; }
+.check input { accent-color: var(--pg-accent); width: 15px; height: 15px; margin: 0; }
+
+/* side by side */
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.trio figure { margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.trio figcaption { display: flex; gap: 8px; align-items: baseline; }
+.trio figcaption b { font-weight: 600; }
+@media (max-width: 860px) { .trio { grid-template-columns: minmax(0, 1fr); } }
+.letter { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; font: 600 13px/1 var(--font); background: var(--pg-fg); color: var(--pg-bg); flex: none; }
+.letter.lg { width: 36px; height: 36px; font-size: 18px; border-radius: 8px; }
+
+/* tables */
+.table-wrap { overflow-x: auto; border: 1px solid var(--pg-border); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 13px; line-height: 19px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--pg-border); }
+tr:last-child td { border-bottom: 0; }
+thead th { font: 600 12px/16px var(--font); color: var(--pg-muted); background: var(--pg-soft); }
+tbody th { font-weight: 600; width: 150px; }
+td.recd { background: var(--pg-accent-soft); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* map */
+.map-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); gap: 24px; align-items: center; }
+@media (max-width: 860px) { .map-wrap { grid-template-columns: minmax(0, 1fr); } }
+.map svg { width: 100%; height: auto; display: block; }
+.map text { font-family: var(--font); }
+
+/* direction sections */
+.dir { border-top: 2px solid var(--pg-fg); padding-top: 24px; gap: 28px; }
+.dir-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; align-items: start; }
+.dir-head .idea { font-size: 17px; line-height: 26px; max-width: 64ch; }
+.dir-head .from { color: var(--pg-muted); max-width: 72ch; }
+.principles { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 0; border: 1px solid var(--pg-border); border-radius: 10px; overflow: hidden; }
+.principles dt, .principles dd { padding: 10px 14px; border-bottom: 1px solid var(--pg-border); margin: 0; }
+.principles dt { font-weight: 600; background: var(--pg-soft); }
+.principles dt:nth-last-of-type(1), .principles dd:last-of-type { border-bottom: 0; }
+@media (max-width: 620px) { .principles { grid-template-columns: minmax(0, 1fr); } .principles dt { border-bottom: 0; padding-bottom: 2px; } }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+@media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.evals { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+@media (max-width: 860px) { .evals { grid-template-columns: minmax(0, 1fr); } }
+.box { border: 1px solid var(--pg-border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.box h4 { display: flex; gap: 8px; align-items: center; }
+.cap { display: flex; flex-direction: column; gap: 4px; }
+.cap h4 { font-size: 13px; }
+.cap p { font-size: 13px; line-height: 19px; color: var(--pg-muted); max-width: 80ch; }
+.phone-row { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 720px) { .phone-row { grid-template-columns: minmax(0, 1fr); } .phone-row .stage { max-width: 320px; } }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 720px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+
+/* stage: a mockup drawn at its real size and scaled to fit */
+.stage { position: relative; width: 100%; overflow: hidden; border-radius: 8px; border: 1px solid var(--pg-border); background: var(--pg-soft); }
+.stage > .mock { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+.cover { position: absolute; z-index: 5; background: #A8A29E; color: #1C1917; display: none; place-items: center; font: 600 11px/1 var(--font); letter-spacing: 0.04em; text-transform: uppercase; border-radius: 4px; }
+body.covering .trio .cover { display: grid; }
+
+/* identity board */
+.idb { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 860px) { .idb { grid-template-columns: minmax(0, 1fr); } }
+.swatches { display: flex; flex-direction: column; gap: 0; }
+.sw { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--pg-border); }
+.sw:last-child { border-bottom: 0; }
+.sw i { width: 40px; height: 28px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08); display: block; }
+.sw b { font-weight: 500; }
+.sw small { display: block; color: var(--pg-muted); font-size: 12px; line-height: 16px; }
+.sw .r { font: 500 12px/16px var(--font); font-variant-numeric: tabular-nums; color: var(--pg-muted); text-align: right; white-space: nowrap; }
+.typescale { display: flex; flex-direction: column; gap: 10px; }
+.typescale div { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: baseline; }
+.typescale small { color: var(--pg-muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.parts { display: flex; flex-direction: column; gap: 12px; }
+
+/* hue table */
+.huegrid { display: grid; grid-template-columns: 96px repeat(8, minmax(64px, 1fr)); gap: 4px; min-width: 760px; align-items: stretch; }
+.huegrid .h { font: 600 12px/16px var(--font); padding: 4px 2px; }
+.huegrid .rl { font: 500 12px/16px var(--font); color: var(--pg-muted); padding: 8px 4px 8px 0; display: flex; flex-direction: column; justify-content: center; }
+.huegrid .rl small { font-weight: 400; font-size: 11px; }
+.chipc { border-radius: 6px; min-height: 40px; display: flex; align-items: flex-end; padding: 4px 6px; font: 500 10.5px/14px ui-monospace, Menlo, monospace; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06); }
+.huewrap { overflow-x: auto; }
+body.v-deut .vis { filter: url(#f-deut); }
+body.v-prot .vis { filter: url(#f-prot); }
+
+/* fixes section */
+.opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 860px) { .opts { grid-template-columns: minmax(0, 1fr); } }
+.opt { border: 1px solid var(--pg-border); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.opt.pick { border-color: var(--pg-accent); box-shadow: inset 0 0 0 1px var(--pg-accent); }
+.opt .demo { background: #FFFFFF; color: #1C1917; border-radius: 8px; padding: 14px; border: 1px solid var(--pg-border); min-height: 72px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 14px; line-height: 20px; }
+.opt h4 { display: block; }
+.opt h4 .pickmark { margin-right: 6px; }
+.stage[data-mock^="skel"] { max-width: 242px; }
+.stage[data-mock^="pbar"] { max-width: 392px; }
+.opt p { font-size: 13px; line-height: 19px; color: var(--pg-muted); }
+.pickmark { font: 600 11px/16px var(--font); color: var(--pg-accent); text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* motion demos */
+.demo-board { background: var(--d-canvas, #E7E5E4); border-radius: 8px; padding: 12px; display: flex; gap: 8px; align-items: flex-start; position: relative; min-height: 248px; overflow: hidden; color: #1C1917; }
+.demo-col { width: 200px; flex: none; background: #F5F5F4; border-radius: 8px; padding: 0 8px 8px; }
+.demo-col .hd { height: 36px; display: flex; align-items: center; font-weight: 600; font-size: 13px; padding-left: 4px; box-shadow: inset 0 -1px 0 #E7E5E4; margin: 0 -8px; padding: 0 12px; }
+.demo-col .cs { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; min-height: 40px; }
+.dcard { background: #FFF; border: 1px solid #E7E5E4; border-radius: 8px; padding: 8px 12px; font-weight: 500; font-size: 13px; line-height: 18px; position: relative; }
+.dcard.ring { box-shadow: 0 0 0 2px var(--ringc, #8A6DC3); border-color: transparent; transition: box-shadow 110ms linear; }
+.dcard.ring-off { box-shadow: 0 0 0 2px transparent; }
+.demo-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.btn { font: 500 13px/18px var(--font); padding: 7px 12px; border-radius: 6px; border: 1px solid var(--pg-border); background: var(--pg-bg); color: var(--pg-fg); cursor: pointer; }
+.btn:hover { border-color: var(--pg-muted); }
+.btn:focus-visible { outline: 2px solid var(--pg-accent); outline-offset: 2px; }
+.frames { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 860px) { .frames { grid-template-columns: minmax(0, 1fr); } }
+.frame { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.frame p { font-size: 13px; line-height: 19px; color: var(--pg-muted); }
+.frame b.n { color: var(--pg-accent); font-weight: 600; margin-right: 6px; }
+footer { color: var(--pg-muted); font-size: 12.5px; line-height: 19px; max-width: 80ch; border-top: 1px solid var(--pg-border); padding-top: 16px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* =========================================================================
+   THE PRODUCT MOCKUPS. Their own tokens; the page theme does not reach them.
+   ========================================================================= */
+.mock { --bg: #FFFFFF; --fg: #1C1917; --muted: #57534E; --border: #E7E5E4; --border-hover: #D6D3D1; --border-strong: #A8A29E; --input: #78716C;
+  --canvas: #E7E5E4; --column: #F5F5F4; --card: #FFFFFF; --chip: #E7E5E4; --primary: #6B4E9E; --primary-hover: #5B4287; --primary-fg: #FFFFFF; --primary-subtle: #F4F0FA;
+  --soon: #B45309; --late: #BE123C; --skeleton: #E7E5E4; --logo-still: #3B2F57; --logo-moving: #A78BD9; --moving: #8A6DC3; --side: #FFFFFF; --side-cur: transparent;
+  --title: #1C1917; --bar: #FFFFFF; --band: #57534E; --band-fg: #FFFFFF; --scene: #6B4E9E; --ill-ink: #57534E; --ill-tint: #F4F0FA; --neutral-av: #E7E5E4;
+  --shadow-overlay: 0 4px 12px -2px rgb(28 25 23 / 0.10), 0 2px 4px -2px rgb(28 25 23 / 0.08);
+  --shadow-dragged: 0 12px 24px -6px rgb(28 25 23 / 0.22), 0 4px 8px -4px rgb(28 25 23 / 0.14);
+  font: 14px/20px var(--font); color: var(--fg); background: var(--bg); overflow: hidden; color-scheme: light; text-align: left; }
+.mock[data-mode="dark"] { --bg: #0C0A09; --fg: #FAFAF9; --muted: #D6D3D1; --border: #44403C; --border-hover: #57534E; --border-strong: #78716C; --input: #78716C;
+  --canvas: #0C0A09; --column: #1C1917; --card: #292524; --chip: #44403C; --primary: #A78BD9; --primary-hover: #BBA3E3; --primary-fg: #1C1917; --primary-subtle: #3B2F57;
+  --soon: #FBBF24; --late: #FB7185; --skeleton: #292524; --logo-still: #D6C7EE; --moving: #AD95E1; --side: #0C0A09; --title: #FAFAF9; --bar: #0C0A09;
+  --band: #292524; --band-fg: #D6D3D1; --scene: #BBA3E3; --ill-ink: #A8A29E; --ill-tint: #3B2F57; --neutral-av: #57534E;
+  --shadow-overlay: 0 4px 12px -2px rgb(0 0 0 / 0.5); --shadow-dragged: 0 12px 24px -6px rgb(0 0 0 / 0.6); color-scheme: dark; }
+/* Direction A: the sign-in's plum room, the wordmark's titles, the board's wash on the canvas */
+.mock.dir-a { --side: #F4F0FA; --side-cur: var(--bg); --title: #3B2F57; --canvas: var(--h-wash); }
+.mock.dir-a[data-mode="dark"] { --side: #191422; --side-cur: #241D33; --title: #D6C7EE; }
+/* Direction B: the board's sign is the bar; the room stays stone */
+.mock.dir-b { --bar: var(--h-bar); }
+/* Direction C: the board's hue owns the canvas and the columns */
+.mock.dir-c { --canvas: var(--h-ground); --column: var(--h-column); }
+
+.mock svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; }
+.mock svg.i.fill { fill: currentColor; stroke: none; }
+.m-app { display: grid; grid-template-columns: 240px minmax(0, 1fr); height: 100%; }
+.m-app.noside { grid-template-columns: minmax(0, 1fr); }
+.m-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--bg); }
+.m-side { background: var(--side); box-shadow: inset -1px 0 0 var(--border); display: flex; flex-direction: column; min-height: 0; }
+.m-side-top { height: 56px; display: flex; align-items: center; gap: 8px; padding: 0 12px; box-shadow: inset 0 -1px 0 var(--border); flex: none; }
+.m-iconbtn { width: 32px; height: 32px; display: grid; place-items: center; color: var(--muted); border-radius: 6px; flex: none; }
+.m-switch { height: 36px; margin: 12px 8px 4px; padding: 0 12px; display: flex; align-items: center; gap: 8px; border-radius: 6px; }
+.m-switch .nm { flex: 1; }
+.m-row { height: 36px; margin: 0 8px 4px; padding: 0 12px; display: flex; align-items: center; gap: 10px; border-radius: 6px; border: 1px solid transparent; white-space: nowrap; }
+.m-row.cur { border-color: var(--primary); color: var(--primary); background: var(--side-cur); }
+.m-row .ic { color: var(--muted); display: grid; }
+.m-row.cur .ic { color: var(--primary); }
+.m-label { font-size: 12px; line-height: 16px; color: var(--muted); padding: 16px 20px 8px; }
+.m-user { margin-top: auto; height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 20px; box-shadow: inset 0 1px 0 var(--border); flex: none; }
+.m-sq { width: 12px; height: 12px; border-radius: 3px; background: var(--m); flex: none; }
+.m-sq.lg { width: 14px; height: 14px; border-radius: 4px; }
+.m-bm { flex: none; display: block; }
+.m-bm rect { fill: var(--m); }
+.m-lock { color: var(--muted); display: grid; }
+.m-bar { height: 56px; flex: none; background: var(--bar); box-shadow: inset 0 -1px 0 var(--border); display: flex; align-items: center; gap: 12px; padding: 0 16px; }
+.m-bar .ttl { font-size: 20px; line-height: 28px; font-weight: 600; color: var(--title); letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-bar .ttl.plain { font-weight: 500; letter-spacing: 0; }
+.m-bar .grow { flex: 1; }
+.m-dots { width: 32px; height: 32px; display: grid; place-items: center; color: var(--fg); flex: none; }
+.m-btn { height: 36px; padding: 0 12px; border-radius: 6px; font: 500 14px/20px var(--font); display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; border: 1px solid transparent; flex: none; }
+.m-btn.primary { background: var(--primary); color: var(--primary-fg); }
+.m-btn.outline { border-color: var(--border-strong); color: var(--fg); background: var(--bg); }
+.m-btn.ghost { color: var(--fg); }
+.m-btn.ghost svg { color: var(--muted); }
+.m-pres { display: flex; align-items: center; gap: 4px; flex: none; }
+.m-pres .av { box-shadow: 0 0 0 2px var(--bar); }
+.m-pres .here { font-size: 12px; color: var(--muted); margin-left: 6px; white-space: nowrap; }
+.av { width: 20px; height: 20px; border-radius: 50%; background: var(--a); color: var(--ai); font-size: 11px; line-height: 1; font-weight: 500; display: grid; place-items: center; flex: none; letter-spacing: -0.02em; }
+.av.s24 { width: 24px; height: 24px; font-size: 12px; }
+.av.s28 { width: 28px; height: 28px; font-size: 12px; }
+.av.s32 { width: 32px; height: 32px; font-size: 13px; }
+.av.s56 { width: 56px; height: 56px; font-size: 20px; }
+.av.seat { --a: var(--neutral-av); --ai: var(--muted); }
+.m-canvas { flex: 1; min-height: 0; background: var(--canvas); display: flex; gap: 8px; align-items: flex-start; padding: 8px 16px 0; overflow: hidden; position: relative; }
+.m-col { width: 280px; flex: none; background: var(--column); border-radius: 8px 8px 0 0; padding: 0 8px 8px; display: flex; flex-direction: column; max-height: 100%; }
+.m-col.short { border-radius: 8px; }
+.m-colhead { height: 44px; flex: none; display: flex; align-items: center; gap: 8px; margin: 0 -8px; padding: 0 12px 0 20px; box-shadow: inset 0 -1px 0 var(--border); }
+.m-colhead .nm { font-weight: 600; }
+.m-colhead .grow { flex: 1; }
+.m-count { background: var(--chip); color: var(--muted); font-size: 12px; line-height: 20px; min-width: 20px; padding: 0 6px; border-radius: 4px; text-align: center; font-variant-numeric: tabular-nums; }
+.m-colhead .dt { color: var(--muted); display: grid; }
+.m-cards { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; min-height: 0; }
+.m-col.tall .m-cards { overflow: hidden; }
+.m-card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; display: flex; flex-direction: column; gap: 4px; position: relative; flex: none; }
+.m-card .t { font-weight: 500; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.m-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; line-height: 16px; color: var(--muted); min-height: 20px; }
+.m-meta .who { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.m-meta .soon { color: var(--soon); } .m-meta .late { color: var(--late); }
+.m-none { color: var(--muted); padding: 8px 4px 0; }
+.m-add { height: 36px; flex: none; margin-top: 8px; display: flex; align-items: center; gap: 8px; padding: 0 12px; color: var(--muted); }
+.m-card.arrived-a { box-shadow: 0 0 0 2px var(--moving); border-color: transparent; }
+.m-card.arrived-b { box-shadow: 0 0 0 2px var(--ringc); border-color: transparent; }
+.ntag { position: absolute; right: 8px; top: -11px; display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px 0 2px; border-radius: 999px; background: var(--a); color: var(--ai); font-size: 12px; line-height: 16px; font-weight: 500; box-shadow: 0 0 0 2px var(--column); white-space: nowrap; z-index: 2; }
+.ntag .av { width: 18px; height: 18px; font-size: 10px; box-shadow: 0 0 0 1.5px var(--a); background: var(--bg); color: var(--ai); }
+.nface { position: absolute; right: 8px; top: -10px; z-index: 2; }
+.nface .av { box-shadow: 0 0 0 2px var(--column); }
+/* composer (U1) */
+.m-comp { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; flex: none; }
+.m-box { background: var(--card); border: 1px solid var(--input); border-radius: 8px; padding: 8px 12px 6px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--primary); }
+.m-box .tx { font-weight: 500; min-height: 40px; }
+.m-box .caret { display: inline-block; width: 1px; height: 17px; background: var(--fg); vertical-align: -3px; margin-left: 1px; }
+.m-slots { display: flex; justify-content: space-between; align-items: center; margin: 0 -6px; }
+.m-slot { height: 24px; min-width: 24px; padding: 0 4px; display: inline-grid; place-items: center; color: var(--muted); border-radius: 6px; }
+.m-comp .acts { display: flex; gap: 8px; }
+/* tiles */
+.m-page { flex: 1; min-height: 0; overflow: hidden; padding: 24px 16px; display: flex; flex-direction: column; gap: 24px; background: var(--bg); }
+.m-head { display: flex; align-items: flex-start; gap: 12px; }
+.m-head .t { font-size: 28px; line-height: 36px; font-weight: 600; color: var(--title); letter-spacing: -0.01em; }
+.m-head .t .role { font-size: 12px; line-height: 16px; font-weight: 400; color: var(--muted); letter-spacing: 0; margin-left: 10px; }
+.m-head .d { color: var(--muted); }
+.m-head .grow { flex: 1; }
+.m-head .btns { display: flex; gap: 8px; align-items: center; }
+.m-tabs { display: flex; gap: 24px; box-shadow: inset 0 -1px 0 var(--border); }
+.m-tab { height: 40px; display: flex; align-items: center; gap: 6px; color: var(--muted); box-shadow: inset 0 -2px 0 transparent; font-weight: 500; }
+.m-tab.on { color: var(--fg); box-shadow: inset 0 -2px 0 var(--primary); }
+.m-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(264px, 1fr)); gap: 8px; }
+.m-tile { border: 1px solid var(--border); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 8px; min-height: 128px; background: var(--bg); position: relative; }
+.m-tile .nm { font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.m-tile .mt { font-size: 12px; line-height: 16px; color: var(--muted); }
+.m-tile .ds { color: var(--muted); font-size: 13px; line-height: 19px; }
+.m-tile .foot { margin-top: auto; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.m-tile.tint { background: var(--t); border-color: transparent; box-shadow: inset 0 0 0 1px var(--border); }
+.m-tile.tint .nm { color: var(--ti); }
+.m-wsmono { width: 40px; height: 40px; border-radius: 8px; background: var(--m); color: #FFFFFF; font-size: 24px; line-height: 1; font-weight: 600; display: grid; place-items: center; flex: none; }
+.mock[data-mode="dark"] .m-wsmono { color: #0C0A09; }
+.m-ws { flex-direction: row; gap: 14px; align-items: flex-start; }
+.m-ws .body { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; }
+/* state stack (ADR-038 §8 + ADR-051 §3) */
+.m-stack { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-bottom: 56px; }
+.m-stack .dr { margin-bottom: 16px; }
+.m-stack .st { font-size: 20px; line-height: 28px; font-weight: 600; color: var(--fg); max-width: 400px; }
+.m-stack .ss { color: var(--muted); max-width: 400px; margin-top: 8px; }
+.m-stack .m-btn { margin-top: 24px; }
+.standin { position: relative; }
+.standin .lb { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); font: 600 10px/14px var(--font); letter-spacing: 0.05em; text-transform: uppercase; background: var(--fg); color: var(--bg); padding: 2px 6px; border-radius: 4px; white-space: nowrap; }
+/* phone */
+.m-band { flex: none; background: var(--band); color: var(--band-fg); display: grid; place-items: center; font-size: 13px; }
+.m-pbar { height: 56px; flex: none; background: var(--bar); box-shadow: inset 0 -1px 0 var(--border); display: flex; align-items: center; gap: 8px; padding: 0 4px 0 6px; }
+.m-pbar .ttl { flex: 1; min-width: 0; font-size: 20px; line-height: 28px; font-weight: 600; color: var(--title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; }
+.m-ptap { width: 44px; height: 44px; display: grid; place-items: center; color: var(--fg); flex: none; }
+.m-pcanvas { flex: 1; min-height: 0; background: var(--canvas); display: flex; gap: 12px; padding: 8px 0 0 16px; overflow: hidden; }
+.m-pcanvas .m-col { width: 318px; padding: 0 12px 12px; }
+.m-pcanvas .m-colhead { margin: 0 -12px; padding: 0 12px 0 24px; }
+.m-pcanvas .m-cards { gap: 12px; padding-top: 12px; }
+.m-pcanvas .m-card { padding: 12px; }
+.m-pcanvas .m-meta { min-height: 24px; }
+.m-pcanvas .m-add { height: 44px; margin-top: 12px; }
+.m-col.tall { height: 100%; }
+.m-col.tall .m-cards { flex: 1; }
+.m-add.stuck { margin: 0 -8px -8px; padding: 0 20px; height: 44px; box-shadow: inset 0 1px 0 var(--border); background: var(--column); border-radius: 0; }
+.m-pcanvas .m-add.stuck { margin: 0 -12px -12px; padding: 0 24px; height: 52px; }
+.m-card { transition: box-shadow 110ms linear; }
+.m-addcol { width: 200px; flex: none; height: 44px; border-radius: 8px; background: color-mix(in srgb, var(--column) 70%, transparent); color: var(--muted); display: flex; align-items: center; gap: 8px; padding: 0 16px; }
+.m-skb { background: var(--skeleton); border-radius: 4px; flex: none; }
+/* small mockups: identity boards, frames, demos */
+.mock.flow { position: relative; border-radius: 8px; overflow: hidden; }
+.mini .m-col { width: 176px; }
+.mini .m-colhead { padding: 0 10px 0 14px; }
+.idb-mock { position: relative; border: 1px solid var(--pg-border); border-radius: 10px; padding: 20px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+@media (max-width: 860px) { .idb-mock { grid-template-columns: minmax(0, 1fr); } }
+.idb-mock .sw { border-color: var(--border); }
+.idb-mock .sw small, .idb-mock .sw .r, .idb-mock .typescale small { color: var(--muted); }
+.idb-mock .sw i { box-shadow: inset 0 0 0 1px var(--border); }
+.idb-mock .idb-h { font: 600 11.5px/16px var(--font); color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.idb-mock .m-canvas { flex: none; overflow-x: auto; }
+.idb-mock .col-l, .idb-mock .col-r { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.ttag { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px 0 2px; border-radius: 999px; background: var(--a); color: var(--ai); font-size: 12px; line-height: 16px; font-weight: 500; }
+/* drawings */
+.ill { display: block; }
+.map .ax { stroke: var(--pg-border); stroke-width: 1.5; }
+.map .t { fill: var(--pg-fg); font-size: 13px; }
+.map .tm { fill: var(--pg-muted); font-size: 11.5px; }
+.map .ref { fill: var(--pg-bg); stroke: var(--pg-muted); stroke-width: 1.5; }
+.map .today { fill: var(--pg-muted); }
+.map .dirc { fill: var(--pg-fg); }
+.map .dirc.rec { fill: var(--pg-accent); }
+.map .dirt { fill: var(--pg-bg); font-size: 13px; font-weight: 600; }
+.map .arr { stroke: var(--pg-muted); stroke-width: 1.25; stroke-dasharray: 3 4; fill: none; }
+</style>
+
+<div class="page">
+
+<header class="hero">
+  <p class="small muted">Second design review · step 5 of 9 · 2026-12-01</p>
+  <h1>Three directions for CollaboTask</h1>
+  <p class="lede">Each direction grows from one thing only CollaboTask has, and each answers every step 5 brief from the triage: the board's colour with more area and a new hue set (L1, L2, L3), the tile's rail (L5), the state drawings (L6), what a workspace looks like (L7), the board bar now that <em>Add column</em> isn't its loudest button (U3), and whether it needs the live messages to say who made a change (U5). Every mockup also draws what's already decided: the card composer (U1), the empty workspace screen with its button in the stack (U2), the 404 (U12), column titles at 600 (L4) and plain counts on tiles (L8). They're HTML mockups with the design file's values, Light and Fine, phones at Coarse. Nothing in Penpot changed.</p>
+  <p class="lede">The three things you raised that aren't about the look (the Active and Archived control, the members button and the sidebar's loading rows) are fixed the same way in every direction: see <a href="#fixes">Fixes in every direction</a>. So are ADR-051 §10's two open questions.</p>
+</header>
+
+<section class="rec" aria-labelledby="rec-h">
+  <div class="stack-12">
+    <p class="kicker">Recommendation</p>
+    <h2 id="rec-h">A, <em>Picked up</em>, with B's name tag on a teammate's move</h2>
+    <p>The logo already shows the app's moment: a card someone has just picked up. A makes that the product's one signature move, on your drag and on every card a teammate moves, and carries the sign-in's plum room and your drawings past the door. B's name tag then says <em>who</em> moved it, which is the promise the sign-in makes.</p>
+    <ol>
+      <li><strong>It grows from what passes the specificity test.</strong> No other task app ties its drag to its mark. The tilt is −8°, the logo's own angle.</li>
+      <li><strong>It keeps ADR-018's rules.</strong> Motion still means <em>a teammate did this</em>; A makes that motion visible for three seconds instead of 200ms. Every colour still has one job.</li>
+      <li><strong>It closes the gap you named.</strong> The sidebar is the sign-in's pale plum, titles take the wordmark's deep plum, and every state screen gets a drawing in your style.</li>
+      <li><strong>Every board reads as its own.</strong> The board's hue washes the canvas, and its mark is the logo's three cards in that hue. The new marks are four times further apart for deuteranopia (15.5 against 3.9).</li>
+      <li><strong>Density doesn't change,</strong> and the board needs no new data.</li>
+    </ol>
+  </div>
+  <div class="stack-12">
+    <h3>Why not the other two</h3>
+    <p><strong>B alone</strong> shows its identity only while teammates are moving things. At rest, a quiet B board looks like today with bigger faces. Its best piece, the name tag, fits A's arriving card unchanged.</p>
+    <p><strong>C</strong> is the strongest at a glance, but it spends ADR-018's colour on a texture that never changes, a coloured board reads as Trello's move at thumbnail size, and in Dark most of its colour disappears.</p>
+    <h3>What it costs</h3>
+    <p>New ADRs that supersede parts of ADR-017, -018, -025, -033, -034, -037 and -039 (listed under A). Your drawings for about eight state screens. <strong>The name tag needs U5</strong>: an actor field on the board's live messages (SRS §5) and a sixth backend item. <strong>Without it A still works</strong>, and the tag can be added later without redrawing anything.</p>
+    <div class="tags"><span class="tag u5">name tag needs U5</span><span class="tag ok">no data change on the board</span></div>
+  </div>
+</section>
+
+<section aria-labelledby="cmp-h" id="compare">
+  <div class="stack-8">
+    <h2 id="cmp-h">Side by side</h2>
+    <p class="measure muted">The same screen in all three. With the logo covered, the test is Impeccable's: could another product use this unchanged? The controls change every mockup on the page.</p>
+  </div>
+  <div class="controls" role="group" aria-label="Mockup controls">
+    <fieldset class="ctl"><legend>Screen</legend>
+      <span class="seg">
+        <label><input type="radio" name="scr" id="scr-board" value="board" checked><span>Board</span></label>
+        <label><input type="radio" name="scr" id="scr-ws" value="ws"><span>Workspaces</span></label>
+        <label><input type="radio" name="scr" id="scr-detail" value="detail"><span>Workspace</span></label>
+        <label><input type="radio" name="scr" id="scr-phone" value="phone"><span>Phone</span></label>
+      </span></fieldset>
+    <fieldset class="ctl"><legend>Board colour</legend><span class="hues" id="hue-picker"></span></fieldset>
+    <fieldset class="ctl"><legend>Theme</legend>
+      <span class="seg">
+        <label><input type="radio" name="mode" id="mode-light" value="light" checked><span>Light</span></label>
+        <label><input type="radio" name="mode" id="mode-dark" value="dark"><span>Dark</span></label>
+      </span></fieldset>
+    <fieldset class="ctl"><legend>Vision</legend>
+      <span class="seg">
+        <label><input type="radio" name="vis" id="vis-typ" value="typ" checked><span>Typical</span></label>
+        <label><input type="radio" name="vis" id="vis-deut" value="deut"><span>Deuteranopia</span></label>
+        <label><input type="radio" name="vis" id="vis-prot" value="prot"><span>Protanopia</span></label>
+      </span></fieldset>
+    <label class="check"><input type="checkbox" id="cover" checked> Cover the logo</label>
+  </div>
+  <div class="trio">
+    <figure><div class="stage" data-mock="board" data-dir="a" data-cmp></div><figcaption><span class="letter">A</span><span><b>Picked up.</b> <span class="muted">The logo's moment, the plum room, the board's wash.</span></span></figcaption></figure>
+    <figure><div class="stage" data-mock="board" data-dir="b" data-cmp></div><figcaption><span class="letter">B</span><span><b>Who's here.</b> <span class="muted">The people are the biggest thing; changes say who.</span></span></figcaption></figure>
+    <figure><div class="stage" data-mock="board" data-dir="c" data-cmp></div><figcaption><span class="letter">C</span><span><b>Colour by place.</b> <span class="muted">Each board is a room in its own colour.</span></span></figcaption></figure>
+  </div>
+</section>
+
+<section aria-labelledby="briefs-h">
+  <div class="stack-8">
+    <h2 id="briefs-h">How each answers the briefs</h2>
+    <p class="measure muted">The recommended answers are shaded. <span class="tag re">reopens</span> marks a settled decision a direction would supersede with a new ADR at step 7.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Brief</th><th scope="col">A · Picked up</th><th scope="col">B · Who's here</th><th scope="col">C · Colour by place</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">L1 · what gets real size</th><td class="recd">The tilted card: your drag and every teammate's move tilt −8°, the logo's angle</td><td>The people: faces at 28, a <em>here now</em> count, names on cards, and a name tag on every change</td><td>The board's colour: the whole board is its hue</td></tr>
+        <tr><th scope="row">L2 · the board's colour</th><td class="recd">A wash over the canvas (1200 × 844 instead of 1200 × 4), and the board's mark: the logo's three cards in its hue</td><td>The bar, tinted: the board's sign, with the people on it</td><td>The canvas in the hue's ground, the columns in its lightest tint, the tile filled</td></tr>
+        <tr><th scope="row">L2, L3 · the hue set</th><td colspan="3">One new set of eight for all three, built once and checked once (<a href="#hues">The new hues</a>). Its marks are 15.5 apart for deuteranopia and 12.0 for protanopia (today 3.9 and 7.8). Its Dark marks are 32–58 from white (today 6.6–9.8), which answers L3.</td></tr>
+        <tr><th scope="row">L5 · the tile's rail</th><td class="recd">Goes. The board's three-card mark before the name</td><td>Goes. A square before the name</td><td>Goes. The whole tile in the board's tint</td></tr>
+        <tr><th scope="row">L6 · state drawings</th><td class="recd">Scenes in your sign-in style, about eight, which you'd draw</td><td>No drawings. Faces where there are people, nothing where there aren't</td><td>Drawings made of the product's own parts, in the place's colour, which I can draw</td></tr>
+        <tr><th scope="row">L7 · a workspace on 2.3</th><td class="recd">Its boards: a row of their marks in their colours</td><td>Its people: up to five faces</td><td>Its own hue, as a lettered square</td></tr>
+        <tr><th scope="row">U3 · the board's bar</th><td class="recd"><em>Add column</em> as a quiet button with a plus</td><td><em>Add column</em> leaves the bar: the board ⋯, and a column-shaped row after the last column</td><td><em>Add column</em> as an Outline button</td></tr>
+        <tr><th scope="row">U5 · who made a change</th><td class="recd">Not needed. <span class="tag u5">B's name tag, if added, needs U5</span></td><td><span class="tag u5">Needs U5</span> for its signature move</td><td>Not needed</td></tr>
+        <tr><th scope="row">Data</th><td class="recd">2.3's board marks need each workspace's boards</td><td>2.3's faces need each workspace's members</td><td>None: a workspace's hue comes from its id, as a person's does</td></tr>
+        <tr><th scope="row">Map</th><td class="recd">Calm and dense, warmer than today</td><td>Calm and dense, colour from people</td><td>Expressive and dense, beside Trello</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section aria-labelledby="map-h">
+  <h2 id="map-h">Where they sit</h2>
+  <div class="map-wrap">
+    <div class="map" id="map"></div>
+    <div class="stack-12">
+      <p>The reference study's map, with the three directions added. All three keep today's density, so they move only sideways, from calm towards expressive.</p>
+      <p class="muted">B stays nearest today: its colour comes from people, and only while they're present. A moves a step right with the plum shell and the board's wash. C moves next to Trello, which is the risk the map makes visible: a board in its own colour is Trello's best-known move, even in muted colours with light columns.</p>
+      <p class="small muted">Positions are judged, not measured, as in the reference study. Linear has no screenshots, so its place is from its docs.</p>
+    </div>
+  </div>
+</section>
+
+<section class="dir" id="dir-a" aria-labelledby="a-h">
+  <div class="dir-head">
+    <span class="letter lg">A</span>
+    <div class="stack-8">
+      <h2 id="a-h">Picked up <span class="tag" style="vertical-align:middle;color:var(--pg-accent);border-color:currentColor">recommended</span></h2>
+      <p class="idea">The logo's moment becomes the product's own: a card someone has just picked up, tilted −8°, on your drag and on every card a teammate moves. The sign-in's plum room comes inside with it.</p>
+      <p class="from"><strong>Grows from</strong> the mark (ADR-049): three cards as a C, the third <em>"tilted as if someone has just picked it up: the app's moment, work that moves while you watch."</em> Today the moment exists only in the logo; the product's lifted card grows 2% instead (ADR-039).</p>
+    </div>
+  </div>
+
+  <dl class="principles">
+    <dt>Colour</dt><dd>Four meanings, each with one job. <strong>Plum</strong>: where you are and what you're doing, as ADR-018 says. <strong>Moving plum</strong>, the logo's light plum: a card in motion, yours or a teammate's. <strong>The board's hue</strong>: which board, as a wash over the canvas and as the board's mark. <strong>A person's hue</strong>: who, on avatars. The sidebar takes the sign-in's pale plum (<code>color.scene.side</code>), so the place you move around from is the same room as the door. Dates keep amber and rose.</dd>
+    <dt>Type</dt><dd>Poppins, as decided. Titles take the wordmark's voice: SemiBold, the logo's deep plum, −0.01em. That's the board's name (20/28) and page titles (28/36). With Poppins shared with Monday, how it's set is the one place type can carry identity, and the wordmark has already set it. Column titles at 600 (L4).</dd>
+    <dt>Density</dt><dd>Unchanged: 8 cards and a peek at 1440 × 900 at Fine, 5 and a peek on a phone at Coarse.</dd>
+    <dt>Depth</dt><dd>Unchanged: canvas, then column, then card, and a shadow means lifted. The wash makes the first step a little clearer (1.20–1.23:1 against today's 1.15).</dd>
+    <dt>Shape</dt><dd>A board's mark is the logo's three cards, straight, in the board's hue. It replaces the 12px square in the sidebar, the tile's rail and the 4px strip under the bar.</dd>
+    <dt>Motion</dt><dd><strong>The signature move: −8°, the logo's angle.</strong> Your card tilts when it lifts. A teammate's card arrives tilted and straightens inside the existing 200ms move, then keeps a moving-plum ring for 3 seconds of being on screen. With reduced motion: no tilt, ADR-018's 110ms cross-fade, and the ring. Nothing else moves.</dd>
+    <dt>Drawings</dt><dd>Every state screen gets a scene in your sign-in style: one plum, hand-drawn, on a see-through ground. You'd draw them (the list is under <em>Cost</em>). The mockups show your Login drawing as a stand-in.</dd>
+    <dt>Voice</dt><dd>Unchanged: dates in words, failures that name the cause.</dd>
+  </dl>
+
+  <div class="stack-12"><h3>Identity board</h3><div data-idb="a"></div></div>
+
+  <div class="stack-12">
+    <h3>The signature move</h3>
+    <div data-frames="a"></div>
+    <div class="demo-bar"><button class="btn" type="button" data-play="a">Play a teammate's move</button><label class="check"><input type="checkbox" id="slow-a"> Slow, ×5</label><span class="small muted">Real speed is ADR-018's 200ms. Reduced motion plays the cross-fade.</span></div>
+    <div data-demo="a"></div>
+  </div>
+
+  <div class="stack-12">
+    <h3>2.5 Board, at rest</h3>
+    <div class="stage" data-mock="board" data-dir="a"></div>
+    <div class="cap"><p>The canvas is Q3 Launch Plan's wash; pick another board colour above to see it change. The board's mark sits before its name in the bar and in the sidebar. <em>Add column</em> is a quiet button with a plus (U3). <em>Set up the waitlist landing page</em> has just arrived in Review: its moving-plum ring stays for 3 seconds. The composer is open in In Progress (U1). With B's name tag added, that card would also carry <em>Maya moved this</em>.</p></div>
+  </div>
+  <div class="stack-12">
+    <h3>2.3 Workspaces</h3>
+    <div class="stage" data-mock="ws" data-dir="a"></div>
+    <div class="cap"><p>A workspace looks like its boards (L7): a row of their marks in their colours, with the description it already has. Counts are plain text (L8). The heading takes the wordmark's deep plum. <strong>Data:</strong> the workspace list has counts but not boards, so 2.3 needs one board list per workspace, or a short field on the workspace list.</p></div>
+  </div>
+  <div class="stack-12">
+    <h3>2.4 Workspace</h3>
+    <div class="stage" data-mock="detail" data-dir="a"></div>
+    <div class="cap"><p>The tile's rail is gone (L5): the board's mark leads its name. Tabs for Active and Archived, and <em>Members</em> with its count: see <a href="#fixes">Fixes in every direction</a>.</p></div>
+  </div>
+  <div class="stack-12">
+    <h3>Empty and failure: 2.3 with no workspace, and the 404</h3>
+    <div class="pair"><div class="stage" data-mock="empty" data-dir="a"></div><div class="stage" data-mock="404" data-dir="a"></div></div>
+    <div class="cap"><p>ADR-051's stack with the button in it (U2, U12). The drawing is a stand-in: your Login drawing where each new scene would go. On the 404 the scene would show something lost, and you'd draw it.</p></div>
+  </div>
+  <div class="phone-row">
+    <div class="stage" data-mock="phone" data-dir="a"></div>
+    <div class="stack-12">
+      <h3>Phone, 390 at Coarse</h3>
+      <p>The wash fills the canvas behind the column and the peek. The board's mark stays off the phone bar, which needs every pixel for the name. Two faces and the seat (ADR-051 §10.1).</p>
+      <p class="muted">The lifted card tilts here too. A 318-wide card turned −8° reaches about 22px past its column on each side, which the canvas shows.</p>
+    </div>
+  </div>
+
+  <div class="evals">
+    <div class="box">
+      <h4>What it improves</h4>
+      <ul class="small">
+        <li><strong>H1, you can see what's happening:</strong> a teammate's move stays findable for 3 seconds instead of 200ms, on the card itself.</li>
+        <li><strong>Which board am I on:</strong> answered by the canvas and the mark, not a 4px line.</li>
+        <li><strong>The first-use valley</strong> (critique, <em>Emotional journey</em>): 2.3 and every empty screen get the warmth of the sign-in instead of a stock symbol.</li>
+        <li><strong>The drag's affordance:</strong> a tilted card reads as <em>picked up</em> at once, and it's the same picture as the logo.</li>
+        <li><strong>Hierarchy:</strong> deep-plum titles and 600 column titles give the reading order more contrast without new sizes.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>What it risks</h4>
+      <ul class="small">
+        <li><strong>A pale violet shell is close to a common AI default.</strong> It stays CollaboTask's only through the deep plum, the logo and your drawings. If the proof run reads generic, drop the sidebar tint first.</li>
+        <li><strong>Jitter on a busy board.</strong> Rule: tilt only cards visible before and after (ADR-018 rule 2), and if more than three cards move within a second, they move without the tilt.</li>
+        <li><strong>Tilted text is harder to read,</strong> only while you drag it. Arming keeps its shadow and doesn't tilt.</li>
+        <li><strong>Colour-blind use:</strong> the wash can't tell some boards apart; the mark and the name can (<a href="#hues">The new hues</a>).</li>
+        <li><strong>It still doesn't say who</strong> moved a card, unless B's name tag is added.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>The Kanban checklist, what changes</h4>
+      <ul class="small">
+        <li>Board and column hierarchy: clearer (wash step, 600 titles).</li>
+        <li>Drag and drop: the tilt joins the shadow and the dashed landing place, which takes the moving plum.</li>
+        <li>Empty and loading states: scenes instead of symbols.</li>
+        <li>Cards, assignees, creation, the non-drag move: unchanged.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>Cost</h4>
+      <div class="tags">
+        <span class="tag re">reopens ADR-017 §3 (canvas always neutral)</span><span class="tag re">ADR-017 §3.1 (plum's places)</span><span class="tag re">ADR-017 §3.3 + ADR-025 (hues)</span><span class="tag re">ADR-018 §8 + ledger (moving plum, the tilt)</span><span class="tag re">ADR-033 §3 (tile rail), §9 (drawings)</span><span class="tag re">ADR-034 (sidebar fill, square)</span><span class="tag re">ADR-037 (rail, bar)</span><span class="tag re">ADR-039 (2% → −8°)</span><span class="tag">extends ADR-049 (the mark for boards)</span><span class="tag ok">U5 not needed</span>
+      </div>
+      <p class="small"><strong>Step 8:</strong> tokens (the hue set's five tones in both themes, the sidebar, titles, moving plum); parts: a <code>Board mark</code>, Card's <code>Lifted</code> and a new <code>Arrived</code> look, Sidebar row, Tile; the strip under the bar removed. <strong>Your drawings, about eight:</strong> no workspaces yet, no boards yet, nothing archived, an empty board, a private board, didn't load, gone or not found (with the 404), session ended. They follow ADR-050's five rules.</p>
+    </div>
+  </div>
+</section>
+
+<section class="dir" id="dir-b" aria-labelledby="b-h">
+  <div class="dir-head">
+    <span class="letter lg">B</span>
+    <div class="stack-8">
+      <h2 id="b-h">Who's here</h2>
+      <p class="idea">The people working on the board are the biggest thing on it, and every change says who made it.</p>
+      <p class="from"><strong>Grows from</strong> live collaboration, the product's reason to exist: the PRD's <em>"presence (who's here) plus every board change reflected to everyone in real time"</em>, and the sign-in's <em>"Everyone sees each change the moment it happens."</em> None of the five reference apps shows this on the work itself.</p>
+    </div>
+  </div>
+
+  <dl class="principles">
+    <dt>Colour</dt><dd>Most of a board's colour comes from <strong>people</strong>: bigger faces, a ring and a name tag in the hue of whoever moved a card. <strong>The board's hue</strong> tints the bar, so the board's sign carries its colour and the people stand on it. The canvas, columns and cards stay stone, so ADR-017's calm stays where the work is. Plum and the date colours unchanged.</dd>
+    <dt>Type</dt><dd>Names become type. Cards show the assignee's first name beside the face, the bar says <em>8 here</em>, and changes say <em>Maya moved this</em>. Names are 12/16 at 500, the most frequent words after card titles. Column titles at 600 (L4).</dd>
+    <dt>Density</dt><dd>Unchanged. The first name sits in the meta row that already holds the face, so no card gets taller. The name tag lies over the card's edge and pushes nothing (ADR-018 rule 3).</dd>
+    <dt>Depth</dt><dd>Unchanged. The tag is flat, separated by a ring in the column's colour.</dd>
+    <dt>Shape</dt><dd>Faces 28 in the bar (from 20), 20 on cards. The tag is a pill. A board's mark is a 12px square, as today.</dd>
+    <dt>Motion</dt><dd>ADR-018's 200ms move, unchanged. <strong>The signature move is the name tag:</strong> it arrives with the card, stays until you've had it on screen for 3 seconds, shrinks to the face for a minute, then goes. One tag per card, newest wins, at most three on screen.</dd>
+    <dt>Drawings</dt><dd>None. Where a screen is about people, it shows them: an empty board shows who's on it, and 2.3 empty shows you and two empty places. Where it isn't (the 404, a failed load), the title and sentence carry it. Nothing for you to draw.</dd>
+    <dt>Voice</dt><dd>Names in the copy, and in the screen reader's live announcement: <em>Maya moved "Set up the waitlist landing page" to Review.</em> That closes part of the WCAG 4.1.3 gap ADR-018 §8 left open.</dd>
+  </dl>
+
+  <div class="stack-12"><h3>Identity board</h3><div data-idb="b"></div></div>
+
+  <div class="stack-12">
+    <h3>The signature move</h3>
+    <div data-frames="b"></div>
+    <div class="demo-bar"><button class="btn" type="button" data-play="b">Play Maya's move</button><label class="check"><input type="checkbox" id="slow-b"> Slow, ×5</label><span class="small muted">The demo shortens <em>a minute</em> to four seconds.</span></div>
+    <div data-demo="b"></div>
+  </div>
+
+  <div class="stack-12">
+    <h3>2.5 Board, at rest</h3>
+    <div class="stage" data-mock="board" data-dir="b"></div>
+    <div class="cap"><p>The bar is the board's tint, with the faces at 28 right after the name and <em>8 here</em>. <em>Add column</em> has left the bar (U3): it's first in the board ⋯, and a column-shaped row after the last column (in the identity board). Maya has just moved a card to Review, so it wears her tag. Cards show first names. The composer is open in In Progress (U1).</p></div>
+  </div>
+  <div class="stack-12">
+    <h3>2.3 Workspaces</h3>
+    <div class="stage" data-mock="ws" data-dir="b"></div>
+    <div class="cap"><p>A workspace looks like its people (L7): up to five faces and a seat. <strong>Data:</strong> the workspace list has <code>member_count</code> but no members, so 2.3 needs one member list per workspace, or a short field on the workspace list.</p></div>
+  </div>
+  <div class="stack-12">
+    <h3>2.4 Workspace</h3>
+    <div class="stage" data-mock="detail" data-dir="b"></div>
+    <div class="cap"><p>The tile's rail is gone (L5): a square leads the name. The members button shows three faces and says <em>Members</em>, B's version of the fix.</p></div>
+  </div>
+  <div class="stack-12">
+    <h3>Empty and failure: 2.3 with no workspace, and the 404</h3>
+    <div class="pair"><div class="stage" data-mock="empty" data-dir="b"></div><div class="stage" data-mock="404" data-dir="b"></div></div>
+    <div class="cap"><p>2.3 empty shows you and room for your team. The 404 has no picture: the title and the sentence do the work.</p></div>
+  </div>
+  <div class="phone-row">
+    <div class="stage" data-mock="phone" data-dir="b"></div>
+    <div class="stack-12">
+      <h3>Phone, 390 at Coarse</h3>
+      <p>The bar keeps the board's tint. Two faces and the seat (ADR-051 §10.1); the seat opens the full list as a sheet. The second card was moved by Maya a little while ago, so it keeps only her face.</p>
+      <p class="muted">Names on cards are shortened to the first name and cut at 12 characters.</p>
+    </div>
+  </div>
+
+  <div class="evals">
+    <div class="box">
+      <h4>What it improves</h4>
+      <ul class="small">
+        <li><strong>Journey 3, working together (68%, the weakest):</strong> H1 and H9 both rise. You can see who's here at a glance and who did what for a minute after.</li>
+        <li><strong>The peak-end rule:</strong> the board finally pays off the sign-in's promise.</li>
+        <li><strong>Sam, with a screen reader:</strong> changes are announced with a name.</li>
+        <li><strong>Assignees:</strong> a first name reads faster than two letters.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>What it risks</h4>
+      <ul class="small">
+        <li><strong>At rest, it's today.</strong> With nobody moving cards, a B board is today's board with bigger faces and a tinted bar. Most of the time is at rest.</li>
+        <li><strong>Noise.</strong> Eight people moving cards means many tags. The rules above cap it at three.</li>
+        <li><strong>Names collide</strong> (two Mayas); the face's initials stay as the tiebreaker.</li>
+        <li><strong>New visibility.</strong> Who moved what is already in the activity log; showing it live is a small social change for the team.</li>
+        <li><strong>A drawing-less 404</strong> is plainer than the other two.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>The Kanban checklist, what changes</h4>
+      <ul class="small">
+        <li>Assignee presentation: face and first name.</li>
+        <li>Working together, the reason for the product: much clearer.</li>
+        <li>Drag and drop, hierarchy, creation, the non-drag move: unchanged.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>Cost</h4>
+      <div class="tags">
+        <span class="tag u5">needs U5: SRS §5 + backend item 6</span><span class="tag re">reopens ADR-018 §8 ("no actor field")</span><span class="tag re">ADR-031 (presence size, label)</span><span class="tag re">ADR-017 §3.3 + ADR-025 (hues)</span><span class="tag re">ADR-033 §3 (rail), §8–9 (drawings)</span><span class="tag re">ADR-037 §3 (bar, rail)</span><span class="tag re">ADR-038 (stacks without drawings)</span>
+      </div>
+      <p class="small"><strong>U5:</strong> an <code>actor_id</code> on about 16 board messages; the <code>Broadcast(boardID, event)</code> port carries none today. <strong>Without U5 the tag can't name anyone</strong>, and B loses its signature move; the bigger faces, names on cards and the bar tint still work. <strong>Step 8:</strong> tokens; parts: Presence cluster (28, label), Card (name in the meta row, an <code>Arrived</code> look), a <code>Name tag</code> part, Tile; the illustrations removed from six stacks. No drawings needed.</p>
+    </div>
+  </div>
+</section>
+
+<section class="dir" id="dir-c" aria-labelledby="c-h">
+  <div class="dir-head">
+    <span class="letter lg">C</span>
+    <div class="stack-8">
+      <h2 id="c-h">Colour by place <span class="tag" style="vertical-align:middle">the openly colourful one (ruling 3)</span></h2>
+      <p class="idea">Each board is a place with its own colour, so you always know which room you're in.</p>
+      <p class="from"><strong>Grows from</strong> the identity hues (ADR-025) and <code>board.background_color</code>, which ADR-017 §3.3 demoted from a canvas colour to a 4px rail. C puts it back on the canvas. It's the direction most likely to need an ADR that supersedes ADR-018's colour rules.</p>
+    </div>
+  </div>
+
+  <dl class="principles">
+    <dt>Colour</dt><dd><strong>The board's hue owns the board</strong>: the canvas in its ground, the columns in its lightest tint, the cards white. It follows the board everywhere: the sidebar square, its tile on 2.4 filled with its tint, the bar's square. <strong>Workspaces get a hue too</strong>, from their id as a person's is, shown as a lettered square. Every colour on screen is a board, a workspace, a person, plum's two jobs, or a date.</dd>
+    <dt>Type</dt><dd>Unchanged, with column titles at 600 (L4). C gives the type no character of its own; the colour carries it.</dd>
+    <dt>Density</dt><dd>Unchanged.</dd>
+    <dt>Depth</dt><dd>The ladder gets clearer: tinted canvas to tinted column is 1.44–1.49:1 (today 1.15), then the white card.</dd>
+    <dt>Shape</dt><dd>A 14px square for a board, a 40px lettered square for a workspace, a filled tile. Radii unchanged.</dd>
+    <dt>Motion</dt><dd>Unchanged (ADR-018). C's move isn't motion: <strong>its signature is the ground</strong>. Opening another board changes the room's colour.</dd>
+    <dt>Drawings</dt><dd>Made of the product's own parts (columns, cards, tiles) in the place's colours: the board's hue on board screens, plum where there's no board. No people, so I can draw them.</dd>
+    <dt>Voice</dt><dd>Unchanged.</dd>
+  </dl>
+
+  <div class="stack-12"><h3>Identity board</h3><div data-idb="c"></div></div>
+
+  <div class="stack-12">
+    <h3>The signature move</h3>
+    <div data-frames="c"></div>
+  </div>
+
+  <div class="stack-12">
+    <h3>2.5 Board, at rest</h3>
+    <div class="stage" data-mock="board" data-dir="c"></div>
+    <div class="cap"><p>The canvas is Q3 Launch Plan's ground and the columns its lightest tint. <em>Add column</em> is an Outline button (U3). Try the other board colours above: each board becomes a different room. The composer is open in In Progress (U1).</p></div>
+  </div>
+  <div class="stack-12">
+    <h3>2.3 Workspaces</h3>
+    <div class="stage" data-mock="ws" data-dir="c"></div>
+    <div class="cap"><p>A workspace has its own hue (L7), a lettered square, plus the description it already has. <strong>No data change:</strong> the hue comes from the workspace's id. The letter is 24px, large text, so it needs 3:1 on its square; the lowest is 3.5:1.</p></div>
+  </div>
+  <div class="stack-12">
+    <h3>2.4 Workspace</h3>
+    <div class="stage" data-mock="detail" data-dir="c"></div>
+    <div class="cap"><p>The tile's rail is gone (L5): the whole tile is the board's tint, with its 1px edge kept, because the tint alone is only 1.2:1 on the page.</p></div>
+  </div>
+  <div class="stack-12">
+    <h3>Empty and failure: 2.3 with no workspace, and the 404</h3>
+    <div class="pair"><div class="stage" data-mock="empty" data-dir="c"></div><div class="stage" data-mock="404" data-dir="c"></div></div>
+    <div class="cap"><p>Drawings made of the product's parts. No workspace yet: tiles waiting. The 404: a card that has fallen out of its column. Both in plum, since neither screen is a board.</p></div>
+  </div>
+  <div class="phone-row">
+    <div class="stage" data-mock="phone" data-dir="c"></div>
+    <div class="stack-12">
+      <h3>Phone, 390 at Coarse</h3>
+      <p>The phone shows the most of C's colour: with one column on screen, the ground frames it on both sides. Two faces and the seat (ADR-051 §10.1).</p>
+    </div>
+  </div>
+
+  <div class="evals">
+    <div class="box">
+      <h4>What it improves</h4>
+      <ul class="small">
+        <li><strong>Which board am I on</strong>, the strongest of the three: the whole screen answers.</li>
+        <li><strong>Switching boards</strong> feels like changing rooms.</li>
+        <li><strong>2.3 and 2.4</strong> get tiles you can tell apart.</li>
+        <li><strong>The column ladder</strong> is clearer than today.</li>
+        <li><strong>No new data, no U5, no drawings from you.</strong></li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>What it risks</h4>
+      <ul class="small">
+        <li><strong>It's taken.</strong> A board in its own colour is Trello's best-known move (reference study, <em>What is taken</em>). Muted grounds with light columns are different up close, but at thumbnail size it reads as Trello's genre.</li>
+        <li><strong>Colour as texture.</strong> ADR-017 says <em>"colour is an event, not a texture."</em> The ground means something, but it never changes, so it stops being noticed: the reason ADR-017 kept the canvas grey.</li>
+        <li><strong>Colour-blind use:</strong> grounds collapse for some pairs; the square and the name carry it.</li>
+        <li><strong>Dark:</strong> the grounds become near-black tints and most of the room effect disappears (switch Theme to Dark).</li>
+        <li><strong>The picker gets heavier:</strong> people will care more about their board's colour, and eight may feel few.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>The Kanban checklist, what changes</h4>
+      <ul class="small">
+        <li>Board and column hierarchy: clearer.</li>
+        <li>Navigation: colour by place on every board screen.</li>
+        <li>Empty states: drawings of the product's parts.</li>
+        <li>Cards, drag, creation, the non-drag move: unchanged.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>Cost</h4>
+      <div class="tags">
+        <span class="tag re">reopens ADR-017 §2–3 (near-monochrome board)</span><span class="tag re">ADR-017 §3.3 (<code>background_color</code> demotion)</span><span class="tag re">ADR-018 (colour budget)</span><span class="tag re">ADR-025 (hues, tones)</span><span class="tag re">ADR-033 §3 (tile), §9 (drawings)</span><span class="tag re">ADR-034 (switcher)</span><span class="tag re">ADR-037 (rail, bar)</span><span class="tag re">ADR-038 (drawings)</span><span class="tag ok">U5 not needed</span>
+      </div>
+      <p class="small"><strong>Step 8:</strong> the most token work of the three (seven tones per hue in both themes, bound per board screen to that board's hue); parts: Tile (tinted), a workspace tile with its letter, Sidebar row, Illustration (about ten new drawings, which I'd draw). No data change.</p>
+    </div>
+  </div>
+</section>
+
+
+<section aria-labelledby="hues-h" id="hues">
+  <div class="stack-8">
+    <h2 id="hues-h">The new hues</h2>
+    <p class="measure">One set of eight for all three directions. It keeps eight, so the code's <code>hash(id) % 8</code> and the eight colour buttons of ADR-042 stay as they are. Each hue now has a tone for each job, in both themes, so a mark never has to double as an area or as text.</p>
+    <p class="measure muted">The set was searched for, not picked: hue angles near today's families, the brand plum's angle (298°) left out, and lightness spread so that colours which look alike for red-green colour blindness still differ in lightness. Hues that are dark in Light are light in Dark, so each keeps its distance from the page in both themes. Distances are ΔE76, as in the critique; the simulation is Machado 2009 at full strength. Use the <em>Vision</em> control above to see the swatches and every mockup as someone with deuteranopia or protanopia does.</p>
+  </div>
+  <div class="huewrap vis"><div class="huegrid" id="huegrid"></div></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Closest pair</th><th scope="col">Typical vision</th><th scope="col">Deuteranopia</th><th scope="col">Protanopia</th><th scope="col">Distance from white</th></tr></thead>
+      <tbody id="huemins"></tbody>
+    </table>
+  </div>
+  <div class="two">
+    <div class="box"><h4>What the marks can do</h4><p class="small">A mark is the square in the sidebar, the tile's mark, the board's mark in A, and anything that has to say <em>which</em>. Every Light mark is at least 3.5:1 on white and 3.1:1 on A's pale plum sidebar; every Dark mark at least 4.8:1 on a dark card. In both themes the closest pair is about four times further apart than today's for deuteranopia.</p></div>
+    <div class="box"><h4>What the pale areas can't</h4><p class="small">No pale colour can separate eight hues for everyone: a pale colour holds too little hue. For deuteranopia, a teal board's wash and a mulberry board's wash look the same (0.3 apart). So the area says <em>this board has a colour</em>; the mark beside it and the board's name say <em>which</em>. That's why every direction keeps a full-strength mark on screen next to the area.</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="fixes-h" id="fixes">
+  <div class="stack-8">
+    <h2 id="fixes-h">Fixes in every direction</h2>
+    <p class="measure muted">These don't depend on the look, so they're the same whichever direction you pick, and they're drawn in its mockups. Each lists its options with a recommendation first.</p>
+  </div>
+    <div class="stack-12">
+    <h3>Active and Archived, on 2.4</h3>
+    <p class="measure small muted">You found that the unselected <em>Archived</em> looks as if it can't be pressed. It's plain text beside a boxed <em>Active</em>, so only one of the two looks like a control. <span class="tag re">reopens ADR-033 (the Segment part)</span></p>
+    <div class="opts">
+      <div class="opt pick">
+        <h4><span class="pickmark">Recommended</span> Tabs</h4>
+        <div class="demo" style="padding-bottom:0;align-items:flex-end">
+          <div style="display:flex;gap:24px;box-shadow:inset 0 -1px 0 #E7E5E4;width:100%">
+            <span style="height:40px;display:flex;align-items:center;font-weight:500;box-shadow:inset 0 -2px 0 #6B4E9E">Active</span>
+            <span style="height:40px;display:flex;align-items:center;font-weight:500;color:#57534E">Archived</span>
+          </div>
+        </div>
+        <p>Two views of one list are what tabs are for, and both labels are the same kind of control. The current one has a plum underline (<em>where you are</em>); the other is muted and takes a grey underline on hover. The rule under both shows they belong together.</p>
+      </div>
+      <div class="opt">
+        <h4>A segmented track</h4>
+        <div class="demo">
+          <span style="display:inline-flex;padding:2px;gap:2px;border-radius:8px;background:#F5F5F4;box-shadow:inset 0 0 0 1px #E7E5E4">
+            <span style="padding:6px 12px;border-radius:6px;background:#FFF;box-shadow:0 0 0 1px #D6D3D1;font-weight:500">Active</span>
+            <span style="padding:6px 12px;border-radius:6px;color:#57534E;font-weight:500">Archived</span>
+          </span>
+        </div>
+        <p>Also clearly two choices in one control. It reads more like a filter than a place, and adds a fill and an edge to the heading area.</p>
+      </div>
+      <div class="opt">
+        <h4>A switch</h4>
+        <div class="demo">
+          <span style="display:inline-flex;align-items:center;gap:10px"><span style="width:36px;height:20px;border-radius:999px;background:#A8A29E;position:relative;display:inline-block"><span style="position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#FFF"></span></span>Show archived boards</span>
+        </div>
+        <p>A switch turns a setting on and off. Here it would either mix the two lists or hide one, and nobody could tell at a glance which list they're looking at. Not recommended.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="stack-12">
+    <h3>The members button, on 2.4</h3>
+    <p class="measure small muted">You found that <em>11 members</em> reads as a count, not as a way to see the team. It needs to name where it goes. <span class="tag re">amends ADR-043 (<em>N members</em> opens the team list)</span></p>
+    <div class="opts">
+      <div class="opt pick">
+        <h4><span class="pickmark">Recommended for A and C</span> Icon, <em>Members</em>, count</h4>
+        <div class="demo"><span style="height:36px;padding:0 12px;border-radius:6px;box-shadow:inset 0 0 0 1px #A8A29E;display:inline-flex;align-items:center;gap:8px;font-weight:500"><svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="#57534E" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="84" cy="108" r="52"/><path d="M10 200c16-28 42-44 74-44s58 16 74 44"/><path d="M172 56a52 52 0 0 1 0 104"/><path d="M188 156c26 4 46 20 58 44"/></svg>Members<span style="color:#57534E">11</span></span></div>
+        <p>The word names the destination, as <em>Settings</em> would. The people glyph and the outline say it's a button; the count stays, but second.</p>
+      </div>
+      <div class="opt">
+        <h4><span class="pickmark">B's version</span> Faces and <em>Members</em></h4>
+        <div class="demo"><span style="height:36px;padding:0 12px 0 6px;border-radius:6px;box-shadow:inset 0 0 0 1px #A8A29E;display:inline-flex;align-items:center;gap:4px;font-weight:500" data-faces></span></div>
+        <p>Shows the people themselves, which is B's whole idea. Slightly wider, and the count moves into the list's heading.</p>
+      </div>
+      <div class="opt">
+        <h4>Today</h4>
+        <div class="demo"><span style="height:36px;padding:0 12px;border-radius:6px;box-shadow:inset 0 0 0 1px #A8A29E;display:inline-flex;align-items:center;font-weight:500">11 members</span></div>
+        <p>A fact about the workspace. Nothing in it says it opens anything.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="stack-12">
+    <h3>The sidebar while it loads, on 2.4's cold load</h3>
+    <p class="measure small muted">You found the loading blocks too big, and odd where they stack around <em>All boards</em>, the one row that needs no fetch. The blocks were sized like cards; a sidebar row is a line of text. <span class="tag re">narrows ADR-035 (the sidebar's cold load)</span></p>
+    <div class="pair">
+      <div class="opt"><h4>Today</h4><div class="stage" data-mock="skel-before" data-dir="n"></div><p>Full-row blocks, 36 tall, with a real row between them. The switcher is a block too.</p></div>
+      <div class="opt pick"><h4><span class="pickmark">Recommended</span> Rows that keep their shape</h4><div class="stage" data-mock="skel-after" data-dir="n"></div><p>Every row keeps its real height and layout: a mark-sized square and a text-sized bar, at varied widths. The switcher keeps its arrows. <em>All boards</em> stays real, and now looks like the rows around it. When the list arrives, the text takes the bars' place and nothing moves.</p></div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="box">
+      <h4>ADR-051 §10.1 · the phone bar: two faces and the seat</h4>
+      <div class="stage" data-mock="pbar2" data-dir="n"></div>
+      <div class="stage" data-mock="pbar3" data-dir="n"></div>
+      <p class="small"><strong>The same answer in all three directions.</strong> The board's name is how you know where you are; the faces are one tap from the full list. With two faces and the seat, <em>Q3 Launch Plan</em> fits at Coarse (top). With three, it's cut (bottom). Even B, which puts people first, keeps the name: its faces are big on a desktop and in the sheet.</p>
+    </div>
+    <div class="box">
+      <h4>ADR-051 §10.2 · the two grey buttons: plum</h4>
+      <div class="demo" style="background:#FFF;color:#1C1917;border:1px solid var(--pg-border);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:20px">
+        <span style="font-weight:500">Title</span>
+        <span style="height:36px;border-radius:6px;box-shadow:inset 0 0 0 1px #BE123C;padding:0 12px;display:flex;align-items:center">Q4<span style="display:inline-block;width:1px;height:17px;background:#1C1917;margin-left:1px"></span></span>
+        <span style="color:#BE123C;font-size:12px;line-height:16px">Use at least 3 characters.</span>
+        <span style="align-self:flex-start;margin-top:8px;height:36px;padding:0 12px;border-radius:6px;background:#6B4E9E;color:#FFF;display:inline-flex;align-items:center;font-weight:500">Create board</span>
+      </div>
+      <p class="small"><strong>The same answer in all three.</strong> <em>Create board</em> with a short title, and <em>Invite people</em> at 390, both go plum at rest. The field's own message already says what's wrong, and a grey button that can still be pressed looks disabled, which is why ADR-051 turned Sign in plum. <em>Not satisfied</em> stays only where the gate is the point: typing a workspace's name to delete it.</p>
+    </div>
+  </div>
+
+  <div class="box">
+    <h4>Already decided, drawn in every mockup</h4>
+    <ul class="small">
+      <li><strong>U1, the card composer</strong>, with its date and assignee slots: open in In Progress on every 2.5.</li>
+      <li><strong>U2, the button in the stack</strong>: every 2.3 empty, with <em>Create workspace</em> moved out of the heading.</li>
+      <li><strong>U12, the 404</strong>: <em>This page doesn't exist.</em> in 2.12's stack, on every direction. <em>This workspace can't be opened.</em> uses the same stack.</li>
+      <li><strong>L4</strong>, column titles at 600, and <strong>L8</strong>, plain counts on tiles: on every board and tile.</li>
+      <li>U3 is answered three ways, one per direction (the bar). U4, U7, U10 and U11 hold in all three but aren't on these screens.</li>
+    </ul>
+  </div>
+
+</section>
+
+<section aria-labelledby="nc-h">
+  <h2 id="nc-h">What this page can't show</h2>
+  <ul class="measure">
+    <li><strong>Motion</strong> appears only in the small demos, at real speed with a slow option. The rest are stills.</li>
+    <li><strong>Dark</strong> uses the computed values on this page, not values checked in Penpot. Dark doesn't ship in Phase 1 (ADR-017 §7), so L3 and L9 are answered on paper here and checked when Dark is drawn.</li>
+    <li><strong>Touch, the keyboard path and a screen reader</strong> weren't checked. B's live announcement is written, not tested.</li>
+    <li><strong>The colour-blindness view</strong> is a simulation of full-strength deuteranopia and protanopia. Most colour-blind people see more colour than this.</li>
+    <li><strong>The drawings</strong> in A are a stand-in: your Login drawing, shown where each new scene would go. You'd draw the real ones.</li>
+  </ul>
+</section>
+
+<footer>Second design review, step 5 (directions), 2026-12-01. The record is <code>review.md</code>; this page is <code>directions.html</code> beside it. Rubric: Impeccable's <code>bolder</code>, <code>colorize</code>, <code>typeset</code>, <code>layout</code>, <code>delight</code> and <code>mode-operate</code>, commit 89dd7ea, read as advice. Glyphs follow Phosphor Regular's construction. Colour maths: OKLCH for building, CIELAB ΔE76 for distances, WCAG 2 contrast ratios.</footer>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="f-deut" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.367322 0.860646 -0.227968 0 0  0.280085 0.672501 0.047413 0 0  -0.011820 0.042940 0.968881 0 0  0 0 0 1 0"/></filter>
+    <filter id="f-prot" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.152286 1.052583 -0.204868 0 0  0.114503 0.786281 0.099216 0 0  -0.003882 -0.048116 1.051998 0 0  0 0 0 1 0"/></filter>
+    <symbol id="scene-login" viewBox="0 0 1536 1024"><g fill="currentColor" fill-rule="evenodd">
+<path d="M1477 862l-1-5-3-6-5-6-5-4-11-5-29-3-41 0-17 1-21 4-14 5-12 7-12 9-6 6-8 10-7 12-6 13-5 17 3 2 2-2 1-3 16-2 131-1 38 0 13 1 1-2 1-22-1-17-2-9zm-268 -104l-2-2 9 16 6 16 5 18 2 14 1 1 1-2 0-5-5-22-6-15-6-12-5-7zm-686 -139l7 3 1 1 1 6 1 1 2 0 0-2-1-4-2-3-5-3-4 1zm375 -13l-1 3 2 5 2 2 4 1 12-1 14 1 61 0 60 0 16-1 8 1 11-1 5 1 2-1 4 0 12 1 15-1 15 1 7-2 1-1 0-3-1-4-14-1-179-1-52 0-4 1zm344 -9l-3-1-6 2-5 5-1 4 3-2 2 0 2 3-1 4 1 0 1-2 0-4-2-4 4-3 3 0 2 1 2 3 0-3-2-3zm141 -6l-5 1-1 2 1 3 2 1 7 2 12 0 3 1 0 11-1 7-3 86 1 1 8 5 2 0 1-1 1-2 1-13 3-79 0-18-1-1-7-2-24-4zm-809 -3l-2 0-1 3 2 7 3 2 1-1 0-4-3-7zm56 -5l0-1-1-1-3 2 4 0zm-340 -12l0 2 3 0-1-2-2 0zm1125 -13l-1-3-5 0-18 5-6 4 2 2 2-1 5 0 20-5 1-2zm-1210 -9l-3 1 0 2 3-2 5 0 5 3 4 5 1 0 0-3-2-3-4-3-6-2-3 2zm817 -8l-14-1-28 2-8 2 4 1 4-1 31-1 9-1 2-1zm3 -10l0-1-1-1-5 0-5 1-24 1-6 1-1 1 2 1 8 0 15-2 11 0 6-1zm-408 0l-1 2 2 1 7-2 17 0 12 3 3-2-2-2-5-2-12-2-12 1-9 3zm-335 -12l-2 2 0 6 2 5 3 1 1-1 0-5-2-6-2-2zm744 0l-15-1-15 1-6 1-1 1 2 1 5 0 28-2 2-1zm-261 -11l-1-1-1 3-4 42-1 3 0 3 3 3 1-4 3-27 1-17-1-5zm264 -1l-15-1-19 1-3 2 1 1 5 0 3-1 26-1 2 0 0-1zm-601 -7l-2 1 0 3 11 16 3 1 1-2-1-3-9-13-3-3zm-148 0l-1-2-3 0-6 3-5 4-3 6 0 3 3-1 7-8 7-3 1-2zm486 0l0-1-2-1-7-1-41-5-5 0-3 1-2 8-3 30-1 1-4 0-2 1 19 6 5 3 4 5-2 2-4 1-16-3-7 0-2 1 0 1 1 1 18 3 5 3 3 5-2 3-4 2-16-3-5 0-2 1 0 1 1 1 11 1 9 2 1 1 1 2-2 4-4 3-11-1-7 1 0 1 1 1 13 1 2 1 0 3-2 3-8 4-13 2-12-2-2-3-2-6 0-10 1-8 4-14 4-8 5-6 3-3 6-1 1-2-1-1-5 0-3 1-5 4-2 0-1-1-4-13-1 0-2 11-1 2-4 1 10 4 1 2-5 10-3 10-2 11 0 10 1 5 2 5 5 7 5 3 3 1-2 2-8 2-9 1-5-2-4-4-5-7-2-7-1-11 1-9 2-4-2-1-1 1-3 9-1 10 3 13 2 4 7 9-12 2-16-1-1 1-1 1 1 1 4 1 11 1 12-1 8-3 4 1 4 0 3-1 1 1 3 56 1 3 1 2 2 0 0-2 0-13-2-33-2-11 1-3 5-2 8-4 4-4 3-5 8-2 5-3 3-3 2-7 5-4 1-3 0-6 5-3 6-1 26 3 4-1-1-2-2-1-28-2-4-2 0-2-3-4 5-3 2-2 0-3-1-3-2-2-6-4-10-4-2-2 4-34 8-1 44 6 3 0 1-2zm-316 -15l-1-2-1 2 3 14 3 9 2 1 1-1 0-3-7-20zm24 -3l-1 1-1 4 0 11 2 4 1 0 1-4-1-14-1-2zm-331 -8l0-2-1 0-5 3-4 6-1 8 1 4 1 2 1-2 1-10 7-9zm902 2l0-4-1-1-14 0-50 3-9 1-5 2 0 1 2 1 3-1 15 0 43-3 12 1 0 2-3 14-8 56-2 2-4 1-43 1-21 1-4 1-3 0-1-2 2-5 5-27 0-4 5-26-1-10-2 4-1 6-9 54-3 10 1 3 4 1 20 0 54-2 6-1 2-5 10-74zm223 -9l-4 0 0 1 15 5 7 6 9 8 2 0 0-2-1-3-5-6-15-8-8-1zm-625 -17l-1 2 1 2 11 17 8 16 2 9 2 2 1-6-6-14-11-19-5-7-2-2zm-4 -26l-1 0 1 2 10 14 9 18-7-17-8-13-4-4zm530 -5l-2-3-9-2-19 0-29 3-16 68 1 1 4 1 10 0 50-1 1-4 3-18 6-45zm-11 -2l7 0 1 3-2 7-1 10-2 7-5 34-2 3-1 1-4-1-8 1-31 0-8 1-2 0-1-4 9-36 3-21 1-2 4-1 42-2zm-7 54l-1-2-4 1-18 6-4 3 4 0 23-8zm2 -10l-2-1-5 1-9 4-25 7-4 3 4 0 4-1 33-11 4-2zm-895 -70l-1 1-1 2 2 12 1 2 2 1 1-1 0-5-2-11-2-1zm64 1l-1-2-2 1-9 9-9 12-1 3 1 3 3-1 14-18 4-7zm611 -5l-1 0-1 1-11 16-25 27-5 7 0 1 1 0 7-6 19-21 8-11 8-14zm23 2l0-4-1 0-5 20-5 13-7 14-1 1 1 1 3-2 3-5 6-13 4-13 2-12zm416 -5l-4-1-6 1-24 0-15 1-4 2-5 52 0 6 1 4 6 1 9-1 22 0 17-1 2-1 1-23 0-40zm-12 3l10 0 1 2-2 16-1 29-1 10-49 2-1-6 2-15 1-31 1-4 10-2 29-1zm1 48l1-1-3-1-17 6-2 1 0 1 2 1 19-7zm2 -10l-4-1-29 10-4 2-1 2 2 0 4-1 28-10 4-2zm-1077 -43l-3 0-2 5-2 15 0 6 2 1 1 0 1-2 3-21 0-4zm1005 -69l-26-1-34 2-10 2-7 52-1 19-2 7 1 2 7 1 18 0 41-2 5-1 2-5 1-9 5-61 1-3-1-3zm-13 3l9 1 0 4-5 49-2 16-1 3-12 2-51 2-1-4 4-24 3-36 2-10 6-1 48-2zm-5 62l-1-1-2 0-20 7-4 2 3 1 21-7 3-1 0-1zm2 -10l1-1-2-1-18 7-23 7-7 4 4 0 4-1 41-15zm-497 -83l0-1-2-1-4 5-3 2-9 1 2 2 6 1 6-3 3-3 1-3zm259 -13l-3-1-3 1-25 1-13 1-3 2-2 3-2 22-1 16 1 9 11 0 17-2 8-2 5 0 7-3 2-7 2-30 0-7-1-3zm-6 40l1 2-1 6-10 0 1-2 5-5 3-1 1 0zm-4 -37l7 0 1 2-2 22-2 9-19 13-15 1-8 0-1-5 2-14 1-21 1-4 4-1 31-2zm340 -5l1-1-2-1-19 7-2 1-1 2 2 0 4-1 17-7zm-405 -9l-15-1-25 2-4 1 0 1 1 1 5 0 29-2 3-1 3 0 1 4-2 12 0 9-2 9-8 4-8 6-9 2-15 1-1-1 0-3 3-30 0-3-1-2-2 7-3 29 1 5 2 1 5 0 4-1 11 0 14-2 5-2-7 0-1-2 9-6 1 6 2 0 2-4 1-11 1-15 0-14zm407 -1l-4-1-6 2-31 12-1 2 3 0 4-1 34-13 1-1zm-695 -1l-2 2 0 2 4-2 2-1 4 1 2 2-3 8 0 2 2 3 2 1 2 0-2-4-1-2 1-4 2-1 2 3 3 6 2 1-4-11-4-5-7-3-3 0-2 2zm-53 -4l0-1-2-1-6 2-11 5-3 2 0 2 2 1 4-1 15-8 1-1zm652 -2l-2-1-18 6-7 3 0 2 2 0 22-8 2-1 1-1zm2 -11l-1-1-31 11-14 5-2 2 3 1 23-8 18-7 3-2 1-1zm-531 -2l-1-1-2 1-1 4 2 7 2 1 2-1 0-4 0-4-2-3zm227 -3l-1-2-6 0-16 2-10 0-19 2-1 1 0 1 1 2 2 0 4-1 35-2 9-1 2-2zm-207 -3l-1 1-1 1 13 26-1 1-4 6 1 1 2 0 2-1 3-3 1-2 0-4-14-25-1-1zm12 -3l-2 1 0 6 2 5 2 0 2-2 0-4-1-4-3-2zm-184 1l-1 2 2 1 18 1 3 0 1-2-1-2-8-1-11 0-3 1zm849 568l-6-20-10-25-11-19-7-10-6-7-14-11-12-7-15-5-24-7-9-3-15-9-13-5-4-3-1-3 0-3 2-3 8-10 28-28 11-12 7-9 5-12 3-11-1-7-2-7-8-15-1-6 0-11-3-10-3-6-6-5-7-6-8-5-24-7-21-13-9-4-14-2-9 0-15 4-9 4-9 5-3 4-4 6-3 12 0 9 3 10 4 7 12 14 3 8 1 7-3 8-2 2-5-1 5 8 0 9 0 4 2 0 2 0 11-7 5-1 5-1 3 1 4 1 2 3 2 4 0 2-3-1-1 2-2 14-2 5-2 4-6 3-13 2-2 1 0 1 3 2 4 1 10-2 2 1 4 4 8 13 6 7 9 4 14 4 3 1 4 3 0 4-3 3-6 2-16 2-5 2-1 1 7 1 20-1 12 0 8 1 5 2 0 1-6 2-38 3-34 5-1-1 2-1 8-5 1-1-8 1-5-2-4-4-7-15-5-4-4-5-4-1-15-2-3-2-5-4-4-6-1-3-1-10 1-12 3-19 5-15 3-8 4-5 2-1 5 0-5-7 0-9-4 5-3 1-5-2-2-2 1-3 4-4 2-1 6-1 0-1-1-2-3-1-3 2-7 7-4 6-3 6 0 6 1 3 3-7 2-3 1-1 3 1 2 3-1 3-6 8-3 5-1 5 2 9 0 4-2 3-8 6-3 4-2 4-3 11-8 13 2 0 9-9 3-1 3 0 2 2 1 3 3 10 1 4 3 4 3 2 4 1 18 1 4 2 0 2-2 3-20 12-11 10-10 5-2 2-1 2-3 8-1 18 1 2 1-2 7-21 1-3 4-6 6-3 6-2 14-3 6-2 4-4 8-9 2 0 1 2 4 10 1 6 0 3-2 4-4 4-7 4-29 13-14 8-9 8-15 17-3 3-5 1-10 2-6-1-5-2-4-4-2-6 0-8 2-9 8-24 8-19 7-14 9-14 2-3-1-1-3 3-8 10-7 11-8 17-9 22-7 11-10 9-14 8-18 4-21 3-84 1-18 2-3 2 0 2 13 66 0 12-3 10-6 7-8 4-11 2-11-3-10-8-7-14-5-19-3-25-1-31 1-76 2-23 4-7 0-8-1-30-6-74 1-22 3-17 7-13 9-9 12-4 24-4 27-7 19-8 23-12 26-19 38-31 22-16 4-5 2-12 4-3 6-2 13-2 9-2 9-4 10-6 8-7 4-8 1-13 0-6-3-5 1-2 3-4 15-14 3-4 1-3-2-3-4-1-18 6-30 14-39 23-7 2-4 0-7 2-33 15-15 6-38 10-31 10-9 1-11 0-11-2-13-2-28-8-27-6-26-4-42-2-10-2 2-5 10-10 5-6 4-7 3-10 1-11 0-13-3-16-3-14 1 40-1 10-2 9-4 8-8 11-7 5-15 6 1 1 7 2 4 3 2 5 0 8-3 7-5 5-6 4-7 1-11 1-8-1-10-4-7-4-5-9-5-14-6-31 0-12-3-1-13-1-6-3-6-6-4-10 0-7 1-5 3-4 3-2 7 0 12 4-8-6-2-1-6-1-4 1-7 5-3 4 0 6 0 8 3 8 6 8 16 15 7 9 3 5 3 11 0 5-2 5-3 5-4 5-6 5-24 13-20 15-12 12-15 18-12 21-8 18-10 32-6 19-3 15 1 1 1-2 3-8 18-52 7-18 7-13 6-11 12-15 9-10 9-8 15-10 5-2 5 0 6 3 5 5 6 6 12 20 16 22 18 24 30 34 11 16 6 9 1 10-1 4-9 6-1 3 0 5 1 14 4 18 4 7 4 6 4 3 6 1 7 0 6-2 4-4 4-5 1-6 1-8-1-9-4-17-3-6-2-5-2-2-11-2-4-2-4-8-2-8 1-6 2-22 9-48 4-29 2-23 0-16 2-6 3-4 5-4 6-1 8 0 19 2 27 6 62 17 18 4-2-2 2-3 6-3 20-9 31-10 13-3 10-1 8 1 5 3 3 4 4 15 6 17 0 4-3 5-4 6-5 6-16 13-26 19-28 15-26 12-16 5-31 5-14 2-7-1-5-2-5-3-4-5-3-7-8-30-3-10-2-5 1 13 7 39 6 37 9 70 1 24 0 20-2 17-3 13-6 8-8 6-26 8-24 7-26 6-28 4-28 3-42 2-7 2-2 2 1 4 1 9-2 24 0 9 3 8 7 6 10 5 13 3 16 1 17 0 25-1 8-2 6-3 6-9 1 2 1 7 3 5 5 3 12 2 6 5 1 2-1 13-8 34-1 13 3 11 9 9 13 6 19 4 84 3 11 1 8 2 4 3 11 3 19 1 45 1 9 1 1 2-1 1-17 2-51 1-9 0-3 2-7 0-54 1-27 0-28-1-22-5-15-7-10-11-4-13 2-16 11-41 3-16-2-2-7-1-24-2-40-1-41-1-15 1-11 2-7 2-5 5-2 0-2-1-6-8-10-20-7-12-6-9-7-7-8-7-8-4-13-6-20-5-3-1-4-4-1-6 1-4 3-5 5-4 9-5 6-4 4-5 3-6 3-13 0-14-1-6-2 1 0 2 0 14-3 13-2 3-6 6-12 9-7 6-4 7-3 10-1 2-4 2-5 0-2-2-2-3-5-10-3-14-1-10 0-7 3-4-7 0-7-2-6-4-2-3-1-4 1-7 4-7 4-6 2-2 2-1 4 1 7 3 3 0 3-1 4-6 10-19 10-12 1-2 0-2-1 0-4 0-1-2 0-7 0-3 2-3 1 0 4 3 4 7 17 41 3 3 3-4 1-5-1-4-10-9-5-12-3-12-1-16-2-6-3-5-4-4-7-4-5-3-11-2-13-2-9 0-13 2-12 3-12 6-11 7-10 8-6 6-6 9-10 16-8 23-7 28-4 17-6 12-7 11 8-24 7-40 4-15 4-12 6-11 12-17 17-15 12-7 24-10 1-1-2 0-10 1-8 3-13 5-7 5-8 6-10 10-9 12-5 9-7 24-8 35-7 22-8 19-14 27-3 10 0 1 1 0 5-13 3-5 4-4 3-2 0 2-5 14-2 7 0 10 2 10 3 2 5 1 6-2 10-4 3 0 2 1 0 2-2 4-9 13-6 11-8 17-11 31-2 5-3 2-2-2-1-4-8-41-20-68-7-31-1-12-1-11 2-21-1-11-3-8-7-8-8-5-6-6-6-3-3-4-3-7-2-14 0-7 1-5-4-3-3-8 1-1 1 0 6 2 1-2-2-3-5-4-4-5-9-24-1 0 0 5 13 51 3 16 0 12-2 16-4 7-10 7-11 4-13 3-9 5-4 3-6 10-6 10-2 7 0 1 1-1 3-3 9-16 6-7 4-2 6-2 3 0 5 2 2 4 2 6 2 7 10 16 5 14 2 9 3 22 0 10-2 6-3 2-5-2-7-6-18-21-21-20-22-17-23-13-8-6-6-6-4-5-2-4 1-4 6-9 10-10 6-11 3-2 11 0 3-1-2-1-11-1-4 0-3 1-5-3-3-6-1-7 2-8 3-6 3-4 5-3 5-2 5 0 4 1 4 2 3 2 5 8 3 1 3-1 1-2 0-7-4-22 1-5 1-6 7-5 6-9 9-5 8-10 6-2 13 0 6-2 6-4 3-7 1-9-2-8-4-7-7-7-5-3-5-1-19-1-14-5-5-1-11 1-5 2-7 4-6 2-19-1-13 3-7 3-9 5-6 5-4 6-2 8 1 9-1 4-2 4-7 8-4 13-8 12-2 8-4-9-1 3 0 6 3 8 10 16 10 12 29 35 3 6 2 5 1 4-3 6-6 5-14 5-13 9-24 23-13 14-11 15-14 22-12 24-5 16 0 6 2 5 5 4 7 2 34 3 10 2 6 2 7 4 8 8 8 15 4 12 5 16 9 41 1 7-1 8-1 1-2-2-5-9-6-19-9-37-6-17-3-6-5-7-9-7-12-4-19-1-36 0-17 2-7 3-5 5-3 6-1 9 1 13 3 16 4 16 7 23 16 7 44 6 71 4 98 3 125 2 430 2 168 3 42 2 16 2 8 12 10 8 10 4 7 2 14 3 8-1 10-2 18-5 20-10 21-13 6-2 5-1 3 2 3 3 6 23 1 3 1-1 0-4-3-23 1-7 2-7 3-6 4-6 12-12-7 4-51 37-16 10-12 5-12 4-18 2-13-1-5-1-10-4-13-8-6-6-3-5-4-11-3-18 0-19 3-14 4-11 11-23 3-7 0-2-3-3 0-2 0-8 4-4 6-13 2-3 3-2 13 1 22 3 6 2 3 2 2 3 0 4-2 4-3 4-9 6-10 3-17 2 14 3 4 2 2 3 0 3-1 4-3 5-8 10-7 8-13 11 4 0 1 1 0 3-5 12-1 4 1 1 13-23 13-19 37-52 19-25 8-8 11-9 12-7 14-6 17-5 17-4 34-4 24-2 20 0 16 1 13 3 15 5 14 6 14 8 11 8 9 10 11 15 9 18 7 20 10 32 4 10 1 1-1-6-5-23zm-1202 80l6-14 2-8 5-10 5-16 4-5 12 6 1 0-1-2 0-1 3 0 12 8 1 1-2 2 2 2 16 8 4 0 6-2 19 7 17 1 1 1 0 23-98 0-14 0-1-1zm483 -61l3 1 3 2 1 2 1 4-4 8-2 2-6 2-3-1-3-4-1-3 0-5 2-2 4-5 5-1zm-333 2l10-33 12-28 0-3 10-18 5-6 4-5 1 0 9 7 6 2 7 1 8 0 11-2 13-6 5-4 13-14 2-7 2-2 1 5-2 8-8 14 0 1 3 1 5 0 10-3 9-6 10-11 3-6 1-6 2-1 7-1 29 3 10 2 9 3 13 7 11 10 10 14 15 31 22 52 26 54 2 6-2 1-21 0-79 0-21-40-2-1-2 1 0 3 18 37-32 0-17-1-2-1-1-7-7-15-8-12-5-5-8-6-13-6-6-2-15-3-18-2-35-1-25 2-4 0-1-1zm186 -80l1-3-2 1-7 13-7 15-3 9-3 11-3 17-1 12 0 4 1 1 1-1 1-11 3-17 5-19 6-17 8-15zm-170 -65l0-1 1 0 0 1-1 0zm790 -2l-1 3-4 4-3 1-3-1 0-1 4-3 5-4 2 1zm-789 1l0-1 1 0 0 1-1 0zm800 -7l1 1-3 5-4 4-2 1-2-2-1-4 2-2 9-3zm-363 -2l0 1-4 2-21 10-11 4-14 4-11 2-11 1-28 0-11-2 1-1 2-1 21-2 35-6 34-8 15-5 3 1zm0 0l0-1 1 0 0 1-1 0zm334 -12l0-1 1 0 0 1-1 0zm-2 -2l1-2 1 2-1 1-1-1zm-5 -46l1 0 1 2-2 10-6 2-2-3 1-5 3-4 4-2zm-580 -10l1-1 4 4-1 4-1 1-3-3-1-4 1-1zm-1 0l0-1 1 0 0 1-1 0zm-273 -16l2-1 2 1 3 3 2 5 6 2 7 5 1 2 0 2-5 3-1 2 1 1 1 0 4-3 2 0 3 2 3 4 0 6-1 10-4 16-3 7 0 5 6 18 1 7 6 16 15 51 8 31 4 22 1 14-1 12-1 2-9 3-8 7-6 8-2 9-2 1-7 0-12-2-11-4-2-2 9-12 8-18 4-16 2-20 1-1 0 1 10 9 5 10 3 8 3 0 0-3-3-9-6-10-9-8-4-3-1-4-2-2-5-2-9-9-11-12-2-3-1-4-2-29-6-49-1-2-8-9-5-6-4-8-2-8 0-9 1-3 4-2 5 0 2-3 7-5 4-5 3-7 3-10 4-2zm9 13l-2-1-2 1-2 3 0 2 2-1 4-4zm856 -15l1 1 0 1-3 7-2 1-2-1-1-3 2-3 5-3zm-373 -59l2 2 1 8 2 4 0 5 7 32 0 4-1 1-23 5-4 2-5 0-1-1-1-4-10-48 3-3 5-1 3 1 2 3 7-1 3-2 1-5 9-2zm-654 -55l0-1 1 0 0 1-1 0zm1 -3l0-1 1 0 0 1-1 0zm1 -3l0-1 1 0 0 1-1 0zm0 -2l1-2 1 2-1 1-1-1zm1 -2l1-2 1 2-1 1-1-1zm115 -20l-1-1 1-1 8 0 7 3 2 2-2 1-3-2-12-2zm-46 -3l1-2 4-2 11-2 9 2 5 3 1 2-2 1-6-3-8-1-11 1-3 1-1 0zm459 -75l16-9 2 1 3 7 35 51 20 33 12 23 6 20 0 2-24-23-14-16-19-24-17-24-11-18-8-16-2-6 1-1zm92 -20l3-1 5 1 15 1 2 15 0 22-2 21-7 38-9 41-2 4-1-2-2-4-4-16 4-34 2-37-1-34-1-10-2-5zm298 -22l2 1 0 8 2 10 5 15 8 18-2 3-19 11-2-1-3-4-4-7-5-12-4-14-2-15 1-3 1-1 22-9zm6 49l-1-2-2 0-6 3-1 2 2 2 3 0 3-2 2-3zm-6 3l0-2 2 1-1 1-1 0zm59 -50l2-2 2 2-2 2-2-2zm14 -15l4-2 2 1 3 4 1 3 0 4-2 4-2 2-4-1-4 1-2 0-1-2 4-3 0-2-2 0-4 3-3-2 0-1 3-3 7-6zm29 -31l0 1-2 3-3 4-33 25-3 3-5 9-3 1 1 3 3 1 20-1 3 2 2 3-1 3-2 2-4 3-13 4-11 9-7 2-17 0-10 6-1-1-3-5-5-15-2-9 1-5 7-4 8-7 21-14 8-2 42-20 6-2 3 1zm-178 -51l-1-3-6 0-70 6-3 1 0 2 1 2 5 0 3-1 69-5 2 0 0-2zm381 5l-1-8-1-3-2-2-3-2-9 0-20 1-22 2-1 3-3 39-2 12 1 9 2-4 2-12 3-31 0-11 1-1 2-1 45-2 4-1 2 1 0 5-2 12-2 39-1 10-1 1-52 2-4 1-1 1 1 2 23 0 38-2 2-27 1-33zm-615 -10l-1 1 2 1 6-3 6 1 2-1-2-3-2-1-4 0-6 2-1 3zm-164 -12l-1 1 1 2 17 9 1 1 2-1-1-2-4-4-13-7-2 1zm52 -1l-7 1-6-1-2 0 0 2 3 2 1 2-4 9 0 3 2 0 4-9 9-9zm372 -3l-1-3-4-1-26 1-71 6-3 2-1 2 2 3 6 0 4-1 86-6 6-1 2-2zm265 -10l-7-1-24 1-27 2-9 2-1 4-2 14-2 23-2 10-1 12 0 5 2-1 1-3 2-11 5-41 0-8-1-3 2-1 6 2 8 0 40-3 7 1 0 3-2 10-4 44-2 15-1 1-36 1-27 2-2 1 1 3 5 1 23-2 37-1 5-1 2-19 5-56 0-4-1-2zm-116 0l-6-1-22 1-24 2-9 2-2 8-2 21-2 10-2 19 1 3-2 4 0 4 3 1 6 0 5-1 13 0 16-2 3-1-3-3 1-1 11-6-3-1-18 8-7 1-6-1 5-3 26-10 4-2 0-2-2 0-45 19-6-1 6-36 2-24 1-1 5-1 27-1 19-2 4 1 0 4-2 11-4 40 1 5 1 0 2-1 1-3 4-52 1-3-1-5zm-381 -16l-2-4-6-5-6-1-9 3-9-6-10-3-9-1-8 0-14 2-13 4-11 5-9 6-11 10-9 10-5 10-6 5-8 8-4 9-1 6 0 11 3 9 6 8 4 3 1 1 2-9 5-8 3-3 6-3 3-1 3 0 8 3 8 6 4 4 4 7 1 0 1-2-3-13 0-7 12-8 10-13 3-5 1 0 0 2-6 14 3 3-1 2 1 1 1 0 9-8 9-2-2-4 0-1 7-9 4-8 3-6 3-12 6 3 5 4 7 8 7 13 5 14 2 1 0-4-2-5 4-8 2-8 0-9-1-4-4-9-8-7-6-4 5-1 7 3 4 4 1-1zm-72 -21l-8-1-10 2-17 7-8 5-8 7-2-1-3 3-3 5-2 9 1 0 2-1 7-9 7-7 12-8 15-7 9-3 8-1zm710 -25l-2-2-2 0-2 2-3 0-1 3-10 206-7 181-3 5-5 2-9 6-11 9-2 4 0 1 2 1 2-1 12-10 8-5 1-4 3-2 6-5 8-3 1-3 4-78 9-222 4-69 0-10-1-3-2-3zm-9 -9l0-2-2-2-5-2-10 0-15 1-413 35-36 4-43 3-13 2-3 3-4 4-1 2-1 10-3 65-5 72 0 14 2 1 3 0 1-10 8-149 2-3 4-4 4-1 23-1 58-6 57-4 108-10 10 0 13-2 45-3 61-6 35-2 61-6 22-1 26-3 3 0 6 3 2-1 0-1zm55 -19l0-1-1-1-6 1-20 9-2 3 1 1 4 0 23-10 1-2zm-25 -36l-1-2-2 1-9 10-10 14-2 4 1 2 2 0 5-5 14-20 2-4zm-46 8l-1-15-2 1-1 5 0 22 0 3 1 1 2-1 1-2 0-14z"/>
+</g></symbol>
+  </defs>
+</svg>
+
+<script>
+(function () {
+  'use strict';
+  var D = {"tones":{"brick":{"hue":26,"mark":"#7D3D38","tint":"#FFEBE8","wash":"#F2D9D6","ground":"#EDBDB8","column":"#FCEFEE","ink":"#6E332F","bar":"#FEDEDA","d_mark":"#FFABA2","d_tint":"#4C2B28","d_ink":"#F8D9D5","d_wash":"#160B0A","d_ground":"#1F0B09","d_column":"#211A19","d_bar":"#311B18"},"ochre":{"hue":66,"mark":"#A57543","tint":"#FBEEE1","wash":"#EDDCCD","ground":"#E4C4A5","column":"#F9F1E9","ink":"#663D07","bar":"#F8E2CE","d_mark":"#BC854C","d_tint":"#473018","d_ink":"#F2DDC9","d_wash":"#140D06","d_ground":"#1C0E02","d_column":"#201B16","d_bar":"#2D1E0E"},"olive":{"hue":104,"mark":"#554F01","tint":"#F2F1E1","wash":"#E2E1CC","ground":"#D0CDA4","column":"#F4F3E9","ink":"#4F4901","bar":"#EAE8CD","d_mark":"#CFC879","d_tint":"#3A3716","d_ink":"#E5E3C9","d_wash":"#100F05","d_ground":"#141201","d_column":"#1D1C16","d_bar":"#24220D"},"moss":{"hue":146,"mark":"#629565","tint":"#E7F4E8","wash":"#D4E5D5","ground":"#B4D5B6","column":"#EDF5ED","ink":"#25542A","bar":"#D8EDD8","d_mark":"#6FA973","d_tint":"#243C26","d_ink":"#D3E8D4","d_wash":"#091109","d_ground":"#071608","d_column":"#181D18","d_bar":"#162617"},"teal":{"hue":186,"mark":"#1F857C","tint":"#E1F5F2","wash":"#CCE6E2","ground":"#A2D7D0","column":"#E9F6F4","ink":"#00544D","bar":"#CDEFEA","d_mark":"#88E5DA","d_tint":"#0F3E39","d_ink":"#C8E9E5","d_wash":"#041110","d_ground":"#001614","d_column":"#161E1D","d_bar":"#092724"},"lake":{"hue":230,"mark":"#237293","tint":"#E2F3FC","wash":"#CEE4EF","ground":"#A6D2E8","column":"#E9F4FA","ink":"#024F6A","bar":"#CFEBFA","d_mark":"#95DCFF","d_tint":"#163A4A","d_ink":"#CBE6F4","d_wash":"#051015","d_ground":"#00141E","d_column":"#161D20","d_bar":"#0D2530"},"indigo":{"hue":262,"mark":"#2C4678","tint":"#E9F1FF","wash":"#D6E0F3","ground":"#B7CBEF","column":"#EDF3FC","ink":"#2E4775","bar":"#DAE7FE","d_mark":"#7698D6","d_tint":"#27354F","d_ink":"#D5E2F9","d_wash":"#0A0E17","d_ground":"#091121","d_column":"#191C21","d_bar":"#182233"},"mulberry":{"hue":346,"mark":"#6F3757","tint":"#FCEBF3","wash":"#EED9E4","ground":"#E6BDD2","column":"#FAEFF4","ink":"#683351","bar":"#F9DDEB","d_mark":"#C892AF","d_tint":"#482B3B","d_ink":"#F4D8E6","d_wash":"#150B10","d_ground":"#1C0B15","d_column":"#201A1D","d_bar":"#2E1A25"}},"mins":{"mark":{"normal":["brick","mulberry",24.2],"deut":["lake","indigo",15.5],"prot":["ochre","moss",12.0]},"d_mark":{"normal":["teal","lake",26.6],"deut":["teal","mulberry",15.8],"prot":["ochre","moss",13.6]},"tint":{"normal":["lake","indigo",4.1],"deut":["teal","mulberry",0.4],"prot":["ochre","olive",0.9]},"wash":{"normal":["lake","indigo",6.0],"deut":["teal","mulberry",0.3],"prot":["ochre","olive",2.2]},"ground":{"normal":["lake","indigo",11.2],"deut":["ochre","olive",0.1],"prot":["ochre","olive",3.5]},"d_wash":{"normal":["ochre","olive",2.8],"deut":["brick","moss",0.2],"prot":["ochre","moss",0.8]},"d_ground":{"normal":["brick","ochre",5.1],"deut":["teal","mulberry",0.1],"prot":["ochre","olive",1.7]}},"old":{"light":{"normal":["ochre","olive",19.1],"deut":["ochre","olive",3.9],"prot":["steel","mauve",7.8]},"dark":{"normal":["ochre","olive",3.6],"deut":["ochre","olive",0.9],"prot":["ochre","olive",1.8]}},"oldWhite":"6.6\u20139.8","newWhite":"32\u201358"};
+  var HUES = ['brick', 'ochre', 'olive', 'moss', 'teal', 'lake', 'indigo', 'mulberry'];
+  var HN = { brick: 'Brick', ochre: 'Ochre', olive: 'Olive', moss: 'Moss', teal: 'Teal', lake: 'Lake', indigo: 'Indigo', mulberry: 'Mulberry' };
+  var S = { hue: 'olive', mode: 'light', vis: 'typ', cover: true, scr: 'board' };
+
+  /* ---------- colour maths for the live ratios ---------- */
+  function lin(v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+  function lum(h) { h = h.replace('#', ''); return 0.2126 * lin(parseInt(h.slice(0, 2), 16)) + 0.7152 * lin(parseInt(h.slice(2, 4), 16)) + 0.0722 * lin(parseInt(h.slice(4, 6), 16)); }
+  function cr(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  function r2(x) { return (Math.round(x * 100) / 100).toFixed(2); }
+  function tone(h, k) { return D.tones[h][(S.mode === 'dark' ? 'd_' : '') + k]; }
+
+  /* ---------- the hue set as CSS variables on every mockup ---------- */
+  (function () {
+    var a = '.mock{', b = '.mock[data-mode="dark"]{', c = '';
+    HUES.forEach(function (h) {
+      var x = D.tones[h];
+      a += '--mk-' + h + ':' + x.mark + ';--tn-' + h + ':' + x.tint + ';--ik-' + h + ':' + x.ink + ';--wa-' + h + ':' + x.wash + ';--gr-' + h + ':' + x.ground + ';--co-' + h + ':' + x.column + ';--ba-' + h + ':' + x.bar + ';';
+      b += '--mk-' + h + ':' + x.d_mark + ';--tn-' + h + ':' + x.d_tint + ';--ik-' + h + ':' + x.d_ink + ';--wa-' + h + ':' + x.d_wash + ';--gr-' + h + ':' + x.d_ground + ';--co-' + h + ':' + x.d_column + ';--ba-' + h + ':' + x.d_bar + ';';
+      c += '.hue-' + h + '{--h-mark:var(--mk-' + h + ');--h-tint:var(--tn-' + h + ');--h-ink:var(--ik-' + h + ');--h-wash:var(--wa-' + h + ');--h-ground:var(--gr-' + h + ');--h-column:var(--co-' + h + ');--h-bar:var(--ba-' + h + ')}';
+    });
+    var s = document.createElement('style'); s.textContent = a + '}' + b + '}' + c; document.head.appendChild(s);
+  })();
+
+  /* ---------- people, glyphs, marks ---------- */
+  var P = {
+    AP: { n: 'Ayu Pratama', f: 'Ayu', h: 'indigo' }, AR: { n: 'Ari Rahman', f: 'Ari', h: 'moss' }, MK: { n: 'Maya Kusuma', f: 'Maya', h: 'lake' },
+    JT: { n: 'Joko Tirtana', f: 'Joko', h: 'ochre' }, SL: { n: 'Sari Lestari', f: 'Sari', h: 'mulberry' }, DN: { n: 'Dimas Nugroho', f: 'Dimas', h: 'teal' },
+    RW: { n: 'Rina Wijaya', f: 'Rina', h: 'brick' }
+  };
+  var I = {
+    side: '<rect x="32" y="48" width="192" height="160" rx="8"/><line x1="88" y1="48" x2="88" y2="208"/>',
+    grid: '<rect x="48" y="48" width="64" height="64" rx="8"/><rect x="144" y="48" width="64" height="64" rx="8"/><rect x="48" y="144" width="64" height="64" rx="8"/><rect x="144" y="144" width="64" height="64" rx="8"/>',
+    updown: '<polyline points="80 176 128 224 176 176"/><polyline points="80 80 128 32 176 80"/>',
+    lock: '<rect x="40" y="88" width="176" height="128" rx="8"/><path d="M88 88V56a40 40 0 0 1 80 0v32"/>',
+    plus: '<line x1="40" y1="128" x2="216" y2="128"/><line x1="128" y1="40" x2="128" y2="216"/>',
+    cal: '<rect x="40" y="40" width="176" height="176" rx="8"/><line x1="176" y1="24" x2="176" y2="56"/><line x1="80" y1="24" x2="80" y2="56"/><line x1="40" y1="88" x2="216" y2="88"/>',
+    user: '<circle cx="128" cy="96" r="64"/><path d="M32 216c19.37-33.47 54.55-56 96-56s76.63 22.53 96 56"/>',
+    users: '<circle cx="84" cy="108" r="52"/><path d="M10 200c16-28 42-44 74-44s58 16 74 44"/><path d="M172 56a52 52 0 0 1 0 104"/><path d="M188 156c26 4 46 20 58 44"/>'
+  };
+  var DOTS = '<svg class="i fill" viewBox="0 0 256 256" aria-hidden="true"><circle cx="60" cy="128" r="14"/><circle cx="128" cy="128" r="14"/><circle cx="196" cy="128" r="14"/></svg>';
+  function ic(n) { return '<svg class="i" viewBox="0 0 256 256" aria-hidden="true">' + I[n] + '</svg>'; }
+  function av(id, size) { var p = P[id]; return '<span class="av' + (size && size !== 20 ? ' s' + size : '') + '" style="--a:var(--tn-' + p.h + ');--ai:var(--ik-' + p.h + ')" title="' + p.n + '">' + id + '</span>'; }
+  function seat(n, size) { return '<span class="av seat' + (size && size !== 20 ? ' s' + size : '') + '">+' + n + '</span>'; }
+  function lockup(sz, fs) {
+    sz = sz || 28; fs = fs || 17.5;
+    return '<span style="display:inline-flex;align-items:center;gap:8px;flex:none"><svg width="' + sz + '" height="' + sz + '" viewBox="0 0 32 32" aria-hidden="true">' +
+      '<rect x="5" y="5" width="8" height="22" rx="1.33" fill="var(--logo-still)"/><rect x="15" y="5" width="12" height="8" rx="1.33" fill="var(--logo-still)"/>' +
+      '<rect x="15" y="19" width="12" height="8" rx="1.33" transform="rotate(-8 21 23) translate(1.5 0)" fill="var(--logo-moving)"/></svg>' +
+      '<span style="font-weight:600;font-size:' + fs + 'px;line-height:1;color:var(--logo-still);letter-spacing:-0.01em">CollaboTask</span></span>';
+  }
+  function hv(h) { return h ? 'var(--mk-' + h + ')' : 'var(--h-mark)'; }
+  function bmark(dir, col, size) {
+    if (dir === 'a') return '<svg class="m-bm" width="' + size + '" height="' + size + '" viewBox="0 0 32 32" style="--m:' + col + '" aria-hidden="true"><rect x="4" y="4" width="9" height="24" rx="2"/><rect x="15" y="4" width="13" height="9" rx="2"/><rect x="15" y="19" width="13" height="9" rx="2"/></svg>';
+    return '<span class="m-sq' + (size > 12 ? ' lg' : '') + '" style="--m:' + col + '"></span>';
+  }
+  function markSize(dir) { return dir === 'a' ? 16 : dir === 'c' ? 14 : 12; }
+  function scene(w) { return '<span class="standin dr" style="display:inline-block"><svg class="ill" width="' + w + '" height="' + Math.round(w * 2 / 3) + '" viewBox="0 0 1536 1024" style="color:var(--scene)" aria-hidden="true"><use href="#scene-login"/></svg><span class="lb">Stand-in · your drawing</span></span>'; }
+
+  /* ---------- content ---------- */
+  var BOARDS = [{ id: 'q3', n: 'Q3 Launch Plan', h: null }, { n: 'Hiring', h: 'mulberry', lock: true }, { n: 'Brand guidelines', h: 'ochre' }, { n: 'Support rota', h: 'teal' }];
+  var COLS = [
+    { n: 'To Do', c: 12, tall: true, cards: [
+      { t: 'Draft the Q4 positioning brief for review', d: 'Dec 10', w: 'MK' },
+      { t: 'Collect launch quotes from the beta customers', w: 'AR' },
+      { t: 'Update the pricing page copy' },
+      { t: 'Record the product walkthrough video', d: 'Dec 4', w: 'JT' },
+      { t: 'Translate onboarding emails into Bahasa', w: 'SL' },
+      { t: 'Book a venue for the launch event', d: 'Dec 5' },
+      { t: 'Prepare the FAQ for support', w: 'DN' },
+      { t: 'Test sign-up with a screen reader', w: 'AP' },
+      { t: 'Plan launch-week social posts' },
+      { t: 'Write release notes for the mobile app', w: 'RW' }] },
+    { n: 'In Progress', c: 3, composer: true, cards: [
+      { t: 'Write the launch announcement', d: 'Dec 9', w: 'AP' },
+      { t: 'Send the press kit to the three trade outlets', d: 'Due tomorrow', dc: 'soon', w: 'JT' },
+      { t: 'Final pricing sign-off', d: 'Overdue · Nov 20', dc: 'late', w: 'SL' }] },
+    { n: 'Review', c: 1, cards: [{ t: 'Set up the waitlist landing page', w: 'MK', arrived: true }] },
+    { n: 'Done', c: 4, cards: [{ t: 'Choose the launch date' }, { t: 'Agree the three pricing tiers with finance', w: 'AR' }, { t: 'Name the beta programme' }, { t: 'Draft the launch checklist', w: 'DN' }] },
+    { n: 'Launch week', c: 5, cards: [{ t: 'Publish the announcement', d: 'Dec 8' }, { t: 'Open the waitlist' }] }
+  ];
+  var WS = [
+    { n: 'Product Team', r: 'Owner', m: 11, b: 6, d: 'Plans, launches and the weekly roadmap.', h: 'indigo', boards: [null, 'mulberry', 'ochre', 'teal', 'moss', 'brick'], people: ['AP', 'MK', 'DN', 'JT', 'SL'], more: 6 },
+    { n: 'Marketing', r: 'Admin', m: 12, b: 7, d: 'Campaigns, launches and the content calendar.', h: 'brick', boards: ['lake', 'brick', 'ochre', 'moss', 'mulberry', 'teal', 'indigo'], people: ['RW', 'AR', 'MK', 'SL', 'JT'], more: 7 },
+    { n: 'Design Guild', r: 'Member', m: 3, b: 1, d: 'Critiques and the shared component library.', h: 'teal', boards: ['indigo'], people: ['DN', 'MK', 'AP'], more: 0 },
+    { n: 'Side project', r: 'Owner', m: 1, b: 1, d: '', h: 'ochre', boards: ['mulberry'], people: ['AP'], more: 0 }
+  ];
+  var BT = [
+    { n: 'Q3 Launch Plan', h: null, r: 'Owner', cards: 12, m: 8 },
+    { n: 'Website refresh', h: 'moss', join: true, cards: 4, m: 6 },
+    { n: 'Hiring', h: 'mulberry', lock: true, r: 'Member', cards: 27, m: 2 },
+    { n: 'Brand guidelines', h: 'ochre', r: 'Member', cards: 9, m: 5 },
+    { n: 'Support rota', h: 'teal', r: 'Owner', cards: 1, m: 1 },
+    { n: 'Leadership offsite', h: 'brick', lock: true, join: true, cards: 8, m: 4 }
+  ];
+  function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+
+  /* ---------- pieces ---------- */
+  function sidebar(dir, cur) {
+    var ms = markSize(dir);
+    var rows = BOARDS.map(function (b) {
+      return '<div class="m-row' + (cur === 'q3' && b.id === 'q3' ? ' cur' : '') + '">' + bmark(dir, hv(b.h), ms) + '<span>' + b.n + '</span>' + (b.lock ? '<span class="m-lock">' + ic('lock') + '</span>' : '') + '</div>';
+    }).join('');
+    var sw = dir === 'c' ? '<span class="m-sq lg" style="--m:var(--mk-indigo)"></span>' : '';
+    return '<aside class="m-side"><div class="m-side-top"><span class="m-iconbtn">' + ic('side') + '</span>' + lockup() + '<span class="cover" style="left:52px;top:12px;width:152px;height:32px">logo covered</span></div>' +
+      '<div class="m-switch">' + sw + '<span class="nm">Product Team</span><span class="m-lock">' + ic('updown') + '</span></div>' +
+      '<div class="m-row' + (cur === 'all' ? ' cur' : '') + '"><span class="ic">' + ic('grid') + '</span><span>All boards</span></div>' +
+      '<div class="m-label">Your boards</div>' + rows + '<div class="m-user">' + av('AP') + '<span>Ayu Pratama</span></div></aside>';
+  }
+  function presence(size, ids, more, label) {
+    return '<div class="m-pres">' + ids.map(function (i) { return av(i, size); }).join('') + (more ? seat(more, size) : '') + (label ? '<span class="here">' + label + '</span>' : '') + '</div>';
+  }
+  function boardBar(dir) {
+    if (dir === 'b') return '<div class="m-bar"><span class="ttl">Q3 Launch Plan</span>' + presence(28, ['AP', 'MK', 'AR', 'JT', 'SL'], 3, '8 here') + '<span class="grow"></span><span class="m-dots">' + DOTS + '</span></div>';
+    var name = dir === 'a' ? bmark('a', 'var(--h-mark)', 22) : dir === 'c' ? bmark('c', 'var(--h-mark)', 14) : '';
+    var add = dir === 'a' ? '<span class="m-btn ghost">' + ic('plus') + 'Add column</span>' : dir === 'c' ? '<span class="m-btn outline">Add column</span>' : '';
+    return '<div class="m-bar">' + name + '<span class="ttl">Q3 Launch Plan</span><span class="grow"></span>' + presence(24, ['AP', 'MK', 'AR', 'JT', 'SL'], 3) + add + '<span class="m-dots">' + DOTS + '</span></div>';
+  }
+  function who(id, dir, coarse) {
+    var s = coarse ? 24 : 20;
+    if (dir === 'b') return '<span class="who"><span style="font-weight:500">' + P[id].f + '</span>' + av(id, s) + '</span>';
+    return '<span class="who">' + av(id, s) + '</span>';
+  }
+  function tagHTML(id) { var p = P[id]; return '<span class="ntag" style="--a:var(--tn-' + p.h + ');--ai:var(--ik-' + p.h + ')"><span class="av">' + id + '</span>' + p.f + ' moved this</span>'; }
+  function faceHTML(id) { return '<span class="nface">' + av(id, 20) + '</span>'; }
+  function card(c, dir, coarse) {
+    var meta = (c.d || c.w) ? '<div class="m-meta">' + (c.d ? '<span class="' + (c.dc || '') + '">' + c.d + '</span>' : '') + (c.w ? who(c.w, dir, coarse) : '') + '</div>' : '';
+    var cls = 'm-card', extra = '', style = '';
+    if (c.arrived && dir === 'a') cls += ' arrived-a';
+    if (c.arrived && dir === 'b') { cls += ' arrived-b'; style = '--ringc:var(--mk-lake)'; extra = tagHTML('MK'); }
+    if (c.face && dir === 'b') { cls += ' arrived-b'; style = '--ringc:var(--mk-lake)'; extra = faceHTML('MK'); }
+    if (c.style) style += ';' + c.style;
+    return '<div class="' + cls + '"' + (style ? ' style="' + style + '"' : '') + (c.attr || '') + '>' + extra + '<span class="t">' + c.t + '</span>' + meta + '</div>';
+  }
+  function composer() {
+    return '<div class="m-comp"><div class="m-box"><div class="tx">Brief the support team on pricing<span class="caret"></span></div><div class="m-slots"><span class="m-slot">' + ic('cal') + '</span><span class="m-slot">' + ic('user') + '</span></div></div><div class="acts"><span class="m-btn primary">Add card</span><span class="m-btn ghost">Cancel</span></div></div>';
+  }
+  function column(col, dir, o) {
+    o = o || {};
+    var cards = col.cards.map(function (c) { return card(c, dir, o.coarse); }).join('');
+    var none = col.cards.length ? '' : '<div class="m-none">No cards yet.</div>';
+    var foot = (col.composer && !o.coarse && !o.noComposer) ? composer() : '<div class="m-add' + (col.tall ? ' stuck' : '') + '">' + ic('plus') + 'Add card</div>';
+    return '<div class="m-col ' + (col.tall ? 'tall' : 'short') + '"><div class="m-colhead"><span class="nm">' + col.n + '</span><span class="m-count">' + col.c + '</span><span class="grow"></span><span class="dt">' + DOTS + '</span></div><div class="m-cards">' + cards + none + '</div>' + foot + '</div>';
+  }
+
+  /* ---------- screens ---------- */
+  function boardScreen(dir) {
+    return '<div class="m-app">' + sidebar(dir, 'q3') + '<div class="m-main">' + boardBar(dir) + '<div class="m-canvas">' + COLS.map(function (c) { return column(c, dir); }).join('') + '</div></div></div>';
+  }
+  function wsBar() { return '<div class="m-bar" style="--bar:var(--bg)">' + lockup(32, 20) + '<span class="cover" style="left:12px;top:10px;width:176px;height:36px">logo covered</span><span class="grow"></span>' + av('AP', 24) + '</div>'; }
+  function wsTile(w, dir) {
+    var meta = '<span class="mt">' + w.r + ' · ' + plural(w.m, 'member') + ' · ' + plural(w.b, 'board') + '</span>';
+    var ds = w.d ? '<span class="ds">' + w.d + '</span>' : '';
+    if (dir === 'c') return '<div class="m-tile m-ws"><span class="m-wsmono" style="--m:var(--mk-' + w.h + ')">' + w.n.charAt(0) + '</span><div class="body"><span class="nm">' + w.n + '</span>' + meta + ds + '</div></div>';
+    var foot = '';
+    if (dir === 'a') foot = '<div class="foot">' + w.boards.slice(0, 6).map(function (h) { return bmark('a', hv(h), 18); }).join('') + (w.boards.length > 6 ? '<span class="mt">+' + (w.boards.length - 6) + '</span>' : '') + '</div>';
+    if (dir === 'b') foot = '<div class="foot m-pres" style="--bar:var(--bg)">' + w.people.map(function (i) { return av(i, 24); }).join('') + (w.more ? seat(w.more, 24) : '') + '</div>';
+    return '<div class="m-tile"><span class="nm">' + w.n + '</span>' + meta + ds + foot + '</div>';
+  }
+  function wsScreen(dir) {
+    return '<div class="m-app noside"><div class="m-main">' + wsBar() + '<div class="m-page"><div class="m-head"><span class="t">Workspaces</span><span class="grow"></span><span class="m-btn primary">Create workspace</span></div>' +
+      '<div class="m-tiles" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">' + WS.map(function (w) { return wsTile(w, dir); }).join('') + '</div></div></div></div>';
+  }
+  function boardTile(b, dir) {
+    var meta = '<span class="mt">' + (b.r ? b.r + ' · ' : '') + plural(b.cards, 'card') + ' · ' + plural(b.m, 'member') + '</span>';
+    var lock = b.lock ? '<span class="m-lock">' + ic('lock') + '</span>' : '';
+    var join = b.join ? '<div class="foot"><span class="m-btn outline">Join</span></div>' : '';
+    if (dir === 'c') {
+      var t = b.h ? 'var(--ba-' + b.h + ')' : 'var(--h-bar)', ti = b.h ? 'var(--ik-' + b.h + ')' : 'var(--h-ink)';
+      return '<div class="m-tile tint" style="--t:' + t + ';--ti:' + ti + '"><span class="nm">' + b.n + lock + '</span>' + meta + join + '</div>';
+    }
+    return '<div class="m-tile"><span class="nm">' + bmark(dir, hv(b.h), dir === 'a' ? 20 : 12) + b.n + lock + '</span>' + meta + join + '</div>';
+  }
+  function membersBtn(dir) {
+    if (dir === 'b') return '<span class="m-btn outline" style="padding-left:6px;gap:4px"><span class="m-pres" style="--bar:var(--bg)">' + av('MK') + av('DN') + av('JT') + '</span><span style="margin-left:4px">Members</span></span>';
+    return '<span class="m-btn outline">' + ic('users') + 'Members<span style="color:var(--muted)">11</span></span>';
+  }
+  function detailScreen(dir) {
+    var head = '<div class="m-head"><div><div class="t">Product Team<span class="role">Owner</span></div><div class="d">Plans, launches and the weekly roadmap.</div></div><span class="grow"></span><div class="btns">' + membersBtn(dir) + '<span class="m-btn outline">Invite people</span><span class="m-btn primary">Create board</span><span class="m-dots">' + DOTS + '</span></div></div>';
+    var tabs = '<div class="m-tabs"><span class="m-tab on">Active</span><span class="m-tab">Archived</span></div>';
+    return '<div class="m-app">' + sidebar(dir, 'all') + '<div class="m-main"><div class="m-bar" style="--bar:var(--bg)"><span class="ttl plain">All boards</span></div><div class="m-page">' + head + tabs + '<div class="m-tiles">' + BT.map(function (b) { return boardTile(b, dir); }).join('') + '</div></div></div></div>';
+  }
+  var C_NOWS = '<svg class="ill" width="240" height="160" viewBox="0 0 240 160" fill="none" stroke="var(--ill-ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="30" y="34" width="100" height="66" rx="8" fill="var(--ill-tint)"/><rect x="110" y="44" width="100" height="66" rx="8" fill="var(--ill-tint)"/><rect x="70" y="66" width="100" height="66" rx="8" fill="var(--bg)"/><rect x="84" y="80" width="12" height="12" rx="3" fill="var(--ill-tint)"/><line x1="104" y1="86" x2="146" y2="86"/><line x1="84" y1="104" x2="132" y2="104"/><line x1="84" y1="116" x2="116" y2="116"/></svg>';
+  var C_404 = '<svg class="ill" width="240" height="160" viewBox="0 0 240 160" fill="none" stroke="var(--ill-ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="44" y="14" width="88" height="132" rx="8" fill="var(--ill-tint)"/><line x1="44" y1="36" x2="132" y2="36"/><rect x="54" y="46" width="68" height="26" rx="5" fill="var(--bg)"/><rect x="54" y="80" width="68" height="26" rx="5" fill="var(--bg)"/><g transform="rotate(16 178 120)"><rect x="144" y="106" width="68" height="28" rx="5" fill="var(--bg)"/><line x1="154" y1="120" x2="190" y2="120"/></g><line x1="140" y1="150" x2="222" y2="150"/></svg>';
+  function drawing(dir, kind) {
+    if (dir === 'a') return scene(240);
+    if (dir === 'c') return '<span class="dr">' + (kind === 'nows' ? C_NOWS : C_404) + '</span>';
+    if (kind === 'nows') return '<div class="dr" style="display:flex;gap:10px;align-items:center">' + av('AP', 56) + '<span style="width:56px;height:56px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--border-hover)"></span><span style="width:56px;height:56px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--border-hover)"></span></div>';
+    return '';
+  }
+  function stackScreen(dir, kind, title, sentence, btn) {
+    return '<div class="m-app noside"><div class="m-main">' + wsBar() + '<div class="m-page">' + (kind === 'nows' ? '<div class="m-head"><span class="t">Workspaces</span></div>' : '') +
+      '<div class="m-stack">' + drawing(dir, kind) + '<div class="st">' + title + '</div><div class="ss">' + sentence + '</div>' + btn + '</div></div></div></div>';
+  }
+  function emptyScreen(dir) { return stackScreen(dir, 'nows', 'You’re not in a workspace yet.', 'Create one, or ask a teammate to invite you.', '<span class="m-btn primary">Create workspace</span>'); }
+  function notFoundScreen(dir) { return stackScreen(dir, '404', 'This page doesn’t exist.', 'Check the address, or go back to your workspaces.', '<span class="m-btn outline">Go to your workspaces</span>'); }
+  function phoneScreen(dir) {
+    var bar = '<div class="m-pbar"><span class="m-ptap">' + ic('side') + '</span>' + (dir === 'c' ? bmark('c', 'var(--h-mark)', 14) : '') + '<span class="ttl">Q3 Launch Plan</span>' + presence(24, ['AP', 'MK'], 6) + '<span class="m-ptap">' + DOTS + '</span></div>';
+    var cards = COLS[0].cards.slice(0, 7).map(function (c, i) { return i === 1 ? Object.assign({}, c, { face: true }) : c; });
+    var todo = Object.assign({}, COLS[0], { cards: cards });
+    return '<div style="display:flex;flex-direction:column;height:100%"><div class="m-band" style="height:47px">Status bar · 47</div>' + bar +
+      '<div class="m-pcanvas">' + column(todo, dir, { coarse: true }) + column(COLS[1], dir, { coarse: true, noComposer: true }) + '</div><div class="m-band" style="height:93px">Safari’s address and tool bars · 93</div></div>';
+  }
+  function skel(after) {
+    var top = '<div class="m-side-top"><span class="m-iconbtn">' + ic('side') + '</span>' + lockup() + '</div>';
+    var block = function (mt) { return '<div class="m-skb" style="height:36px;margin:' + (mt || 0) + 'px 8px 4px;border-radius:6px"></div>'; };
+    var row = function (w) { return '<div class="m-row"><span class="m-skb" style="width:12px;height:12px;border-radius:3px"></span><span class="m-skb" style="height:10px;width:' + w + '%"></span></div>'; };
+    var all = '<div class="m-row cur"><span class="ic">' + ic('grid') + '</span><span>All boards</span></div>';
+    if (!after) return '<aside class="m-side" style="height:100%">' + top + block(12) + all + '<div class="m-label">Your boards</div>' + block() + block() + block() + '</aside>';
+    return '<aside class="m-side" style="height:100%">' + top + '<div class="m-switch"><span class="m-skb" style="height:10px;width:55%"></span><span style="flex:1"></span><span class="m-lock">' + ic('updown') + '</span></div>' + all + '<div class="m-label">Your boards</div>' + row(62) + row(44) + row(54) + '</aside>';
+  }
+  function pbar(n) {
+    var w = n === 2 ? 174 : 150;
+    return '<div class="m-pbar" style="height:56px;box-shadow:none"><span class="m-ptap">' + ic('side') + '</span><span class="ttl" style="flex:none;width:' + w + 'px">Q3 Launch Plan</span><span style="flex:1"></span>' + presence(24, n === 2 ? ['AP', 'MK'] : ['AP', 'MK', 'AR'], n === 2 ? 6 : 5) + '<span class="m-ptap">' + DOTS + '</span></div>';
+  }
+
+  var SIZES = { board: [1440, 900], ws: [1440, 900], detail: [1440, 900], empty: [1024, 700], '404': [1024, 700], phone: [390, 844], 'skel-before': [240, 340], 'skel-after': [240, 340], pbar2: [390, 56], pbar3: [390, 56] };
+  var BUILD = { board: boardScreen, ws: wsScreen, detail: detailScreen, empty: emptyScreen, '404': notFoundScreen, phone: phoneScreen,
+    'skel-before': function () { return skel(false); }, 'skel-after': function () { return skel(true); }, pbar2: function () { return pbar(2); }, pbar3: function () { return pbar(3); } };
+  function mockOpen(dir, extra, style) { return '<div class="mock' + (dir && dir !== 'n' ? ' dir-' + dir : '') + ' hue-' + S.hue + (extra ? ' ' + extra : '') + '" data-mode="' + S.mode + '"' + (style ? ' style="' + style + '"' : '') + '>'; }
+
+  /* ---------- stages: drawn at real size, scaled to fit ---------- */
+  function fit(st) {
+    var w = +st.dataset.w, h = +st.dataset.h, m = st.firstElementChild; if (!m || !w) return;
+    var s = st.clientWidth / w; m.style.transform = 'scale(' + s + ')'; st.style.height = Math.round(h * s) + 'px';
+  }
+  var ro = ('ResizeObserver' in window) ? new ResizeObserver(function (es) { es.forEach(function (e) { fit(e.target); }); }) : null;
+  function renderStage(st) {
+    var kind = st.hasAttribute('data-cmp') ? S.scr === 'ws' ? 'ws' : S.scr === 'detail' ? 'detail' : S.scr === 'phone' ? 'phone' : 'board' : st.dataset.mock;
+    var dir = st.dataset.dir, sz = SIZES[kind];
+    st.dataset.w = sz[0]; st.dataset.h = sz[1];
+    st.innerHTML = mockOpen(dir, 'vis', 'width:' + sz[0] + 'px;height:' + sz[1] + 'px') + BUILD[kind](dir) + '</div>';
+    st.setAttribute('role', 'img');
+    st.setAttribute('aria-label', 'Mockup: direction ' + (dir || '').toUpperCase() + ', ' + kind);
+    if (st.hasAttribute('data-cmp') && kind === 'phone') { st.style.maxWidth = '300px'; st.style.margin = '0 auto'; } else if (st.hasAttribute('data-cmp')) { st.style.maxWidth = ''; st.style.margin = ''; }
+    fit(st);
+  }
+
+  /* ---------- identity boards ---------- */
+  function swatchRows(dir) {
+    var L = S.mode === 'light';
+    var bg = L ? '#FFFFFF' : '#0C0A09', fg = L ? '#1C1917' : '#FAFAF9', mut = L ? '#57534E' : '#D6D3D1', col = L ? '#F5F5F4' : '#1C1917', crd = L ? '#FFFFFF' : '#292524';
+    var plum = L ? '#6B4E9E' : '#A78BD9', onSurf = L ? bg : crd, onName = L ? 'white' : 'a card';
+    var t = function (k) { return tone(S.hue, k); };
+    var mark = ['Board mark', HN[S.hue] + ', which board', t('mark'), r2(cr(t('mark'), onSurf)) + ':1 on ' + onName];
+    if (dir === 'a') {
+      var side = L ? '#F4F0FA' : '#191422', ttl = L ? '#3B2F57' : '#D6C7EE', mv = L ? '#8A6DC3' : '#AD95E1';
+      return [['Sidebar', 'the sign-in’s pale plum', side, 'text ' + r2(cr(fg, side)) + ':1'], ['Titles', 'the logo’s deep plum', ttl, r2(cr(ttl, bg)) + ':1'],
+        ['Plum', 'where you are, what you’re doing', plum, r2(cr(plum, bg)) + ':1'], ['Moving plum', 'a card in motion; never text', mv, r2(cr(mv, col)) + ':1 on a column'],
+        ['Board wash', HN[S.hue] + ', the canvas', t('wash'), 'muted text ' + r2(cr(mut, t('wash'))) + ':1'], mark];
+    }
+    if (dir === 'b') {
+      var mt = tone('lake', 'tint'), mi = tone('lake', 'ink'), mm = tone('lake', 'mark');
+      return [['Board bar', HN[S.hue] + ', the board’s sign', t('bar'), 'text ' + r2(cr(fg, t('bar'))) + ':1'], ['A person', 'Maya (lake): fill and initials', mt, r2(cr(mi, mt)) + ':1'],
+        ['Their ring', 'around a card they moved', mm, r2(cr(mm, col)) + ':1 on a column'], ['Plum', 'unchanged', plum, r2(cr(plum, bg)) + ':1'],
+        ['Canvas', 'stone, unchanged', L ? '#E7E5E4' : '#0C0A09', 'muted text ' + r2(cr(mut, L ? '#E7E5E4' : '#0C0A09')) + ':1'], mark];
+    }
+    var wm = tone('indigo', 'mark');
+    return [['Ground', HN[S.hue] + ', the canvas', t('ground'), 'muted text ' + r2(cr(mut, t('ground'))) + ':1'], ['Column', HN[S.hue] + ', its lightest tint', t('column'), 'muted text ' + r2(cr(mut, t('column'))) + ':1'],
+      ['Tile', HN[S.hue] + ', a board on 2.4', t('bar'), r2(cr(t('bar'), bg)) + ':1 on the page, so it keeps its edge'], mark,
+      ['A workspace', 'Product Team (indigo), its letter', wm, r2(cr(L ? '#FFFFFF' : '#0C0A09', wm)) + ':1, large text'], ['Plum', 'unchanged', plum, r2(cr(plum, bg)) + ':1']];
+  }
+  var TS = {
+    a: [['28/36 · 600', 'Product Team', 'font-size:28px;line-height:36px;font-weight:600;letter-spacing:-0.01em;color:var(--title)'], ['20/28 · 600', 'Q3 Launch Plan', 'font-size:20px;line-height:28px;font-weight:600;letter-spacing:-0.01em;color:var(--title)'],
+      ['14/20 · 600', 'In Progress', 'font-weight:600'], ['14/20 · 500', 'Final pricing sign-off', 'font-weight:500'], ['12/16 · 400', 'Overdue · Nov 20', 'font-size:12px;line-height:16px;color:var(--late)']],
+    b: [['20/28 · 600', 'Q3 Launch Plan', 'font-size:20px;line-height:28px;font-weight:600;letter-spacing:-0.01em'], ['12/16 · 500', 'Maya moved this', 'font-size:12px;line-height:16px;font-weight:500;color:var(--ik-lake)'],
+      ['12/16 · 500', 'Sari', 'font-size:12px;line-height:16px;font-weight:500;color:var(--muted)'], ['14/20 · 600', 'In Progress', 'font-weight:600'], ['14/20 · 500', 'Final pricing sign-off', 'font-weight:500']],
+    c: [['20/28 · 600', 'Q3 Launch Plan', 'font-size:20px;line-height:28px;font-weight:600;letter-spacing:-0.01em'], ['14/20 · 600', 'In Progress', 'font-weight:600'], ['14/20 · 500', 'Final pricing sign-off', 'font-weight:500'], ['12/16 · 400', 'Due tomorrow', 'font-size:12px;line-height:16px;color:var(--soon)']]
+  };
+  function idb(dir) {
+    var rows = swatchRows(dir).map(function (r) { return '<div class="sw"><i style="background:' + r[2] + '"></i><div><b>' + r[0] + '</b><small>' + r[1] + ' · ' + r[2] + '</small></div><span class="r">' + r[3] + '</span></div>'; }).join('');
+    var ts = TS[dir].map(function (t) { return '<div><small>' + t[0] + '</small><span style="' + t[2] + '">' + t[1] + '</span></div>'; }).join('');
+    var colCards = [{ t: 'Send the press kit to the three trade outlets', d: 'Due tomorrow', dc: 'soon', w: 'JT' }, { t: 'Final pricing sign-off', d: 'Overdue · Nov 20', dc: 'late', w: 'SL' }];
+    var colParts = '<div class="m-canvas" style="padding:12px;border-radius:8px;gap:12px;align-items:flex-start">' + column({ n: 'In Progress', c: 3, cards: colCards }, dir) + (dir === 'b' ? '<div class="m-addcol">' + ic('plus') + 'Add column</div>' : '') + '</div>';
+    var btns = '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="m-btn primary">Create board</span>' + (dir === 'a' ? '<span class="m-btn ghost">' + ic('plus') + 'Add column</span>' : '') + (dir === 'c' ? '<span class="m-btn outline">Add column</span>' : '') + '<span class="m-btn outline">Join</span></div>';
+    var ms = markSize(dir);
+    var logo = '<div class="m-side" style="width:240px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--border);padding-bottom:8px;overflow:hidden"><div class="m-side-top"><span class="m-iconbtn">' + ic('side') + '</span>' + lockup() + '</div><div style="height:8px"></div>' +
+      '<div class="m-row cur">' + bmark(dir, 'var(--h-mark)', ms) + '<span>Q3 Launch Plan</span></div><div class="m-row">' + bmark(dir, 'var(--mk-mulberry)', ms) + '<span>Hiring</span><span class="m-lock">' + ic('lock') + '</span></div></div>';
+    var extra = '';
+    if (dir === 'a') extra = '<h4 class="idb-h">The board’s mark</h4><div style="display:flex;gap:14px;align-items:center">' + [32, 22, 16].map(function (s) { return bmark('a', 'var(--h-mark)', s); }).join('') + '<span style="color:var(--muted);font-size:12px">32 on a tile · 22 in the bar · 16 in the sidebar</span></div>';
+    if (dir === 'b') extra = '<h4 class="idb-h">Presence</h4><div style="display:flex;align-items:center;gap:8px;background:var(--h-bar);padding:10px 12px;border-radius:8px">' + presence(28, ['AP', 'MK', 'AR', 'JT', 'SL'], 3, '8 here') + '</div>';
+    if (dir === 'c') extra = '<h4 class="idb-h">Tiles</h4><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px">' + boardTile(BT[0], 'c') + wsTile(WS[0], 'c') + '</div>';
+    return mockOpen(dir, 'idb-mock vis') + '<div class="col-l"><h4 class="idb-h">Palette (' + (S.mode === 'light' ? 'Light' : 'Dark') + ')</h4><div class="swatches">' + rows + '</div><h4 class="idb-h">Type</h4><div class="typescale">' + ts + '</div></div>' +
+      '<div class="col-r"><h4 class="idb-h">A column</h4>' + colParts + '<h4 class="idb-h">Buttons</h4>' + btns + '<h4 class="idb-h">The logo in place</h4>' + logo + extra + '</div></div>';
+  }
+
+  /* ---------- signature frames ---------- */
+  function frame(n, h, p, body) { return '<div class="frame">' + body + '<p><b class="n">' + n + '</b><strong style="color:var(--pg-fg)">' + h + '.</strong> ' + p + '</p></div>'; }
+  function mini(dir, inner, h) { return mockOpen(dir, 'flow vis', 'height:' + (h || 232) + 'px') + '<div class="m-canvas mini" style="height:100%;padding:12px">' + inner + '</div></div>'; }
+  function miniCol(name, count, cards, dir, tail) {
+    return '<div class="m-col short"><div class="m-colhead"><span class="nm">' + name + '</span><span class="m-count">' + count + '</span><span class="grow"></span></div><div class="m-cards">' + cards.map(function (c) { return card(c, dir); }).join('') + (tail || '') + '</div></div>';
+  }
+  function frames(dir) {
+    if (dir === 'a') {
+      var lifted = '<div class="m-card" style="position:absolute;left:96px;top:96px;width:176px;transform:rotate(-8deg);box-shadow:var(--shadow-dragged);z-index:3"><span class="t">Plan launch-week social posts</span></div>';
+      var drag = mini('a', miniCol('To Do', 12, [{ t: 'Update the pricing page copy' }, { t: 'Plan launch-week social posts', style: 'opacity:.6' }], 'a') +
+        miniCol('In Progress', 3, [{ t: 'Write the launch announcement' }], 'a', '<div style="height:40px;border-radius:8px;border:2px dashed var(--moving)"></div>') + lifted);
+      var arr = function (tilt) { return mini('a', miniCol('In Progress', 2, [{ t: 'Write the launch announcement' }], 'a') + miniCol('Review', 1, [{ t: 'Set up the waitlist landing page', arrived: true, style: tilt ? 'transform:rotate(-8deg);box-shadow:var(--shadow-dragged), 0 0 0 2px var(--moving)' : '' }], 'a')); };
+      return '<div class="frames">' + frame(1, 'Your drag', 'The card tilts −8° as it lifts, with the dragged shadow it already has. Its landing place is outlined in moving plum.', drag) +
+        frame(2, 'A teammate’s move arrives', 'It lands at −8°, the moment in the logo, and straightens inside the 200ms move.', arr(true)) +
+        frame(3, 'Settled', 'The ring stays for 3 seconds of being on screen, then fades. With B’s name tag added, Maya’s tag would sit on it.', arr(false)) + '</div>';
+    }
+    if (dir === 'b') {
+      var bcard = function (k) { var c = { t: 'Set up the waitlist landing page', w: 'MK' }; if (k === 'tag') c.arrived = true; if (k === 'face') c.face = true; return mini('b', miniCol('In Progress', 2, [{ t: 'Write the launch announcement', w: 'AP' }], 'b') + miniCol('Review', 1, [c], 'b')); };
+      return '<div class="frames">' + frame(1, 'Maya moves a card', 'It arrives with her tag and a ring in her colour.', bcard('tag')) +
+        frame(2, 'After 3 seconds on screen', 'The tag shrinks to her face, so the card still says who for a minute.', bcard('face')) +
+        frame(3, 'A minute later', 'Gone. A screen reader heard: <em>Maya moved “Set up the waitlist landing page” to Review.</em>', bcard('none')) + '</div>';
+    }
+    var side = mockOpen('c', 'flow vis', 'height:232px') + '<div class="m-side" style="height:100%;box-shadow:none;padding-top:8px"><div class="m-label" style="padding-top:4px">Your boards</div>' +
+      BOARDS.map(function (b) { return '<div class="m-row' + (b.id === 'q3' ? ' cur' : '') + '">' + bmark('c', hv(b.h), 14) + '<span>' + b.n + '</span></div>'; }).join('') + '</div></div>';
+    var tile = mockOpen('c', 'flow vis', 'height:232px;padding:16px') + '<div class="m-tiles" style="grid-template-columns:1fr">' + boardTile(BT[0], 'c') + boardTile(BT[2], 'c') + '</div></div>';
+    var room = mini('c', miniCol('In Progress', 2, [{ t: 'Write the launch announcement', w: 'AP' }, { t: 'Final pricing sign-off', d: 'Overdue · Nov 20', dc: 'late' }], 'c') + miniCol('Review', 1, [{ t: 'Set up the waitlist landing page', w: 'MK' }], 'c'));
+    return '<div class="frames">' + frame(1, 'In the sidebar', 'Each board’s square, at 14px.', side) + frame(2, 'On 2.4', 'Its tile, filled with its tint.', tile) + frame(3, 'Inside it', 'The room: ground, tinted columns, white cards.', room) + '</div>';
+  }
+
+  /* ---------- the play demos ---------- */
+  function demoHTML(dir) {
+    return mockOpen(dir, 'flow vis', '') + '<div class="m-canvas mini" style="height:248px;padding:12px">' +
+      '<div class="m-col short" data-col="1"><div class="m-colhead"><span class="nm">In Progress</span><span class="m-count" data-count>2</span><span class="grow"></span></div><div class="m-cards"><div class="m-card"><span class="t">Write the launch announcement</span></div><div class="m-card" data-mover><span class="t">Set up the waitlist landing page</span></div></div></div>' +
+      '<div class="m-col short" data-col="2"><div class="m-colhead"><span class="nm">Review</span><span class="m-count" data-count>0</span><span class="grow"></span></div><div class="m-cards"><div class="m-none" data-none>No cards yet.</div></div></div>' +
+      '</div><p class="sr" aria-live="polite" data-live></p></div>';
+  }
+  var timers = { a: [], b: [] };
+  function play(dir) {
+    var host = document.querySelector('[data-demo="' + dir + '"]'); if (!host) return;
+    var root = host.firstElementChild, card = root.querySelector('[data-mover]');
+    var lists = root.querySelectorAll('.m-cards'), c1 = lists[0], c2 = lists[1];
+    var slowEl = document.getElementById('slow-' + dir), slow = slowEl && slowEl.checked ? 5 : 1;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    timers[dir].forEach(clearTimeout); timers[dir] = [];
+    card.classList.remove('arrived-a', 'arrived-b'); card.style.removeProperty('--ringc');
+    Array.prototype.forEach.call(card.querySelectorAll('.ntag,.nface'), function (n) { n.remove(); });
+    var first = card.getBoundingClientRect();
+    var dest = card.parentElement === c1 ? c2 : c1;
+    dest.insertBefore(card, dest.querySelector('.m-card'));
+    [c1, c2].forEach(function (l) { var n = l.querySelectorAll('.m-card').length, none = l.querySelector('[data-none]'); if (none) none.hidden = n > 0; else if (!n) { var d = document.createElement('div'); d.className = 'm-none'; d.setAttribute('data-none', ''); d.textContent = 'No cards yet.'; l.appendChild(d); } });
+    var counts = root.querySelectorAll('[data-count]'); counts[0].textContent = c1.querySelectorAll('.m-card').length; counts[1].textContent = c2.querySelectorAll('.m-card').length;
+    var last = card.getBoundingClientRect(), dx = first.left - last.left, dy = first.top - last.top, dur = 200 * slow;
+    var anim;
+    if (!card.animate) anim = null;
+    else if (reduce) anim = card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 110 * slow, easing: 'linear' });
+    else if (dir === 'a') anim = card.animate([
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(0deg)' },
+      { transform: 'translate(' + (dx * 0.45) + 'px,' + (dy * 0.45) + 'px) rotate(-8deg)', boxShadow: '0 12px 24px -6px rgb(28 25 23 / 0.22), 0 4px 8px -4px rgb(28 25 23 / 0.14)', offset: 0.4 },
+      { transform: 'translate(0,0) rotate(0deg)' }], { duration: dur, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
+    else anim = card.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'translate(0,0)' }], { duration: dur, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
+    var colName = dest === c2 ? 'Review' : 'In Progress';
+    var after = function () {
+      var live = root.querySelector('[data-live]');
+      if (dir === 'a') {
+        card.classList.add('arrived-a');
+        if (live) live.textContent = '“Set up the waitlist landing page” moved to ' + colName + '.';
+        timers.a.push(setTimeout(function () { card.classList.remove('arrived-a'); }, 3000 * slow));
+      } else {
+        card.style.setProperty('--ringc', 'var(--mk-lake)'); card.classList.add('arrived-b');
+        card.insertAdjacentHTML('afterbegin', tagHTML('MK'));
+        if (live) live.textContent = 'Maya moved “Set up the waitlist landing page” to ' + colName + '.';
+        timers.b.push(setTimeout(function () { var t = card.querySelector('.ntag'); if (t) t.remove(); card.insertAdjacentHTML('afterbegin', faceHTML('MK')); }, 3000 * slow));
+        timers.b.push(setTimeout(function () { var f = card.querySelector('.nface'); if (f) f.remove(); card.classList.remove('arrived-b'); }, 7000 * slow));
+      }
+    };
+    if (anim) anim.onfinish = after; else after();
+  }
+
+  /* ---------- the map ---------- */
+  function mapSVG() {
+    var x0 = 60, x1 = 580, y0 = 36, y1 = 376, X = function (v) { return x0 + v * (x1 - x0); }, Y = function (v) { return y0 + v * (y1 - y0); };
+    var refs = [['Linear', 0.1, 0.12, 'docs only'], ['ClickUp', 0.86, 0.1, 'heavy chrome'], ['Trello', 0.66, 0.42, ''], ['Notion', 0.2, 0.72, ''], ['Monday', 0.84, 0.84, 'heavy chrome']];
+    var today = [0.2, 0.3], dirs = [['B', 0.31, 0.2, false], ['A', 0.44, 0.3, true], ['C', 0.74, 0.26, false]];
+    var s = '<svg viewBox="0 0 620 420" role="img" aria-label="Map: calm to expressive across, dense to spacious down. Today sits calm and dense near Linear. B moves slightly right, A further right, C next to Trello.">';
+    s += '<line class="ax" x1="' + x0 + '" y1="' + Y(0.5) + '" x2="' + x1 + '" y2="' + Y(0.5) + '"/><line class="ax" x1="' + X(0.5) + '" y1="' + y0 + '" x2="' + X(0.5) + '" y2="' + y1 + '"/>';
+    s += '<text class="tm" x="' + x0 + '" y="' + (Y(0.5) - 8) + '">calm</text><text class="tm" x="' + x1 + '" y="' + (Y(0.5) - 8) + '" text-anchor="end">expressive</text>';
+    s += '<text class="tm" x="' + (X(0.5) + 8) + '" y="' + (y0 + 4) + '">dense</text><text class="tm" x="' + (X(0.5) + 8) + '" y="' + y1 + '">spacious</text>';
+    refs.forEach(function (r) { s += '<circle class="ref" cx="' + X(r[1]) + '" cy="' + Y(r[2]) + '" r="6"/><text class="t" x="' + (X(r[1]) + 11) + '" y="' + (Y(r[2]) + 4) + '">' + r[0] + '</text>' + (r[3] ? '<text class="tm" x="' + (X(r[1]) + 11) + '" y="' + (Y(r[2]) + 19) + '">' + r[3] + '</text>' : ''); });
+    dirs.forEach(function (d) { s += '<line class="arr" x1="' + X(today[0]) + '" y1="' + Y(today[1]) + '" x2="' + X(d[1]) + '" y2="' + Y(d[2]) + '"/>'; });
+    s += '<rect class="today" x="' + (X(today[0]) - 6) + '" y="' + (Y(today[1]) - 6) + '" width="12" height="12" rx="2"/><text class="t" x="' + (X(today[0]) - 12) + '" y="' + (Y(today[1]) + 24) + '">CollaboTask today</text>';
+    dirs.forEach(function (d) { s += '<circle class="dirc' + (d[3] ? ' rec' : '') + '" cx="' + X(d[1]) + '" cy="' + Y(d[2]) + '" r="13"/><text class="dirt" x="' + X(d[1]) + '" y="' + (Y(d[2]) + 5) + '" text-anchor="middle">' + d[0] + '</text>'; });
+    return s + '</svg>';
+  }
+
+  /* ---------- the hue tables ---------- */
+  function hueGrid() {
+    var rows = [['Light'], ['mark', 'Mark', 'squares, marks, rings'], ['tint', 'Tint', 'avatar fill'], ['ink', 'Ink', 'initials, text on tint'], ['wash', 'Wash', 'A’s canvas'], ['ground', 'Ground', 'C’s canvas'], ['column', 'Column', 'C’s columns'], ['bar', 'Band', 'B’s bar, C’s tiles'],
+      ['Dark'], ['d_mark', 'Mark', 'mid-tones, for L3'], ['d_tint', 'Tint', 'avatar fill'], ['d_ink', 'Ink', 'initials'], ['d_wash', 'Wash', 'A’s canvas'], ['d_ground', 'Ground', 'C’s canvas'], ['d_column', 'Column', 'C’s columns'], ['d_bar', 'Band', 'B’s bar, C’s tiles']];
+    var h = '<div></div>' + HUES.map(function (x) { return '<div class="h">' + HN[x] + '</div>'; }).join('');
+    rows.forEach(function (r) {
+      if (!r[1]) { h += '<div class="rl" style="grid-column:1/-1;color:var(--pg-fg);font-weight:600;font-size:13px;padding-top:12px">' + r[0] + '</div>'; return; }
+      h += '<div class="rl">' + r[1] + '<small>' + r[2] + '</small></div>' + HUES.map(function (x) { var c = D.tones[x][r[0]]; return '<div class="chipc" style="background:' + c + ';color:' + (lum(c) > 0.3 ? '#1C1917' : '#FFFFFF') + '">' + c + '</div>'; }).join('');
+    });
+    return h;
+  }
+  function hueMins() {
+    var m = D.mins, o = D.old, f = function (a) { return '<span class="num">' + a[2].toFixed(1) + '</span> <span class="muted small">' + a[0] + ' / ' + a[1] + '</span>'; };
+    var rows = [
+      ['Marks, Light · today', o.light, '—'], ['Marks, Light · new', m.mark, '—'],
+      ['Marks, Dark · today', o.dark, D.oldWhite], ['Marks, Dark · new', m.d_mark, D.newWhite],
+      ['Washes, A’s canvas · new', m.wash, '—'], ['Grounds, C’s canvas · new', m.ground, '—']];
+    return rows.map(function (r) { var b = /new/.test(r[0]) && /Marks/.test(r[0]); return '<tr><th scope="row"' + (b ? ' style="color:var(--pg-accent)"' : '') + '>' + r[0] + '</th><td>' + f(r[1].normal) + '</td><td>' + f(r[1].deut) + '</td><td>' + f(r[1].prot) + '</td><td class="num">' + r[2] + '</td></tr>'; }).join('');
+  }
+
+  /* ---------- render everything ---------- */
+  function renderAll() {
+    Array.prototype.forEach.call(document.querySelectorAll('.stage[data-mock]'), renderStage);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-idb]'), function (el) { el.innerHTML = idb(el.dataset.idb); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-frames]'), function (el) { el.innerHTML = frames(el.dataset.frames); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-demo]'), function (el) { el.innerHTML = demoHTML(el.dataset.demo); });
+  }
+  function init() {
+    document.getElementById('map').innerHTML = mapSVG();
+    document.getElementById('huegrid').innerHTML = hueGrid();
+    document.getElementById('huemins').innerHTML = hueMins();
+    var faces = document.querySelector('[data-faces]');
+    if (faces) faces.innerHTML = ['MK', 'DN', 'JT'].map(function (i) { var t = D.tones[P[i].h]; return '<span style="width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:' + t.tint + ';color:' + t.ink + ';box-shadow:0 0 0 2px #FFF">' + i + '</span>'; }).join('') + '<span style="margin-left:6px">Members</span>';
+    var hp = document.getElementById('hue-picker');
+    hp.innerHTML = HUES.map(function (h) { return '<label title="' + HN[h] + '"><input type="radio" name="hue" id="hue-' + h + '" value="' + h + '"' + (h === S.hue ? ' checked' : '') + ' aria-label="' + HN[h] + '"><span style="background:' + D.tones[h].mark + '"></span></label>'; }).join('');
+    document.body.classList.toggle('covering', S.cover);
+    renderAll();
+    Array.prototype.forEach.call(document.querySelectorAll('.stage'), function (st) { if (ro) ro.observe(st); });
+    document.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t.name === 'hue') { S.hue = t.value; renderAll(); }
+      else if (t.name === 'mode') { S.mode = t.value; renderAll(); }
+      else if (t.name === 'scr') { S.scr = t.value; Array.prototype.forEach.call(document.querySelectorAll('.stage[data-cmp]'), renderStage); }
+      else if (t.name === 'vis') { S.vis = t.value; document.body.classList.toggle('v-deut', S.vis === 'deut'); document.body.classList.toggle('v-prot', S.vis === 'prot'); }
+      else if (t.id === 'cover') { S.cover = t.checked; document.body.classList.toggle('covering', S.cover); }
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-play]'), function (b) { b.addEventListener('click', function () { play(b.dataset.play); }); });
+    if (!ro) window.addEventListener('resize', function () { Array.prototype.forEach.call(document.querySelectorAll('.stage'), fit); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { Array.prototype.forEach.call(document.querySelectorAll('.stage'), fit); });
+  }
+  init();
+})();
+
+</script>

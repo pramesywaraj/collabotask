@@ -1,0 +1,578 @@
+<title>Adding a card — U1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
+<style>
+/* Layout: a working column you can try first, then the two flows as still frames, then the phone, then the rules.
+   Colours and sizes are CollaboTask's own (ADR-017 §9 and later ADRs), Fine density; the phone at Coarse. */
+:root {
+  --background: #FFFFFF;
+  --foreground: #1C1917;
+  --card: #FFFFFF;
+  --popover: #FFFFFF;
+  --canvas: #E7E5E4;
+  --column: #F5F5F4;
+  --primary: #6B4E9E;
+  --primary-fg: #FFFFFF;
+  --primary-hover: #5B4287;
+  --primary-subtle: #F4F0FA;
+  --muted-fg: #57534E;
+  --border: #E7E5E4;
+  --border-hover: #D6D3D1;
+  --border-pressed: #A8A29E;
+  --input: #78716C;
+  --chip: #E7E5E4;
+  --due-soon: #B45309;
+  --overdue: #BE123C;
+  --toast: #44403C;
+  --toast-fg: #FFFFFF;
+  --scrim: rgba(12, 10, 9, 0.4);
+  --note: #F4F0FA;
+  --av-a: #EDE7F6; --av-a-ink: #573F80;
+  --av-b: #FBF1DC; --av-b-ink: #7A5410;
+  --av-c: #FBE7EC; --av-c-ink: #8E1B3D;
+  --av-d: #E0F2EF; --av-d-ink: #1F5F57;
+  --av-e: #E5EDF6; --av-e-ink: #2D4F78;
+  --keyboard: #D6D3D1;
+  --shadow-overlay: 0 4px 12px -2px rgb(28 25 23 / 0.10), 0 2px 4px -2px rgb(28 25 23 / 0.08);
+  --font: "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius: 6px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --background: #0C0A09; --foreground: #FAFAF9; --card: #292524; --popover: #1C1917; --canvas: #0C0A09; --column: #1C1917;
+  --primary: #A78BD9; --primary-fg: #1C1917; --primary-hover: #BBA3E3; --primary-subtle: #3B2F57;
+  --muted-fg: #D6D3D1; --border: #44403C; --border-hover: #57534E; --border-pressed: #78716C; --input: #78716C; --chip: #44403C;
+  --due-soon: #FBBF24; --overdue: #FB7185; --toast: #E7E5E4; --toast-fg: #0C0A09; --scrim: rgba(0, 0, 0, 0.6); --note: #241D33;
+  --av-a: #3B2F57; --av-a-ink: #D6C7EE; --av-b: #3D2E12; --av-b-ink: #F3D9A4; --av-c: #4A1D2A; --av-c-ink: #F6C2D0;
+  --av-d: #143A35; --av-d-ink: #B5E3DA; --av-e: #1B2D45; --av-e-ink: #C2D6EE;
+  --keyboard: #292524;
+  --shadow-overlay: 0 4px 12px -2px rgb(0 0 0 / 0.50);
+  color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --background: #0C0A09; --foreground: #FAFAF9; --card: #292524; --popover: #1C1917; --canvas: #0C0A09; --column: #1C1917;
+  --primary: #A78BD9; --primary-fg: #1C1917; --primary-hover: #BBA3E3; --primary-subtle: #3B2F57;
+  --muted-fg: #D6D3D1; --border: #44403C; --border-hover: #57534E; --border-pressed: #78716C; --input: #78716C; --chip: #44403C;
+  --due-soon: #FBBF24; --overdue: #FB7185; --toast: #E7E5E4; --toast-fg: #0C0A09; --scrim: rgba(0, 0, 0, 0.6); --note: #241D33;
+  --av-a: #3B2F57; --av-a-ink: #D6C7EE; --av-b: #3D2E12; --av-b-ink: #F3D9A4; --av-c: #4A1D2A; --av-c-ink: #F6C2D0;
+  --av-d: #143A35; --av-d-ink: #B5E3DA; --av-e: #1B2D45; --av-e-ink: #C2D6EE;
+  --keyboard: #292524;
+  --shadow-overlay: 0 4px 12px -2px rgb(0 0 0 / 0.50);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--background); color: var(--foreground); font: 14px/20px var(--font); }
+.page { max-width: 1120px; margin: 0 auto; padding-block: 40px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 48px; }
+header { display: flex; flex-direction: column; gap: 8px; max-width: 68ch; }
+h1 { font-size: 28px; line-height: 36px; font-weight: 600; margin: 0; text-wrap: balance; }
+h2 { font-size: 20px; line-height: 28px; font-weight: 600; margin: 0; text-wrap: balance; }
+h3 { font-size: 14px; line-height: 20px; font-weight: 600; margin: 0; }
+p { margin: 0; }
+.lede { color: var(--muted-fg); }
+.section { display: flex; flex-direction: column; gap: 16px; }
+.section > p { max-width: 68ch; color: var(--muted-fg); }
+kbd { font: 500 12px/16px var(--font); border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--card); color: var(--foreground); }
+svg.g { width: 16px; height: 16px; flex: none; fill: currentColor; }
+
+/* ---------- board pieces ---------- */
+.canvas { background: var(--canvas); border-radius: 10px; padding: 16px; display: flex; gap: 8px; align-items: flex-start; position: relative; overflow: hidden; }
+.column { width: 280px; flex: none; background: var(--column); border-radius: 8px; padding: 0 8px 8px; display: flex; flex-direction: column; }
+.col-head { display: flex; align-items: center; gap: 8px; height: 44px; margin: 0 -8px; padding: 0 12px 0 20px; box-shadow: inset 0 -1px 0 var(--border); }
+.col-head .name { flex: 1; min-width: 0; }
+.count { background: var(--chip); color: var(--muted-fg); font-size: 12px; line-height: 20px; min-width: 20px; padding: 0 6px; border-radius: 4px; text-align: center; font-variant-numeric: tabular-nums; }
+.dots { color: var(--muted-fg); letter-spacing: 1px; }
+.cards { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 12px; display: flex; flex-direction: column; gap: 4px; transition: opacity .2s; }
+.card .title { font-weight: 500; overflow-wrap: anywhere; }
+.meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; color: var(--muted-fg); min-height: 20px; }
+.soon { color: var(--due-soon); } .late { color: var(--overdue); }
+.av { width: 20px; height: 20px; border-radius: 50%; font-size: 12px; line-height: 16px; font-weight: 400; letter-spacing: -0.02em; display: grid; place-items: center; flex: none; }
+.meta > .av { margin-left: auto; }
+.av.a { background: var(--av-a); color: var(--av-a-ink); } .av.b { background: var(--av-b); color: var(--av-b-ink); }
+.av.c { background: var(--av-c); color: var(--av-c-ink); } .av.d { background: var(--av-d); color: var(--av-d-ink); }
+.av.e { background: var(--av-e); color: var(--av-e-ink); }
+.card.pending { opacity: 0.6; }
+.add-row { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; margin-top: 8px; border-radius: var(--radius); color: var(--muted-fg); background: none; border: 0; font: inherit; cursor: pointer; text-align: left; width: 100%; }
+.add-row:hover { background: var(--chip); color: var(--foreground); }
+
+/* ---------- the composer: a card in the making ---------- */
+.composer { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; position: relative; }
+.box { background: var(--card); border: 1px solid var(--input); border-radius: var(--radius); padding: 8px 12px 6px; display: flex; flex-direction: column; gap: 4px; }
+.box.focus, .box:focus-within { box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--primary); }
+.box textarea { border: 0; padding: 0; margin: 0; background: none; font: 500 14px/20px var(--font); color: var(--foreground); resize: none; outline: none; width: 100%; min-height: 40px; overflow: hidden; display: block; }
+.box textarea::placeholder, .placeholder { color: var(--muted-fg); font-weight: 400; }
+.box .text { min-height: 40px; font-weight: 500; }
+.caret { display: inline-block; width: 1px; height: 18px; background: var(--foreground); vertical-align: -4px; margin-left: 1px; }
+.slots { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 -6px; }
+.slot { height: 24px; min-width: 24px; padding: 0 4px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; border-radius: var(--radius); border: 1px solid transparent; background: none; color: var(--muted-fg); font: 400 12px/16px var(--font); cursor: pointer; }
+.slot:hover, .slot.hover { border-color: var(--border-hover); }
+.slot[aria-expanded="true"], .slot.open { border-color: var(--border-pressed); }
+.slot.who { padding: 0; width: 24px; }
+.slot .av { width: 20px; height: 20px; }
+.composer .actions { display: flex; align-items: center; gap: 8px; }
+.composer .limit { margin-left: auto; font-size: 12px; color: var(--muted-fg); font-variant-numeric: tabular-nums; }
+.btn { height: 36px; padding: 0 12px; border-radius: var(--radius); font: 500 14px/20px var(--font); border: 1px solid transparent; cursor: pointer; display: inline-flex; align-items: center; }
+.btn.primary { background: var(--primary); color: var(--primary-fg); }
+.btn.primary:hover { background: var(--primary-hover); }
+.btn.ghost { background: none; color: var(--foreground); }
+.btn.ghost:hover { background: var(--chip); }
+.btn:focus-visible, .add-row:focus-visible, .slot:focus-visible, .row:focus-visible, .day:focus-visible, .nav:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* ---------- the pickers (ADR-041), as a popover from 640 up ---------- */
+.pop { position: absolute; z-index: 5; background: var(--popover); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-overlay); padding: 4px; }
+.pop.date { width: 284px; left: -10px; }
+.pop.people { width: 224px; right: 0; }
+.cal-head { display: flex; align-items: center; height: 36px; padding: 0 0 0 8px; font-weight: 500; }
+.cal-head span { flex: 1; }
+.nav { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid transparent; border-radius: var(--radius); background: none; color: var(--muted-fg); cursor: pointer; }
+.nav:hover { border-color: var(--border-hover); }
+.dow, .days { display: grid; grid-template-columns: repeat(7, 36px); gap: 4px; }
+.dow span { height: 24px; display: grid; place-items: center; font-size: 12px; color: var(--muted-fg); }
+.day { width: 36px; height: 36px; border-radius: var(--radius); border: 1px solid transparent; background: none; font: 400 14px/20px var(--font); color: var(--foreground); cursor: pointer; font-variant-numeric: tabular-nums; }
+.day:hover { border-color: var(--border-hover); }
+.day.today { font-weight: 600; }
+.day.current { color: var(--primary); border-color: var(--primary); }
+.blank { width: 36px; height: 36px; }
+.row { display: flex; align-items: center; gap: 8px; width: 100%; height: 36px; padding: 0 8px; border-radius: var(--radius); border: 1px solid transparent; background: none; font: 400 14px/20px var(--font); color: var(--foreground); cursor: pointer; text-align: left; }
+.row:hover { border-color: var(--border-hover); }
+.row.current { color: var(--primary); border-color: var(--primary); }
+.row .you { color: var(--muted-fg); }
+.row.current .you { color: var(--primary); }
+.row svg.g { color: var(--muted-fg); }
+.pop hr { border: 0; height: 1px; background: var(--border); margin: 4px 0; }
+
+.toast { position: absolute; right: 16px; bottom: 16px; width: min(358px, calc(100% - 32px)); background: var(--toast); color: var(--toast-fg); border-radius: 8px; padding: 12px; display: flex; gap: 8px; align-items: flex-start; box-shadow: var(--shadow-overlay); z-index: 6; }
+.toast p { flex: 1; min-width: 0; }
+.toast .x { background: none; border: 0; color: inherit; width: 20px; height: 20px; padding: 0; cursor: pointer; flex: none; }
+
+/* ---------- live demo ---------- */
+.demo-bar { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+.check { display: inline-flex; gap: 8px; align-items: center; color: var(--muted-fg); cursor: pointer; }
+.check input { accent-color: var(--primary); width: 16px; height: 16px; }
+.demo .canvas { min-height: 820px; }
+.hint { font-size: 12px; color: var(--muted-fg); display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- storyboards ---------- */
+.frames-wrap { overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -4px; padding: 4px; }
+.frames { display: grid; grid-auto-flow: column; grid-auto-columns: 312px; gap: 16px; }
+.frame { scroll-snap-align: start; display: flex; flex-direction: column; gap: 12px; min-width: 0; margin: 0; }
+.frame .canvas { height: 430px; }
+.frames.tall .frame .canvas { height: 730px; }
+.frame .column { width: 100%; }
+.step { display: flex; gap: 10px; align-items: baseline; }
+.step b { font-weight: 600; color: var(--primary); font-variant-numeric: tabular-nums; }
+.frame p { color: var(--muted-fg); font-size: 13px; line-height: 19px; }
+.tag { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--primary); }
+
+/* ---------- phone, Coarse ---------- */
+.phone-row { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.phone { width: 300px; flex: none; border: 1px solid var(--border); border-radius: 28px; padding: 10px; background: var(--background); }
+.phone-screen { border-radius: 20px; overflow: hidden; background: var(--canvas); height: 600px; display: flex; flex-direction: column; position: relative; }
+.p-bar { height: 44px; background: var(--background); display: flex; align-items: center; padding: 0 12px; gap: 8px; font-weight: 500; box-shadow: inset 0 -1px 0 var(--border); flex: none; }
+.p-bar .grow { flex: 1; }
+.p-board { flex: 1; display: flex; gap: 12px; padding: 0 0 0 12px; overflow: hidden; min-height: 0; }
+.p-board .column { width: 245px; padding-bottom: 12px; }
+.p-board .column.peek { width: 34px; padding: 0; }
+.p-board .cards { gap: 12px; padding-top: 12px; }
+.p-board .card { padding: 12px; }
+.p-board .composer { margin-top: 12px; gap: 12px; }
+.p-board .box { padding: 12px 12px 4px; }
+.p-board .slots { margin: 0 -10px; }
+.p-board .slot { height: 44px; min-width: 44px; padding: 0 10px; }
+.p-board .slot.who { width: 44px; padding: 0; }
+.p-board .btn { height: 44px; padding: 0 16px; }
+.keyboard { height: 200px; flex: none; background: var(--keyboard); display: grid; place-items: center; color: var(--muted-fg); font-size: 12px; }
+.scrim { position: absolute; inset: 0; background: var(--scrim); }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--popover); border-radius: 12px 12px 0 0; padding: 0 12px 16px; display: flex; flex-direction: column; }
+.sheet-head { height: 52px; display: flex; align-items: center; font-weight: 600; box-shadow: inset 0 -1px 0 var(--border); margin: 0 -12px 8px; padding: 0 12px 0 16px; }
+.sheet-head span { flex: 1; }
+.sheet .btn { height: 44px; }
+.sheet .dow, .sheet .days { grid-template-columns: repeat(7, 34px); gap: 2px; justify-content: center; }
+.sheet .day, .sheet .blank { width: 34px; height: 34px; }
+.phone-notes { flex: 1; min-width: 240px; max-width: 60ch; display: flex; flex-direction: column; gap: 12px; color: var(--muted-fg); }
+.phone-notes strong { color: var(--foreground); font-weight: 500; }
+.phone-cap { margin-top: 8px; font-size: 12px; color: var(--muted-fg); text-align: center; }
+
+/* ---------- rules ---------- */
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+th { font-weight: 600; font-size: 12px; line-height: 16px; color: var(--muted-fg); }
+td:first-child { font-weight: 500; }
+tr.yours td { background: var(--note); }
+.who-cell { font-size: 12px; color: var(--primary); font-weight: 500; white-space: nowrap; }
+footer { color: var(--muted-fg); font-size: 12px; max-width: 68ch; }
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+</style>
+
+<div class="page">
+  <header>
+    <h1>Adding a card</h1>
+    <p class="lede">The composer for finding U1, with a due date and an assignee as optional inputs (option a, your choice). These are HTML mockups made with the design file's colours and sizes. Nothing in Penpot changed. The rules go into a step 7 ADR that extends ADR-037 §4 and supersedes one line of ADR-041's <em>Out of scope</em>.</p>
+  </header>
+
+  <section class="section demo" aria-labelledby="try-h">
+    <h2 id="try-h">Try it</h2>
+    <p>One column at Fine density, as on 2.5 Board. Press <em>Add card</em> and type a title. Under the title, the calendar and the person are the card's own date and assignee slots, in the places they take on a finished card. Press either to pick, or just press <kbd>Enter</kbd> to add the title alone. In this example, today is Tuesday 1 December 2026.</p>
+    <div class="demo-bar">
+      <label class="check"><input type="checkbox" id="fail-next"> Make the next save fail</label>
+    </div>
+    <div class="canvas" id="demo-canvas">
+      <div class="column">
+        <div class="col-head"><span class="name">In Progress</span><span class="count" id="demo-count">3</span><span class="dots" aria-hidden="true">···</span></div>
+        <div class="cards" id="demo-cards"></div>
+        <div id="demo-foot"></div>
+      </div>
+      <div class="toast" id="demo-toast" hidden role="status">
+        <p id="demo-toast-text"></p>
+        <button class="x" type="button" id="demo-toast-x" aria-label="Close"><svg class="g" viewBox="0 0 256 256" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <p class="sr" aria-live="polite" id="demo-live"></p>
+    </div>
+    <div class="hint"><span><kbd>Enter</kbd> adds the card, with whatever is picked</span><span><kbd>Esc</kbd> closes an open picker first, then the composer</span><span><kbd>Tab</kbd> reaches the two slots after the title</span></div>
+  </section>
+
+  <section class="section" aria-labelledby="flow-h">
+    <h2 id="flow-h">The quick path: a title only</h2>
+    <p>Most cards are just a title, so this path is as fast as before. The two slots sit quietly in the box and are skipped by <kbd>Enter</kbd>.</p>
+    <div class="frames-wrap" tabindex="0" aria-label="The quick path, six frames; scroll sideways"><div class="frames" id="frames-quick"></div></div>
+  </section>
+
+  <section class="section" aria-labelledby="more-h">
+    <h2 id="more-h">With a date and an assignee</h2>
+    <p>The pickers are the drawer's own (ADR-041), opened from the board the way <em>Move card to…</em> is: a popover from 640 up, a bottom sheet below. The calendar is 284 wide and a column's inside is 264, so the popover hangs 10px past the column on each side. It can't open in place as it does in the drawer.</p>
+    <div class="frames-wrap" tabindex="0" aria-label="Picking a date and an assignee, five frames; scroll sideways"><div class="frames tall" id="frames-more"></div></div>
+  </section>
+
+  <section class="section" aria-labelledby="phone-h">
+    <h2 id="phone-h">On a phone</h2>
+    <div class="phone-row">
+      <div>
+        <div class="phone" aria-label="Phone, Coarse density, composer open with the keyboard up">
+          <div class="phone-screen">
+            <div class="p-bar"><span aria-hidden="true">☰</span><span class="grow">Q3 Launch Plan</span><span class="dots">···</span></div>
+            <div class="p-board">
+              <div class="column" id="phone-col-1"></div>
+              <div class="column peek"></div>
+            </div>
+            <div class="keyboard">Keyboard</div>
+          </div>
+        </div>
+        <p class="phone-cap">Typing: the slots are 44 targets</p>
+      </div>
+      <div>
+        <div class="phone" aria-label="Phone, Coarse density, the due date sheet open">
+          <div class="phone-screen">
+            <div class="p-bar"><span aria-hidden="true">☰</span><span class="grow">Q3 Launch Plan</span><span class="dots">···</span></div>
+            <div class="p-board">
+              <div class="column" id="phone-col-2"></div>
+              <div class="column peek"></div>
+            </div>
+            <div class="scrim"></div>
+            <div class="sheet" id="phone-sheet"></div>
+          </div>
+        </div>
+        <p class="phone-cap">The calendar as a bottom sheet</p>
+      </div>
+      <div class="phone-notes">
+        <p><strong>Why the slots are inside the box.</strong> A row of <em>Add card</em>, <em>Cancel</em> and two 44px buttons needs about 324px, and a phone column's inside is 294. Inside the box, each slot sits where its value will show on the finished card: the date on the left and the assignee on the right, as on every card's meta row.</p>
+        <p><strong>Below 640, a picker is a bottom sheet.</strong> The keyboard goes down while it's open. Picking a day closes the sheet and returns focus to the title, so the keyboard comes back.</p>
+        <p>The mocks are scaled down to fit this page. On the device, the column is 318 wide with the next column peeking in.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rules-h">
+    <h2 id="rules-h">The rules</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">When</th><th scope="col">What happens</th><th scope="col">Decided by</th></tr></thead>
+        <tbody>
+          <tr><td>Press <em>Add card</em></td><td>The row becomes a card-shaped box at the bottom of the column, focused on the title, with <em>Add card</em> and <em>Cancel</em> under it</td><td class="who-cell">recommendation, taken</td></tr>
+          <tr class="yours"><td>The box's lower row</td><td>Two slots: a calendar on the left (<em>Due date</em>) and a person on the right (<em>Assignee</em>), where those values show on a finished card. Each is an icon button, 24 at Fine and 44 at Coarse, muted, with no fill at rest</td><td class="who-cell">your call (option a)</td></tr>
+          <tr class="yours"><td>Press a slot</td><td>Its picker opens: from 640 up as a popover under the box, below 640 as a bottom sheet. The pickers are the drawer's (ADR-041): the six-week calendar, and <em>Unassigned</em>, you, then the board's members A–Z, with a filter above eight</td><td class="who-cell">your call (option a)</td></tr>
+          <tr class="yours"><td>A value is picked</td><td>The picker closes and focus goes back to the title. The slot now shows the value as the card will: the date in words (<em>Due tomorrow</em>, <em>Overdue · Nov 30</em>, <em>Dec 4</em>), or the person's avatar. Pressing it again reopens the picker, which has <em>Remove due date</em> or <em>Unassigned</em></td><td class="who-cell">your call (option a)</td></tr>
+          <tr><td><kbd>Enter</kbd> with a title</td><td>The card is added at the bottom with whatever was picked, dimmed until the server answers. One request (SRS UC-14 already takes <code>assigned_to</code> and <code>due_date</code>)</td><td class="who-cell">recommendation, taken</td></tr>
+          <tr class="yours"><td>After the card is added</td><td>The composer closes, and its picks go with it. The <em>Add card</em> row is back, with focus on it</td><td class="who-cell">your call</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Closes an open picker first. A second <kbd>Esc</kbd> closes the composer and drops what's in it</td><td class="who-cell">follows from option a</td></tr>
+          <tr><td><kbd>Enter</kbd> on an empty title</td><td>Closes the composer if nothing is picked. If a date or an assignee is picked, nothing happens: a card needs a title</td><td class="who-cell">follows from option a</td></tr>
+          <tr><td>Clicking elsewhere</td><td>Closes the composer if it's empty. If it has a title or a pick, it stays open so nothing is lost</td><td class="who-cell">recommendation, taken</td></tr>
+          <tr><td>Save fails</td><td>The dimmed card goes away, and the composer opens again with the title, date and assignee all still in it. A toast says <em>Couldn’t add “…”.</em> and the reason (ADR-044)</td><td class="who-cell">recommendation, taken</td></tr>
+          <tr><td>Who can be assigned</td><td>Only the board's members (SRS UC-14, assignment is participation). Someone who hasn't joined the board isn't in the list</td><td class="who-cell">already in the spec</td></tr>
+          <tr><td>A long title</td><td>Wraps and grows the box. A count appears from 450 characters; the limit is 500</td><td class="who-cell">for step 7</td></tr>
+          <tr><td>A second column's composer</td><td>Opening it closes the first, keeping the first's content only if it isn't empty</td><td class="who-cell">for step 7</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>Second design review, step 4 (triage), 2026-12-01. The record is <code>review.md</code>; this page shows finding U1. Glyphs are Phosphor (regular). Wordings follow ADR-037 §5 (dates) and ADR-044 §16 (failures).</footer>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 256 256"><path d="M224 128a8 8 0 0 1-8 8h-80v80a8 8 0 0 1-16 0v-80H40a8 8 0 0 1 0-16h80V40a8 8 0 0 1 16 0v80h80a8 8 0 0 1 8 8Z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 256 256"><path d="M205.66 194.34a8 8 0 0 1-11.32 11.32L128 139.31l-66.34 66.35a8 8 0 0 1-11.32-11.32L116.69 128 50.34 61.66a8 8 0 0 1 11.32-11.32L128 116.69l66.34-66.35a8 8 0 0 1 11.32 11.32L139.31 128Z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 256 256"><path d="M208 32h-24v-8a8 8 0 0 0-16 0v8H88v-8a8 8 0 0 0-16 0v8H48a16 16 0 0 0-16 16v160a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16V48a16 16 0 0 0-16-16ZM72 48v8a8 8 0 0 0 16 0v-8h80v8a8 8 0 0 0 16 0v-8h24v32H48V48Zm136 160H48V96h160v112Z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 256 256"><path d="M230.92 212c-15.23-26.33-38.7-45.21-66.09-54.16a72 72 0 1 0-73.66 0C63.78 166.78 40.31 185.66 25.08 212a8 8 0 1 0 13.85 8c18.84-32.56 52.14-52 89.07-52s70.23 19.44 89.07 52a8 8 0 1 0 13.85-8ZM72 96a56 56 0 1 1 56 56 56.06 56.06 0 0 1-56-56Z"/></symbol>
+  <symbol id="i-left" viewBox="0 0 256 256"><path d="M165.66 202.34a8 8 0 0 1-11.32 11.32l-80-80a8 8 0 0 1 0-11.32l80-80a8 8 0 0 1 11.32 11.32L91.31 128Z"/></symbol>
+  <symbol id="i-right" viewBox="0 0 256 256"><path d="m181.66 133.66-80 80a8 8 0 0 1-11.32-11.32L164.69 128 90.34 53.66a8 8 0 0 1 11.32-11.32l80 80a8 8 0 0 1 0 11.32Z"/></symbol>
+</svg>
+
+<script>
+(function () {
+  function g(id) { return '<svg class="g" viewBox="0 0 256 256" aria-hidden="true"><use href="#i-' + id + '"/></svg>'; }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  var TODAY = new Date(2026, 11, 1);
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var MEMBERS = [
+    { id: 'ap', name: 'Ayu Pratama', ini: 'AP', hue: 'a', you: true },
+    { id: 'dn', name: 'Dimas Nugroho', ini: 'DN', hue: 'd' },
+    { id: 'jt', name: 'Joko Tirtana', ini: 'JT', hue: 'b' },
+    { id: 'mk', name: 'Maya Kusuma', ini: 'MK', hue: 'e' },
+    { id: 'sl', name: 'Sari Lestari', ini: 'SL', hue: 'c' }
+  ];
+  function member(id) { for (var i = 0; i < MEMBERS.length; i++) if (MEMBERS[i].id === id) return MEMBERS[i]; return null; }
+  function av(m) { return '<span class="av ' + m.hue + '">' + m.ini + '</span>'; }
+  function dateWords(iso) {
+    var p = iso.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]);
+    var diff = Math.round((d - TODAY) / 864e5);
+    var label = SHORT[d.getMonth()] + ' ' + d.getDate() + (d.getFullYear() !== 2026 ? ', ' + d.getFullYear() : '');
+    if (diff < 0) return { t: 'Overdue · ' + label, c: 'late' };
+    if (diff === 0) return { t: 'Due today', c: 'soon' };
+    if (diff === 1) return { t: 'Due tomorrow', c: 'soon' };
+    return { t: label, c: '' };
+  }
+  function iso(y, m, d) { return y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'); }
+
+  /* ---------- shared HTML builders ---------- */
+  function cardHTML(c) {
+    var meta = '';
+    if (c.due || c.who) {
+      var w = c.due ? dateWords(c.due) : null;
+      meta = '<div class="meta">' + (w ? '<span class="' + w.c + '">' + w.t + '</span>' : '') + (c.who ? av(member(c.who)) : '') + '</div>';
+    }
+    return '<div class="card' + (c.pending ? ' pending' : '') + '"><span class="title">' + esc(c.title) + '</span>' + meta + '</div>';
+  }
+  var BASE = [
+    { title: 'Write the launch announcement', due: '2026-11-28', who: 'ap' },
+    { title: 'Send the press kit to the three trade outlets', due: '2026-12-02', who: 'jt' },
+    { title: 'Final pricing sign-off', due: '2026-11-20', who: 'sl' }
+  ];
+  function slotsHTML(o) {
+    var w = o.due ? dateWords(o.due) : null;
+    var d = '<span class="slot' + (o.open === 'date' ? ' open' : '') + '">' + (w ? '<span class="' + w.c + '">' + w.t + '</span>' : g('cal')) + '</span>';
+    var p = '<span class="slot who' + (o.open === 'who' ? ' open' : '') + '">' + (o.who ? av(member(o.who)) : g('user')) + '</span>';
+    return '<div class="slots">' + d + p + '</div>';
+  }
+  function calendarHTML(o) {
+    var y = o.y, m = o.m, first = new Date(y, m, 1).getDay(), n = new Date(y, m + 1, 0).getDate();
+    var h = '<div class="cal-head"><span>' + MONTHS[m] + ' ' + y + '</span>' +
+      '<button type="button" class="nav" data-nav="-1" aria-label="Previous month">' + g('left') + '</button>' +
+      '<button type="button" class="nav" data-nav="1" aria-label="Next month">' + g('right') + '</button></div>';
+    h += '<div class="dow" aria-hidden="true">' + ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(function (s) { return '<span>' + s + '</span>'; }).join('') + '</div><div class="days">';
+    for (var i = 0; i < 42; i++) {
+      var day = i - first + 1;
+      if (day < 1 || day > n) { h += '<span class="blank"></span>'; continue; }
+      var k = iso(y, m, day);
+      var cls = 'day' + (y === 2026 && m === 11 && day === 1 ? ' today' : '') + (o.due === k ? ' current' : '');
+      h += '<button type="button" class="' + cls + '" data-day="' + k + '" aria-label="' + MONTHS[m] + ' ' + day + '"' + (o.due === k ? ' aria-current="date"' : '') + '>' + day + '</button>';
+    }
+    h += '</div>';
+    if (o.due) h += '<hr><button type="button" class="row" data-clear="date">' + g('x') + 'Remove due date</button>';
+    return h;
+  }
+  function peopleHTML(o) {
+    var h = '<button type="button" class="row' + (!o.who ? ' current' : '') + '" data-who="">' + g('user') + 'Unassigned</button>';
+    MEMBERS.forEach(function (m) {
+      h += '<button type="button" class="row' + (o.who === m.id ? ' current' : '') + '" data-who="' + m.id + '">' + av(m) + '<span>' + m.name + (m.you ? ' <span class="you">(you)</span>' : '') + '</span></button>';
+    });
+    return h;
+  }
+  function composerHTML(o) {
+    var text = o.title ? '<span>' + esc(o.title) + '</span>' + (o.caret !== false ? '<span class="caret"></span>' : '') : '<span class="caret"></span><span class="placeholder">Card title</span>';
+    var pop = '';
+    if (o.open === 'date') pop = '<div class="pop date" style="top:' + (o.popTop || 92) + 'px">' + calendarHTML({ y: 2026, m: 11, due: o.due }) + '</div>';
+    if (o.open === 'who') pop = '<div class="pop people" style="top:' + (o.popTop || 92) + 'px">' + peopleHTML(o) + '</div>';
+    return '<div class="composer"><div class="box' + (o.focus !== false ? ' focus' : '') + '"><div class="text">' + text + '</div>' + slotsHTML(o) + '</div>' +
+      '<div class="actions"><span class="btn primary">Add card</span><span class="btn ghost">Cancel</span></div>' + pop + '</div>';
+  }
+  function addRowHTML() { return '<div class="add-row">' + g('plus') + 'Add card</div>'; }
+  function columnHTML(o) {
+    var cards = (o.cards || BASE).map(cardHTML).join('');
+    return '<div class="col-head"><span class="name">In Progress</span><span class="count">' + (o.count || 3) + '</span><span class="dots">···</span></div>' +
+      '<div class="cards">' + cards + '</div>' + (o.composer ? composerHTML(o.composer) : addRowHTML());
+  }
+  function frameHTML(f) {
+    return '<figure class="frame"><div class="canvas"><div class="column">' + columnHTML(f) + '</div>' + (f.toast ? '<div class="toast" style="left:12px;right:12px;bottom:12px;width:auto"><p>' + f.toast + '</p>' + g('x') + '</div>' : '') + '</div>' +
+      '<figcaption class="step"><b>' + f.n + '</b><div>' + (f.tag ? '<span class="tag">' + f.tag + '</span>' : '') + '<h3>' + f.h + '</h3><p>' + f.p + '</p></div></figcaption></figure>';
+  }
+
+  /* ---------- storyboard 1: the quick path ---------- */
+  var quick = [
+    { n: 1, h: 'At rest', p: 'The quiet <em>Add card</em> row from ADR-037 §4, after the last card.' },
+    { n: 2, h: 'Open', p: 'The row becomes a card-shaped box, focused on the title. Under the title are the two empty slots, a calendar on the left and a person on the right, where a card shows its date and its assignee.', composer: {} },
+    { n: 3, h: 'Typed', p: 'The title is set in the card title’s own type, so the box reads as the card being written.', composer: { title: 'Book the launch venue' } },
+    { n: 4, tag: 'Your rule', h: 'Added, waiting', p: '<kbd>Enter</kbd> puts the card in place at once, dimmed until the server answers, and the composer closes. Focus goes back to the <em>Add card</em> row.', cards: BASE.concat([{ title: 'Book the launch venue', pending: true }]), count: 4 },
+    { n: 5, h: 'Saved', p: 'The server’s answer turns the card fully on. Teammates see it arrive with the usual motion.', cards: BASE.concat([{ title: 'Book the launch venue' }]), count: 4 },
+    { n: 6, tag: 'Your rule', h: 'If it fails', p: 'The dimmed card goes away, the composer opens again with everything still in it, and a toast says what didn’t save and why.', composer: { title: 'Book the launch venue' }, toast: 'Couldn’t add “Book the launch venue”. Can’t reach CollaboTask. Check your connection and try again.' }
+  ];
+  document.getElementById('frames-quick').innerHTML = quick.map(frameHTML).join('');
+
+  /* ---------- storyboard 2: with a date and an assignee ---------- */
+  var more = [
+    { n: 1, h: 'Press the calendar', p: 'The calendar opens as a popover under the box: the drawer’s own, six weeks, today in semibold. It covers the buttons below it until you pick.', composer: { title: 'Book the launch venue', open: 'date', caret: false, focus: false } },
+    { n: 2, h: 'A date is picked', p: 'Picking 2 December closes the calendar and returns focus to the title. The slot now reads <em>Due tomorrow</em> in amber, exactly as the card will.', composer: { title: 'Book the launch venue', due: '2026-12-02' } },
+    { n: 3, h: 'Press the person', p: 'The assignee picker: <em>Unassigned</em>, you, then the board’s members A–Z. Only members are offered, because assigning someone means they work on the board.', composer: { title: 'Book the launch venue', due: '2026-12-02', open: 'who', caret: false, focus: false } },
+    { n: 4, h: 'Both picked', p: 'The box now looks like the finished card: title, then the date on the left and the avatar on the right. Press either value to change or remove it.', composer: { title: 'Book the launch venue', due: '2026-12-02', who: 'mk' } },
+    { n: 5, tag: 'Your rule', h: 'Added', p: '<kbd>Enter</kbd> adds the card with both values in one request. It waits dimmed, then turns fully on. The composer closes.', cards: BASE.concat([{ title: 'Book the launch venue', due: '2026-12-02', who: 'mk', pending: true }]), count: 4 }
+  ];
+  document.getElementById('frames-more').innerHTML = more.map(frameHTML).join('');
+
+  /* ---------- phones ---------- */
+  var phoneCards = BASE.slice(1);
+  document.getElementById('phone-col-1').innerHTML = columnHTML({ cards: phoneCards, composer: { title: 'Book the launch venue' } });
+  document.getElementById('phone-col-2').innerHTML = columnHTML({ cards: phoneCards, composer: { title: 'Book the launch venue', open: null, focus: false, caret: false } });
+  document.getElementById('phone-sheet').innerHTML = '<div class="sheet-head"><span>Due date</span><span class="btn ghost">Close</span></div>' + calendarHTML({ y: 2026, m: 11, due: null });
+  // mark the calendar slot as the open one on the sheet phone
+  var s2 = document.querySelector('#phone-col-2 .slot'); if (s2) s2.classList.add('open');
+
+  /* ---------- the live demo ---------- */
+  var cardsEl = document.getElementById('demo-cards');
+  var foot = document.getElementById('demo-foot');
+  var count = document.getElementById('demo-count');
+  var toast = document.getElementById('demo-toast');
+  var toastText = document.getElementById('demo-toast-text');
+  var live = document.getElementById('demo-live');
+  var failNext = document.getElementById('fail-next');
+  var state = null; // { due, who, open, y, m }
+
+  cardsEl.innerHTML = BASE.map(cardHTML).join('');
+  function setCount() { count.textContent = cardsEl.children.length; }
+
+  function showRow(focus) {
+    state = null;
+    foot.innerHTML = '<button type="button" class="add-row" id="demo-add">' + g('plus') + 'Add card</button>';
+    var b = document.getElementById('demo-add');
+    b.addEventListener('click', function () { openComposer({ title: '' }); });
+    if (focus) b.focus();
+  }
+
+  function openComposer(o) {
+    state = { due: o.due || null, who: o.who || null, open: null, y: 2026, m: 11 };
+    foot.innerHTML =
+      '<div class="composer" id="demo-composer">' +
+        '<div class="box"><textarea id="demo-field" rows="2" maxlength="500" placeholder="Card title" aria-label="Card title"></textarea>' +
+        '<div class="slots" id="demo-slots"></div></div>' +
+        '<div class="actions"><button type="button" class="btn primary" id="demo-submit">Add card</button>' +
+        '<button type="button" class="btn ghost" id="demo-cancel">Cancel</button><span class="limit" id="demo-limit"></span></div>' +
+        '<div id="demo-pop"></div>' +
+      '</div>';
+    var f = document.getElementById('demo-field');
+    f.value = o.title || '';
+    grow(f); limit(f); renderSlots();
+    f.focus(); f.setSelectionRange(f.value.length, f.value.length);
+    f.addEventListener('input', function () { grow(f); limit(f); });
+    f.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); submit(); }
+    });
+    document.getElementById('demo-submit').addEventListener('click', submit);
+    document.getElementById('demo-cancel').addEventListener('click', function () { showRow(true); });
+  }
+
+  function renderSlots() {
+    var s = document.getElementById('demo-slots'); if (!s) return;
+    var w = state.due ? dateWords(state.due) : null;
+    var m = state.who ? member(state.who) : null;
+    s.innerHTML =
+      '<button type="button" class="slot" id="slot-date" aria-haspopup="dialog" aria-expanded="' + (state.open === 'date') + '" aria-label="' + (w ? 'Due date: ' + w.t : 'Due date') + '">' + (w ? '<span class="' + w.c + '">' + w.t + '</span>' : g('cal')) + '</button>' +
+      '<button type="button" class="slot who" id="slot-who" aria-haspopup="listbox" aria-expanded="' + (state.open === 'who') + '" aria-label="' + (m ? 'Assignee: ' + m.name : 'Assignee') + '">' + (m ? av(m) : g('user')) + '</button>';
+    document.getElementById('slot-date').addEventListener('click', function () { toggle('date'); });
+    document.getElementById('slot-who').addEventListener('click', function () { toggle('who'); });
+  }
+
+  function toggle(which) { state.open = state.open === which ? null : which; renderSlots(); renderPop(); }
+
+  function renderPop() {
+    var holder = document.getElementById('demo-pop'); if (!holder) return;
+    if (!state.open) { holder.innerHTML = ''; return; }
+    var box = document.querySelector('#demo-composer .box');
+    var top = box.offsetHeight + 4;
+    if (state.open === 'date') {
+      holder.innerHTML = '<div class="pop date" role="dialog" aria-label="Due date" style="top:' + top + 'px">' + calendarHTML({ y: state.y, m: state.m, due: state.due }) + '</div>';
+    } else {
+      holder.innerHTML = '<div class="pop people" role="listbox" aria-label="Assignee" style="top:' + top + 'px">' + peopleHTML(state) + '</div>';
+    }
+    var pop = holder.firstChild;
+    pop.addEventListener('click', function (e) {
+      var t = e.target.closest('button'); if (!t) return;
+      if (t.dataset.nav) { state.m += +t.dataset.nav; if (state.m < 0) { state.m = 11; state.y--; } if (state.m > 11) { state.m = 0; state.y++; } renderPop(); return; }
+      if (t.dataset.day) state.due = t.dataset.day;
+      else if (t.dataset.clear) state.due = null;
+      else if (t.dataset.who !== undefined) state.who = t.dataset.who || null;
+      else return;
+      state.open = null; renderSlots(); renderPop();
+      document.getElementById('demo-field').focus();
+    });
+    var first = pop.querySelector('.current') || pop.querySelector('.day.today') || pop.querySelector('button');
+    if (first) first.focus();
+  }
+
+  function grow(f) { f.style.height = 'auto'; f.style.height = f.scrollHeight + 'px'; }
+  function limit(f) { var l = document.getElementById('demo-limit'); l.textContent = f.value.length >= 450 ? f.value.length + ' / 500' : ''; }
+
+  function submit() {
+    var f = document.getElementById('demo-field');
+    var title = f.value.trim();
+    if (!title) {
+      if (state.due || state.who) { f.focus(); return; }
+      showRow(true); return;
+    }
+    hideToast();
+    var data = { title: title, due: state.due, who: state.who };
+    var wrap = document.createElement('div');
+    wrap.innerHTML = cardHTML({ title: title, due: data.due, who: data.who, pending: true });
+    var card = wrap.firstChild;
+    cardsEl.appendChild(card); setCount();
+    var willFail = failNext.checked;
+    showRow(true);
+    setTimeout(function () {
+      if (willFail) {
+        failNext.checked = false;
+        card.remove(); setCount();
+        openComposer(data);
+        toastText.textContent = 'Couldn’t add “' + title + '”. Can’t reach CollaboTask. Check your connection and try again.';
+        toast.hidden = false;
+      } else {
+        card.classList.remove('pending');
+        live.textContent = 'Card added: ' + title;
+      }
+    }, 900);
+  }
+  function hideToast() { toast.hidden = true; }
+  document.getElementById('demo-toast-x').addEventListener('click', hideToast);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || !state) return;
+    e.preventDefault();
+    if (state.open) { state.open = null; renderSlots(); renderPop(); document.getElementById('demo-field').focus(); }
+    else showRow(true);
+  });
+
+  document.addEventListener('pointerdown', function (e) {
+    var c = document.getElementById('demo-composer');
+    if (!c || c.contains(e.target) || e.target.closest('.demo-bar') || e.target.closest('#demo-toast')) return;
+    if (state.open) { state.open = null; renderSlots(); renderPop(); return; }
+    var f = document.getElementById('demo-field');
+    if (f && !f.value.trim() && !state.due && !state.who) showRow(false);
+  });
+
+  showRow(false);
+})();
+</script>

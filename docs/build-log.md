@@ -183,3 +183,237 @@ Zone split: **Vite SPA** for the app zone (`app.collabotask.com`), **Astro** SSG
 State: **TanStack Query** for server/REST state, **Zustand** for WS push and UI state, with WebSocket patching the query cache (ADR-012).
 
 Also: React Router v7; URL-based card modal; `_authenticated` layout route as the auth guard; feature-based folders; shadcn/ui + Tailwind; axios with a CSRF interceptor; WS connects once on app mount.
+
+---
+
+## UI foundations ✅ settled, not built
+
+[ADR-017](architecture/adr/adr-017-ui-foundations.md) · supersedes the uncommitted `architecture/design-tokens.md` proposal
+
+The visual baseline for the app zone, decided by grilling then by rendering. Settled: density (2-line card clamp, 8 cards at 1440×900 — verified 612px of cards against 704px of visible column), **contained column panels** as the board structure, plum `#6B4E9E` as the primary (6.54:1 on white, so one value serves fill, ring and link text), warm stone neutrals, an eight-hue identity palette whose roles swap between modes, **no shadow on a resting card** (shadow means "temporarily lifted", nothing else), a 4/6/8 radius ladder, Poppins at a 14px default across five steps, dark-ready-but-not-dark-shipped, and a pointer-only ≥1024px scope. **The scope clause was superseded on 2026-11-17 by [ADR-019](architecture/adr/adr-019-responsive-touch-scope.md)**; everything else in ADR-017 stands.
+
+Chosen by looking, not arguing: three structural directions were rendered side by side in both themes before anything was locked. Direction C ("bare") was eliminated by measurement — a card with no surface step needs a 3:1 border to identify itself, so the least-drawn direction ends up with the heaviest edges.
+
+Seven defects found and fixed along the way, four of them in the superseded draft: `--drag-over` at 1.02:1 and `--drop-placeholder` at 1.37:1 on the P0 drag path, `--success` shipped unaudited at 2.54:1, `--column-header` identical to `--column`, plus three found while deriving the dark values — `--muted-foreground` fails on a column panel at stone-500, `--primary-foreground` inverts between modes, and every identity rail fails in dark unless the palette swaps roles.
+
+ADR-017 deliberately spends **no** channel on interaction state. The channels left unspent — opacity, motion, dashed border, cursor, icon, column-panel tint — are listed in the ADR as ADR-018's budget. ADR-019 later struck **cursor** from that budget at coarse pointer (a touchscreen has no cursor) and added three constraints of its own.
+
+---
+
+## Responsive scope and touch interaction ✅ settled, not built
+
+[ADR-019](architecture/adr/adr-019-responsive-touch-scope.md) · supersedes [ADR-017](architecture/adr/adr-017-ui-foundations.md) §8 only
+
+Phones and tablets move **into** Phase 1, with card dragging working on touch. Settled by grilling: two adaptation axes (width drives layout, pointer drives density, touch sensors always registered), **two board layouts with the crossover at 640px** — chosen over 768px because an iPad mini in portrait is 744px and would otherwise render one ~670px column — a **horizontal snap strip** below that with the next column peeking by exactly 44px, **long-press pickup** at 200–250ms with no grip handle, **adjacent-only drag reach** on the strip, a **coarse-pointer density scale** (6 cards at 390×844; the smallest possible card is exactly 44px tall), and presence capped at 3 avatars plus an overflow chip.
+
+ADR-017 §8's third argument did not survive: *"a drag must cross columns the user cannot see"* assumed a fixed 280px column, which is a premise rather than a property of phones. Its other two arguments — that a second density scale is real cost, and that a phone board deserves design — both stand and are paid rather than dodged.
+
+A **"Move to…" picker ships at every breakpoint**, not just on phones: WCAG 2.2 SC 2.5.7 requires a no-drag alternative to every drag, so the picker is what makes drag-and-drop AA-conformant at *desktop* width too. It is also the keyboard move path, and it makes a cross-board phone move one activity row instead of three.
+
+Two findings surfaced that ADR-018 inherits: the **cursor** channel is void on touch, and the **read-only banner must be persistent** — a non-joined member on a workspace-visible board gets a fully visible, entirely uneditable board (`CheckMutateAccess`), and on touch the banner is the only signal distinguishing "no permission" from "broken".
+
+---
+
+## State vocabulary ✅ settled, not built
+
+[ADR-018](architecture/adr/adr-018-state-vocabulary.md) · spends the budget [ADR-017](architecture/adr/adr-017-ui-foundations.md) reserved, under [ADR-019](architecture/adr/adr-019-responsive-touch-scope.md)'s four constraints · supersedes nothing · PRD §5.4 SC 2.5.8 gap **closed**
+
+What every interaction state looks like, with real values. Written after ADR-019 despite the lower number, which ADR-017 had reserved by filename.
+
+**Enumeration came first, deliberately.** ADR-017 records that the draft it replaced failed by assigning every channel *before* counting what needed one, then running out. So ADR-018 lists **39 states** — grouped by cause, including the six that nearly got cut (connection health, other people's changes) and session-expiry, which was missed on the first pass — and assigns nothing until the list is closed. Every one is covered at the end, and no channel carries two meanings.
+
+Of ADR-017's seven reserved channels: **four confirmed** (opacity, dashed border, column tint, lock icon), **one overturned**, **one demoted**, **one struck**.
+
+**Motion was overturned by measurement.** ADR-017 reserved it for "server-corrected". That state needs **eleven consecutive drops into the same shrinking gap** to fire (`PositionStep` 1000 against a 0.5 threshold) and **preserves visible order when it does** — the rebalance rewrites positions with `ROW_NUMBER() OVER (ORDER BY position ASC, id ASC)`, so nothing on screen moves. Zero render sites, the same shape of defect as the draft's unaudited `--success`. Re-pointed to **"a teammate did this"**, which fires constantly and is PRD §4.2's literal promise. It needs no actor field — which the backend does not have — because movement is triggered by a position actually changing, and the broadcast for your own move is a no-op.
+
+**Settled by looking, not arguing**, as ADR-017 did for board structure: two throwaway pages, one comparing four movement policies on live boards and one showing every state value on its real surfaces.
+
+**Three defects found that arithmetic alone would have shipped**, all of which look fine on screen — plus one value that passes and still should not be used:
+
+- **`opacity: 50%` for "saving" fails body text at 3.44:1.** The whole card is one compositing layer, so its text blends toward the *column*, not the card fill.
+- **The meta row fails long before the title** — muted grey under a fade clears 4.5:1 only at 80%, where the card looks untouched. Resolved by promoting the meta row to `--foreground` while in flight: the card is de-emphasised as a whole, so its internal hierarchy has nothing left to express.
+- **ADR-017's own `--input` is too thin for the drop placeholder** at 3.22:1 — it clears the 3:1 minimum by 0.22, having been chosen for a white field. The placeholder only ever appears inside a column you are already over, so it sits on the drag-over tint, never the bare panel; ADR-017 stated the 3:1 requirement without noticing it had already darkened that surface.
+- **shadcn's `hover:bg-accent` dissolves a card into its column**, since ADR-017 sets `--accent` and `--board-column` to the same `#F5F5F4`. Hover moved to the card edge, walking three consecutive stone steps.
+
+A fifth collision was headed off: shadcn's `disabled:opacity-50` would have put two meanings on the opacity channel on day one. **Nothing in the app is "disabled"** — the three situations split into *not allowed* (remove the control plus a persistent banner), *in flight* (plum-subtle, says "wait" not "no"), and *form not satisfied* (grey but still a button). **Dimming means one thing: your change hasn't landed** — and the object is genuinely inert, backed by a `timeout: 10000` on the axios client, which currently has none at all, so a hung request would otherwise freeze a card until reload.
+
+Values, all computed: drag-over `#D6D3D1` at **1.37:1** against the panel (the draft's was 1.02:1) on the column **body only**, since the header's rule vanishes on a tint · placeholder `#57534E` 2px dashed at **5.12:1** · in-flight 60% · 24×24 hit areas at mouse density with both 20px avatars declared **not targets**, which closes PRD §5.4's first gap.
+
+**Motion specifics**, which ADR-017 deferred here by name: 120ms chrome / 200ms board objects / 260ms containers, arriving decelerates and leaving accelerates. A rejected move is **not** animated — easing it back would be indistinguishable from a teammate putting it there. Nothing animates unless visible before *and* after, because an unbounded column can move a card thousands of pixels. Under `prefers-reduced-motion` movement becomes a **cross-fade, not nothing**: removing it outright would take the only explanation of a changing board away from the people least able to absorb one.
+
+**Icons: Phosphor v2, Regular at 16px** — which renders at exactly 1.00px, matching ADR-017's 1px borders (Lucide would give 1.33px). **Regular is furniture, Fill is the channel**: a filled icon means a state, a Regular one labels an action. Costs roughly ten import rewrites, since shadcn's components ship Lucide.
+
+**Two channels have no Phase-1 render site, both recorded rather than fixed:** the archive icon (archived boards are filtered out of the list and 404 on every access path, so Unarchive is unreachable too) and `--done`/emerald (cards have no status field; a column titled "Done" is free text).
+
+Figma covers both densities without doubling: the state values turn out to be **density-independent** — every one is a colour, an opacity, a stroke weight or a duration — so a second two-mode collection carries only ADR-019 §7's seven numbers, states are component variants rather than frames, and the frame budget is the fine set plus exactly one 390×844 phone board, since layout is a breakpoint and cannot be produced by flipping a mode.
+
+---
+
+## Design file, Stages 1 to 4 ✅ drawn 2026-11-23
+
+[ADR-020](architecture/adr/adr-020-design-tool-penpot.md) (the tool) · [ADR-021](architecture/adr/adr-021-design-inventory-corrections.md) to [ADR-039](architecture/adr/adr-039-drag-and-phone-board.md) · [design-file-inventory.md](architecture/design-file-inventory.md) §7 is the record · Penpot `Collabotask App`, which is **not in git**
+
+The design file holds the foundations board, **19 parts** and **all fifteen whole-screen boards**, each built from the parts, with the extra boards some states need (2.3 and 2.4's states, 2.12's two wordings, 2.14 as a card drag and a column drag, 2.15's drag board). **210 tokens** in five sets and two theme groups, so every board flips Light ↔ Dark and Fine ↔ Coarse by switching a theme, never by redrawing.
+
+**Question 4 was asked before every stage: "which values here have no token, and which choices were never made?"** It fired at seventeen stages out of seventeen, and each answer became an ADR before anything was drawn. With the inventory's corrections (ADR-021) and the side menu (ADR-034), that is nineteen ADRs, ADR-021 to ADR-039, most decided by the user on a rendered page with every option shown in both themes.
+
+ADR by ADR, for finding the right one (each ADR holds its values, the user's calls and its *Code consequence*):
+- [ADR-021](architecture/adr/adr-021-design-inventory-corrections.md): the inventory's five open questions. Archive is two-way, columns get Move left / right, four rules for overlays below 640, Join on the read-only banner.
+- [ADR-022](architecture/adr/adr-022-form-control-geometry.md): a control's size. Height 36/44, padding 12, field gap 16/20, form width 400.
+- [ADR-023](architecture/adr/adr-023-spacing-between-objects.md): the space between objects. Screen edge, column gap, board rail, border widths, section gap.
+- [ADR-024](architecture/adr/adr-024-control-and-field-internals.md): inside a field and a control. Inner and icon gaps, icon 16, the 2px focus ring at a 2px offset.
+- [ADR-025](architecture/adr/adr-025-identity-hues-as-tokens.md): the identity hues as tokens, and the Avatar's looks.
+- [ADR-026](architecture/adr/adr-026-count-chip.md): the count chip (`color.chip`, height 20, padding 6).
+- [ADR-027](architecture/adr/adr-027-column-header.md): the column header's inside, and the ⋯ shown at rest.
+- [ADR-028](architecture/adr/adr-028-banner.md): the read-only banner, with one look.
+- [ADR-029](architecture/adr/adr-029-skeleton-block.md): the skeleton block (`color.skeleton`, no pulse).
+- [ADR-030](architecture/adr/adr-030-toast.md): the inverted toast, and *removed from workspace* lands on `/workspaces`.
+- [ADR-031](architecture/adr/adr-031-presence-cluster.md): the presence cluster and its `+N` seat.
+- [ADR-032](architecture/adr/adr-032-auth-form-errors-and-password-rules.md): where Login and Register report errors, and the four password rules (the user's call against NIST).
+- [ADR-033](architecture/adr/adr-033-workspace-screens.md): the two workspace screens, the `Tile`, and the empty-state drawings.
+- [ADR-034](architecture/adr/adr-034-side-menu.md): the side menu, beside the content from 1024 and sliding over below.
+- [ADR-035](architecture/adr/adr-035-sidebar-loading-failure-and-switcher-mark.md): the sidebar's loading, failure and switcher dot.
+- [ADR-036](architecture/adr/adr-036-one-sided-rules-as-inset-shadows.md): one-sided rules drawn as inset shadows (code still uses borders).
+- [ADR-037](architecture/adr/adr-037-board-at-rest.md): 2.5 Board at rest, *Add card*, late dates in words.
+- [ADR-038](architecture/adr/adr-038-board-states-group-d.md): 2.6 to 2.13, the card drawer and the state screens.
+- [ADR-039](architecture/adr/adr-039-drag-and-phone-board.md): 2.14 Drag and 2.15 Phone.
+
+Things drawing found that reading would not have:
+- **The skeleton was invisible** in Light: `--muted` is the column's own colour (ADR-029).
+- **No one-sided rule had ever drawn.** Penpot saves per-side stroke widths and draws none of them, so 54 rules became inset shadows (ADR-036).
+- **Late dates were told apart by colour alone**, failing WCAG 1.4.1, so they now carry words (ADR-037).
+- **The phone's card count**, the one assumed number in ADR-019 §7, was checked by eye: 5 whole cards and 44px of the sixth (ADR-039).
+
+Every board passes the binding check (inventory §7.5), which finds typed-in values that should be tokens, apart from the card `⋯` glyph, whose size has no token. Next is Stage 5, the ~18 overlays.
+
+---
+
+## Design file, Stage 5 ✅ drawn 2026-11-24
+
+[ADR-040](architecture/adr/adr-040-menus-and-the-confirmation.md) to [ADR-044](architecture/adr/adr-044-the-sidebar-sliding-over-and-the-toast.md) · [design-file-inventory.md](architecture/design-file-inventory.md) §7 is the record · Penpot `Collabotask App`, which is **not in git**
+
+Every overlay is drawn, in five groups, each settling its kind of container once: the menus and the confirmation (ADR-040), the card drawer's pickers (ADR-041), the forms (ADR-042), the lists (ADR-043), and the sidebar sliding over and the toast (ADR-044). A new page, `Overlays`, holds **47 screens**, each with one overlay open over a copy of a whole-screen board. **222 tokens** and **34 parts**: twelve token entries and fifteen parts came with Stage 5.
+
+**Question 4 was asked before every group**, and each answer became an ADR before anything was drawn. Most choices were made by the user on a rendered page, with every option drawn in both themes; across the five groups the user took most recommendations and overrode a handful, each recorded in its ADR with its cost.
+
+Things drawing and the backend code found that reading the design docs would not have:
+- **A phone could have stacked a full-height sheet on a full-height sheet** (*Move card to…* from the drawer). Every picker now opens in place (ADR-041).
+- **Nothing refused removing the workspace owner**, and **leaving a board told open lists nothing**. Two backend items, the SRS edited first (ADR-043).
+- **Archiving evicts no one**, so the archive toast's *Undo* can bring teammates back from the "gone" screen, best effort (ADR-044).
+- **A workspace role change has no live message**, so a demoted admin learns of it from a 403; the board now reloads after a refused change (ADR-044).
+
+Every board passes the binding check (inventory §7.5) apart from the card `⋯` glyph and the calendar's today, whose sizes have no token. Next is Stage 6, the final check.
+
+**Regrouped 2026-11-25, before Stage 6** ([ADR-045](architecture/adr/adr-045-design-file-pages-by-area.md)): a screen on `Page 1` and what opens over it on `Overlays` were drawn far apart, so a developer couldn't tell which flow to build. The 73 boards now sit on three pages by area, **Account**, **Workspaces** and **Board**, one row per screen: at rest, its states, what opens over it, its phone versions last. 31 boards moved by copy and paste, each checked against its original before the original was deleted.
+
+---
+
+## Design file, Stage 6 ✅ checked 2026-11-27
+
+[ADR-046](architecture/adr/adr-046-stage-6-final-check.md) · [design-file-inventory.md](architecture/design-file-inventory.md) §7.5–§7.6 are the record · Penpot `Collabotask App`, which is **not in git**
+
+The final check ran 2026-11-25 to 2026-11-27 over all five pages and all four Theme × Density combinations. The binding check is **clean on every board**: about 26,000 shapes, and every row it returned is on the expected list. The flips looked at every page for text at the wrong size, text that doesn't fit and text too faint to read, and at the screens the ADRs say change most. **No token (222), no part (34), no board added.** The file is left in Light + Fine.
+
+Four findings, all taken as recommended:
+- **Initials on a dimmed card, and the contents of a dragged column's place, fall under 4.5:1** (2.38 to 4.44 in Light). ADR-018 measured only the title and meta row; `Card` gained the avatar later. **Recorded as an exception**, since the object is inert and a full-strength copy or the settled card replaces it (ADR-046 §1).
+- **Twelve documentation boards had no fill**, so their captions were 1.49:1 in Dark. Filled with `color.background`.
+- **The Count chip board draws three chips clipped.** Five repairs did not hold; the real screens are correct. Left as a known fault, and noted in the inventory.
+- **Four Penpot repairs**: the `List` head's padding mode, the `Form`'s clipped focus ring, one blank email chip, and the two `Footer` boards.
+
+**Not looked at by eye**, and said so in the ADR: 17 of Board's 30 desktop screens in Dark + Fine, and every part but `Button` in Dark + Fine. The data checks covered all of it.
+
+Things the check found that reading would not have:
+- **A page that isn't open reads every text as 0 × 0**, so a fit check passes everything on it, and an export draws stale text (*Add cc* for *Add column*).
+- **A flex board in *simple* padding mode ignores a different left padding.** The `List` head's 12 never applied.
+- **A board that clips its content cuts a focus ring**, which is a shadow.
+
+**This closes the design file.** What remains is ① scaffolding and the five backend items, in one pass before the frontend reaches the screens that need them.
+
+**Illustrations resized 2026-11-27** ([ADR-047](architecture/adr/adr-047-illustration-size-192.md)), after Stage 6 closed: the user tried to change `size.illustration` from 128 to 256 and only the wrapper grew, because the shapes inside were pinned to the top-left corner. The user looked at 1.5× and 2× on test copies of *2.4 Workspace detail — empty* and **chose 192**. All eight looks now scale with their box, the line stays 2px, the nine screens that show a drawing grew by 64px and still fit, and the part's own board was re-laid out. The code needs `--illustration-size: 192px` and a stroke that does not scale. No token added (222), no part (34).
+
+**The Board page split in four 2026-11-27** ([ADR-048](architecture/adr/adr-048-board-page-split-in-four.md)): the user found Penpot freezing when they worked in the file by hand. A read-only count found `Board` holding 17,420 of the file's 27,158 shapes, 4.3 times Workspaces, which the user says feels smooth. Its rows now sit on four pages: **Board** (2.5 and its states, 2.7, 2.14), **Board — what opens over it**, **Card** (2.6) and **Board — phone** (2.15). The heaviest is 1.6 times Workspaces. 34 boards and their labels moved by copy and paste, each checked against its original before the original was deleted. A count at the end found 45 size bindings Penpot had dropped on `Card` after the paste had checked clean; they were re-applied. It also found *2.6 + delete card*'s *Q3 Launch Plan* sidebar row stuck at 44 tall in Fine, which the binding check can't see; it is bound again. No token (222), no part (34), no board added.
+
+**The logo 2026-11-27 to 2026-11-28** ([ADR-049](architecture/adr/adr-049-the-logo.md)): the app had none. It was chosen over three rounds on a rendered concept page, each mark at real sizes, in Light and Dark, in the sidebar and in a browser tab: four concepts, then four versions of the chosen one, then colour. **Three cards make a C**, the bottom one tilted as if someone just picked it up, with corners at a sixth of a card's height. Below 24px a straight version is used. The user chose against three of my recommendations: smaller corners without aligning the tilted card, a mark in two plums rather than near-black and plum, and the name in deep plum. They took the plum tile for the app icon, the placement, and one smaller lockup in the sidebar at both densities (mark 28, name 17.5), because the full one is 11px too wide beside the 44px toggle at Coarse.
+- **In the file:** a `Brand` page, first, and the `Logo` part (`Mark`, `Mark small`, `Lockup`). Three tokens, `color.logo.still`, `.moving` and `.name`, once per theme set (222 → 228), and 35 parts. Detached copies with typed colours are named `Fixed /`, and the binding check gains two expected rows.
+- **In the repository:** `brand/` holds the SVGs, a favicon that switches with the browser's theme, the `.ico`, and the PNG app icons. The SVGs are written from the geometry. Penpot can neither outline text nor export it as shapes, so the name was outlined from Poppins with opentype.js, at Penpot's width and baseline.
+- **Found on the way:** a typed colour equal to its token's value keeps the binding, so the Light "fixed" copy would have turned Dark on a theme switch. It is unbound now.
+
+**Drawn on the screens later on 2026-11-28:**
+- the part's `Sidebar lockup` look
+- the lockup in the five `Sidebar` looks, which all 48 copies followed across six pages
+- 2.3's six app bars
+- 2.1, 2.2 and 2.13, with the logo first in the form, 24 above the heading (the user's call)
+- the Foundations catalogue's three rows
+
+The binding check reports only the expected name text. **Not yet:** the link-preview image, with the landing page. Not looked at by eye: the sidebar copies on the four Board pages, which weren't opened.
+
+**Login and Register as split screens 2026-11-29** ([ADR-050](architecture/adr/adr-050-login-and-register-split-screen.md)): the user found both screens too plain, with two thirds of the screen empty white. It was decided over four rounds on a rendered decision page, each option on the real 1440 screen beside the form and the logo. First came four directions for the right side, then geometric people at a board, then an ink scene in a looser style. The user found the first too plain and the second too stiff, then supplied their own drawing of a team planning at a board, and a second one for Register.
+- **The layout:** from 1024 up, the form in a 560 column and a pale plum picture side with a headline, a line and the drawing. Below 1024, the form alone. 2.13 is unchanged.
+- **The user's calls:** the side stays light in Dark, over my recommendation of light plum on dark, and a second drawing for Register, over the same drawing with its own words. Redrawing the empty-state drawings to match is out of scope.
+- **In the file:** 2.1 and 2.2 rebuilt as a `Form side` and a `Picture side`, `size.auth-column` and `size.scene-width` in `base`, and four `color.scene.*` tokens with the same value in both theme sets (228 → 238). The Foundations catalogue has six new rows and reads 238. The binding check reports only the logo's name, and all four Theme × Density combinations were looked at.
+- **In the repository:** `brand/illustrations/` holds the two drawings and the user's originals. The traces were simplified to within half a unit with no visible change, from 143 KB and 54 KB to 13 KB and 12 KB, so Penpot and the app draw the same shapes.
+- **Found on the way:** `createShapeFromSvg` sizes from the `viewBox` and ignores `width` and `height`. `resize()` with the proportion lock on squashed a group to a square. The plugin's `fetch` never reached a local server.
+
+**A design review, and its fixes, 2026-11-30** ([design-review-2026-11-30.md](architecture/design-review-2026-11-30.md) · [ADR-051](architecture/adr/adr-051-design-review-outcome.md)): a read-only review of the whole file before frontend work, by screen and then the design system. It was published as a private artifact with six questions and 23 recommendations. Verdict: *ready to build from, after three fixes and five decisions*. Every screen group scored in the anti-slop check's *genuine* band (0–13 of 100), and every text pair passes 4.5:1 in both themes. The user took every recommended answer and approved every recommendation, and the same day they were drawn:
+- **The three high findings:**
+  - the phone boards' labels now say to inspect with Density → Coarse; the file stays in Light + Fine
+  - Register's *Create accou* was re-measured
+  - the presence cluster lost its overlap, and `spacing.avatar-overlap` is deleted
+- **The sign-in screens:** plum Sign in at rest, underlined links, both sides starting at y 136, the scene's headline at 20.
+- **Focus:** `Card` FocusVisible, and current-and-focused on `Sidebar row`, `Segment` and `Choice row`. The card's ⋯ is the `Glyph` part's DotsThree in all 729 copies, so the binding check loses its largest expected exception.
+- **The state screens:** a title from each message's first sentence. The empty board has an Outline *Add column* at every width.
+- **Smaller changes:**
+  - lists show 7½ rows
+  - field labels at 14/500
+  - Q3 Launch Plan is olive, so Create a board preselects steel
+  - the sidebar's empty line, and the role on 2.4's baseline
+  - variant axes renamed
+- **Tokens and parts:** five tokens added (`spacing.auth-top`, `type.link`, `type.label`, `size.list-max-height`, `spacing.baseline-shift`) and one removed: 238 → 241 entries. 35 parts, four with a new look. The Foundations catalogue reads 241.
+- **Rules for the scaffold** (ADR-051 §8): shadcn's spare colour variables mapped, variables built from Tailwind's steps, only theme- or density-dependent values as CSS variables, one `IconButton`, and the destructive value noted. The review doc has a heading map per screen.
+- **Checks:** the binding check reports only expected rows on every page touched, and the fit check nothing. Looked at in Light + Fine only.
+- **Found on the way:** Register's second password rule was clipped by its part, and is fixed. Penpot drops a text's decoration when a typography token is applied, ignores a maximum height on a frame that hugs its content, and can switch a bound margin back to the same value top and bottom.
+- **Open:** whether the phone bar shows two faces below 640, since *Q3 Launch Plan* is 5px short at Coarse. And whether two other grey buttons turn plum.
+
+## Second design review: brand identity, the look and the UX ✅ closed 2026-12-10
+
+[Handoff](handoff/handoff-design-review-ux-and-look.md) · [reference study](architecture/design-review-ux-and-look/reference-study.md) · [review.md](architecture/design-review-ux-and-look/review.md) (the record) · [directions](architecture/design-review-ux-and-look/directions.html) · [ADR-052](architecture/adr/adr-052-the-direction-and-the-new-hues.md) to [ADR-060](architecture/adr/adr-060-drawings-on-the-workspace-load-failures.md)
+
+The user found the design generic, with no brand identity of its own, and asked for it to be compared with other task apps before any code was written. It ran in nine steps over fifteen sessions, from 2026-11-30 to 2026-12-10. Impeccable's reference files were the rubric, applied by hand to Penpot exports, since its tools read only code. They were pinned at commit `89dd7ea` and deleted at the close (review.md says how to fetch them again).
+
+- **Reference study** (2026-11-30): Notion, Monday, Trello, ClickUp and Linear, from 42 screenshots of real accounts and the products' design systems. CollaboTask sat in Linear's calm, dense corner, but warm. Ten open places, led by live collaboration given a face and the logo's tilted card.
+- **Critique** (2026-12-01): UX 28/40, *Good*; well made, easy to use, and *anonymous rather than generic*. 20 findings, and the user added a 21st (no 404). **Triage:** 18 fix, 3 won't fix.
+- **Directions** (2026-12-01): A *Picked up*, B *Who's here*, C *Colour by place*, with one new hue set for all three. **The user picked A, with B's name tag and C's colours on the board** (2026-12-04), and supplied nine state drawings.
+- **Recorded** (2026-12-06) as **ADR-052 to ADR-057**, after SRS §5 (`actor_id`), UC-05 (the workspace list carries its boards), §4.3, §6, §9 and US-15:
+  - eight new hues, brick to mulberry, five tones each
+  - the board's ground and columns in its hue, the logo's three cards as every board's mark, a pale plum sidebar, titles at 600 in deep plum
+  - a lifted card tilts −8°; a teammate's change arrives with a moving-plum ring and a name tag
+  - the state drawings on a plum shape computed from each one
+  - the card composer
+  - tabs, *Members*, the 404, four keys, and ADR-051 §10's two answers (two faces on a phone bar; plum on two more form buttons)
+- **Drawn** (2026-12-06 to -10): a proof run on 2.5 in three hues, which the user looked at; their six notes became **ADR-058** (space above and below the columns, the name tag a dark pill, a ring on every avatar, an Outline *Add column*). Then the rollout, one page group a session. **ADR-059** sized 2.3's cold-load blocks to its tiles, and **ADR-060** gave 2.3's and 2.4's load failures 2.11's drawing (the user's call).
+- **Parts and tokens:** `Tab`, `Composer`, `Board mark` and `Name tag` are new; `Segment` is gone. 241 → **301 tokens**; the 39 old identity tokens are deleted.
+- **The final check:** the binding check is clean on all nine pages (about 35,700 shapes), and all four Theme × Density combinations were looked at. Coarse was checked on throwaway copies, because a Density switch on the whole file failed to save at Penpot's gateway. The file is left in Light + Fine.
+- **The user's last two answers** (2026-12-10): every board mark at 16 draws the 16 geometry, and the phone bar's title is drawn truncated, *Q3 Launch Pl…*, as code truncates it at Coarse.
+
+ADR by ADR:
+- [ADR-052](architecture/adr/adr-052-the-direction-and-the-new-hues.md): direction A, *Picked up*, and the eight new hues.
+- [ADR-053](architecture/adr/adr-053-the-board-in-its-colour.md): the board in its hue, the board's mark, and titles at 600 in deep plum.
+- [ADR-054](architecture/adr/adr-054-the-move-and-the-name-tag.md): the lifted card's −8° tilt, and a teammate's ring and name tag.
+- [ADR-055](architecture/adr/adr-055-the-state-drawings-and-their-shape.md): the user's nine state drawings and the plum shape behind each.
+- [ADR-056](architecture/adr/adr-056-the-card-composer.md): the card composer.
+- [ADR-057](architecture/adr/adr-057-the-other-ux-fixes.md): the other UX fixes. Tabs, *Members*, the 404, four keys, and ADR-051 §10's two answers.
+- [ADR-058](architecture/adr/adr-058-what-the-proof-run-changed.md): the user's six notes on the proof run.
+- [ADR-059](architecture/adr/adr-059-workspace-tile-skeleton-height.md): 2.3's cold-load blocks sized to its tiles.
+- [ADR-060](architecture/adr/adr-060-drawings-on-the-workspace-load-failures.md): 2.11's drawing on 2.3's and 2.4's load failures.
+
+**Backend items added:** 6 (`actor_id` on every mutation frame, needed before the name tag is built) and 7 (the workspace list carries its boards, and `board_count`, hard-coded to `0`, is fixed).
+
+**Found on the way:**
+- Changing geometry inside a part's main can reset every copy's size: fixing the marks inside `Tile` set every tile back to 84 tall. Tiles now hug their content.
+- `applyToken` with the token already bound removes the binding; it is the only way found to unbind a size.
+- A plugin-fired Density switch can land in the sets but not reach the shapes.
+- The plugin can `fetch` from this machine when the server answers with `Access-Control-Allow-Private-Network: true` and CORS headers.
+
+**Not looked at by eye after the last change:** the truncated phone title, because Penpot's export server timed out twice.
+
+**This closes the design work.** What remains is ① scaffolding and the seven backend items.

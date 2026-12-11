@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>State drawing shapes</title></head>
+<body><pre id="out">pending</pre>
+<script>
+{
+const SVGS = /*SVGS*/;
+const H0 = 360;               // the drawing's height in the raster
+const PADF = 0.30;            // room around the drawing, of its height
+const VARIANTS = {
+  cloud:  { r1: 24, t1: 0.04, r2: 18, t2: 0.30, sig: 12, step: 20 }
+};
+const load = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+function blurAlpha(srcCanvas, r) {
+  const c = document.createElement('canvas'); c.width = srcCanvas.width; c.height = srcCanvas.height;
+  const x = c.getContext('2d'); x.filter = 'blur(' + r + 'px)'; x.drawImage(srcCanvas, 0, 0);
+  return x.getImageData(0, 0, c.width, c.height);
+}
+function binCanvas(w, h, bin) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'); const d = x.createImageData(w, h);
+  for (let i = 0; i < bin.length; i++) { if (bin[i]) { d.data[i*4+3] = 255; } }
+  x.putImageData(d, 0, 0); return c;
+}
+function trace(bin, w, h) {
+  // Moore-neighbour trace of the outer boundary of the largest blob, starting at its top-left pixel.
+  const seen = new Uint8Array(w*h); let best = null, bestA = 0;
+  for (let i = 0; i < w*h; i++) {
+    if (!bin[i] || seen[i]) continue;
+    const st = [i]; seen[i] = 1; let a = 0, first = i;
+    while (st.length) { const p = st.pop(); a++; if (p < first) first = p; const px = p % w, py = (p / w) | 0;
+      for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) { const qx = px+dx, qy = py+dy; if (qx<0||qy<0||qx>=w||qy>=h) continue; const q = qy*w+qx; if (bin[q] && !seen[q]) { seen[q] = 1; st.push(q); } } }
+    if (a > bestA) { bestA = a; best = first; }
+  }
+  const D = [[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
+  const on = (x, y) => x>=0 && y>=0 && x<w && y<h && bin[y*w+x];
+  const sx = best % w, sy = (best / w) | 0; let x = sx, y = sy, dir = 7; const pts = [[x, y]];
+  for (let n = 0; n < 200000; n++) {
+    let found = false;
+    for (let k = 0; k < 8; k++) { const d = (dir + 6 + k) % 8; const nx = x + D[d][0], ny = y + D[d][1]; if (on(nx, ny)) { x = nx; y = ny; dir = d; found = true; break; } }
+    if (!found) break; if (x === sx && y === sy) break; pts.push([x, y]);
+  }
+  return { pts, area: bestA, label: best };
+}
+function rdp(pts, eps) {
+  if (pts.length < 3) return pts;
+  const [a, b] = [pts[0], pts[pts.length-1]]; let dm = 0, idx = 0;
+  const dx = b[0]-a[0], dy = b[1]-a[1], L = Math.hypot(dx, dy) || 1;
+  for (let i = 1; i < pts.length-1; i++) { const d = Math.abs(dy*pts[i][0] - dx*pts[i][1] + b[0]*a[1] - b[1]*a[0]) / L; if (d > dm) { dm = d; idx = i; } }
+  if (dm > eps) { const l = rdp(pts.slice(0, idx+1), eps), r = rdp(pts.slice(idx), eps); return l.slice(0, -1).concat(r); }
+  return [a, b];
+}
+function closedRdp(pts, eps) { const h = pts.length >> 1; const a = rdp(pts.slice(0, h+1), eps), b = rdp(pts.slice(h).concat([pts[0]]), eps); return a.slice(0, -1).concat(b.slice(0, -1)); }
+function smoothPath(p, tf) {
+  // closed Catmull-Rom (tension 0.5) through the points, as cubic Beziers
+  const n = p.length; const P = i => p[(i + n) % n]; const T = q => [tf(q[0], q[1])];
+  const f = v => Math.round(v);
+  let s = ''; const s0 = tf(P(0)[0], P(0)[1]); s += 'M' + f(s0[0]) + ' ' + f(s0[1]);
+  for (let i = 0; i < n; i++) {
+    const p0 = P(i-1), p1 = P(i), p2 = P(i+1), p3 = P(i+2);
+    const c1 = tf(p1[0] + (p2[0]-p0[0])/6, p1[1] + (p2[1]-p0[1])/6);
+    const c2 = tf(p2[0] - (p3[0]-p1[0])/6, p2[1] - (p3[1]-p1[1])/6);
+    const e = tf(p2[0], p2[1]);
+    s += 'C' + f(c1[0]) + ' ' + f(c1[1]) + ' ' + f(c2[0]) + ' ' + f(c2[1]) + ' ' + f(e[0]) + ' ' + f(e[1]);
+  }
+  return s + 'Z';
+}
+
+function smoothClosed(pts, sig) {
+  const n = pts.length, R = Math.ceil(3 * sig), w = []; let ws = 0;
+  for (let k = -R; k <= R; k++) { const v = Math.exp(-(k*k) / (2*sig*sig)); w.push(v); ws += v; }
+  const out = [];
+  for (let i = 0; i < n; i++) { let x = 0, y = 0; for (let k = -R; k <= R; k++) { const q = pts[((i + k) % n + n) % n]; x += q[0] * w[k+R]; y += q[1] * w[k+R]; } out.push([x/ws, y/ws]); }
+  return out;
+}
+function resample(pts, step) {
+  const n = pts.length; let L = 0; const seg = [];
+  for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i+1)%n]; const d = Math.hypot(b[0]-a[0], b[1]-a[1]); seg.push(d); L += d; }
+  const m = Math.max(8, Math.round(L / step)), dd = L / m, out = []; let i = 0, acc = 0;
+  for (let k = 0; k < m; k++) { const target = k * dd; while (acc + seg[i] < target) { acc += seg[i]; i++; } const t = seg[i] ? (target - acc) / seg[i] : 0; const a = pts[i], b = pts[(i+1)%n]; out.push([a[0] + (b[0]-a[0])*t, a[1] + (b[1]-a[1])*t]); }
+  return out;
+}
+function coverage(ink, w, h, pts) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  x.beginPath(); const n = pts.length; const P = i => pts[(i+n)%n]; x.moveTo(P(0)[0], P(0)[1]);
+  for (let i = 0; i < n; i++) { const p0 = P(i-1), p1 = P(i), p2 = P(i+1), p3 = P(i+2); x.bezierCurveTo(p1[0]+(p2[0]-p0[0])/6, p1[1]+(p2[1]-p0[1])/6, p2[0]-(p3[0]-p1[0])/6, p2[1]-(p3[1]-p1[1])/6, p2[0], p2[1]); }
+  x.closePath(); x.fill(); const d = x.getImageData(0, 0, w, h).data; let a = 0, b = 0;
+  for (let i = 0; i < w*h; i++) if (ink[i]) { a++; if (d[i*4+3] > 127) b++; }
+  return b / a;
+}
+(async () => {
+  const out = {};
+  for (const [name, txt] of Object.entries(SVGS)) {
+    const vb = txt.match(/viewBox="0 0 (\d+) (\d+)"/); const VW = +vb[1], VH = +vb[2];
+    const s = H0 / VH, pad = Math.round(PADF * H0), w = Math.round(VW * s) + 2*pad, h = H0 + 2*pad;
+    const img = await load('data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(txt))));
+    const c0 = document.createElement('canvas'); c0.width = w; c0.height = h; const x0 = c0.getContext('2d');
+    x0.drawImage(img, pad, pad, VW * s, H0);
+    const A = x0.getImageData(0, 0, w, h).data; const ink = new Uint8Array(w*h); for (let i = 0; i < w*h; i++) ink[i] = A[i*4+3] > 40 ? 1 : 0;
+    out[name] = { vw: VW, vh: VH };
+    for (const [vn, v] of Object.entries(VARIANTS)) {
+      const b1 = blurAlpha(c0, v.r1); const m1 = new Uint8Array(w*h); for (let i = 0; i < w*h; i++) m1[i] = (b1.data[i*4+3] > v.t1*255 || ink[i]) ? 1 : 0;
+      const b2 = blurAlpha(binCanvas(w, h, m1), v.r2);
+      let t2 = v.t2, pts, cov, tries = 0;
+      while (true) {
+        const m2 = new Uint8Array(w*h); for (let i = 0; i < w*h; i++) m2[i] = b2.data[i*4+3] > t2*255 ? 1 : 0;
+        pts = resample(smoothClosed(trace(m2, w, h).pts, v.sig), v.step);
+        cov = coverage(ink, w, h, pts);
+        if (cov >= 0.997 || t2 <= 0.06 || ++tries > 8) break;
+        t2 = Math.max(0.06, t2 - 0.05);
+      }
+      const tf = (px, py) => [(px - pad) / s, (py - pad) / s];
+      let minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9; for (const q of pts) { const t = tf(q[0], q[1]); minx = Math.min(minx, t[0]); maxx = Math.max(maxx, t[0]); miny = Math.min(miny, t[1]); maxy = Math.max(maxy, t[1]); }
+      out[name][vn] = { d: smoothPath(pts, tf), n: pts.length, cover: +cov.toFixed(4), t2: +t2.toFixed(2), box: [minx, miny, maxx, maxy].map(Math.round) };
+    }
+  }
+  document.getElementById('out').textContent = JSON.stringify(out);
+})().catch(e => { document.getElementById('out').textContent = 'ERR ' + e; });
+}
+</script></body></html>

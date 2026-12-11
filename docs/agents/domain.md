@@ -5,7 +5,7 @@ How the engineering skills should consume this repo's domain documentation when 
 ## Before exploring, read these
 
 - **`CONTEXT.md`** at the repo root — project glossary and domain language
-- **`docs/architecture/adr/`** — architecture decision records
+- **`docs/architecture/adr/`** — architecture decision records; `README.md` there indexes them by area (backend, frontend architecture, design)
 
 If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The `/domain-modeling` skill creates them lazily when terms or decisions actually get resolved.
 

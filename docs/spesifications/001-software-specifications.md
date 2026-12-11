@@ -167,8 +167,9 @@ Card and column ordering uses **fractional positions** stored as `NUMERIC`, not 
   - *Rebalance can deadlock under contention.* Rebalancing rewrites the whole partition (`UPDATE … WHERE column_id = …`); two threshold-crossing moves in the **same** column at the same instant can deadlock — Postgres aborts one (`40P01`) and the client retries. Rare (rebalancing itself is rare) and recoverable; a retry-on-deadlock wrapper is later hardening, not Phase-1.
 
 ### 3.3 Delete strategy
-- Workspace and board deletion = **hard delete relying on `ON DELETE CASCADE`** (boards→columns→cards→…). UI must show a confirmation dialog.
-- `is_archived` stays as a column + filter (`WHERE is_archived = FALSE`); archive/unarchive **is in Phase 1** (endpoint already exists in code).
+- **Workspace** deletion = **hard delete relying on `ON DELETE CASCADE`** (boards→columns→cards→…). UI must show a confirmation dialog.
+- **A board has no delete.** There is no delete-board endpoint and no `BOARD_DELETED` frame in Phase 1; a board disappears only when its workspace does. *(Corrected 2026-11-19 — this line previously said "workspace and board deletion"; no such board endpoint has ever existed.)* **Archiving is the only removal a board has**, which is why §1 of [ADR-021](../architecture/adr/adr-021-design-inventory-corrections.md) treats it as a feature rather than a flag.
+- `is_archived` stays as a column + filter; archive/unarchive **is in Phase 1** (endpoint already exists in code). The filter is **parameterised, not fixed** — see UC-08's `archived` query parameter, which is what makes unarchive reachable.
 
 ### 3.4 FK on-delete policy (per-column, by meaning)
 | FK | Policy | Reason |
@@ -212,6 +213,7 @@ Error shape:
 }
 ```
 - All timestamps are **UTC, ISO-8601** (e.g. `2024-01-30T11:30:00Z`).
+- **One exception in meaning, not in format: a card's `due_date` is a calendar day, not a moment.** Clients send the day at midnight UTC (`2026-11-24T00:00:00Z`) and read it back by its date part (`2026-11-24`), never through the reader's local clock, so every teammate sees the same day whatever their time zone. The server stores and returns it unchanged. Decided by ADR-041 §12 (2026-11-23).
 
 ---
 
@@ -227,6 +229,14 @@ Error shape:
 - **Response 201:** `{ "user": { "id", "email", "name", "avatar_url" } }` + **`Set-Cookie: __Host-token=<jwt>; …`** (auto-login; **no `token` in body** — ADR-008 hard cutover). *Auto-login is provisional: email verification (Phase 2+) supersedes it.*
 - **Flow:** validate email format (client + server) → normalize email (lowercase + trim) → check email not taken (case-insensitive; the normalized email is both checked and stored) → bcrypt hash → insert user → issue JWT (7d) → **set the auth cookie** → redirect to workspace list.
 - **Errors:** Email exists → 409 `CONFLICT`; invalid body → 400 `VALIDATION_ERROR`; missing CSRF header → 403 `FORBIDDEN`.
+- **Password rules** *(added 2026-11-21 by [ADR-032](../architecture/adr/adr-032-auth-form-errors-and-password-rules.md) — **not yet built**: the server checks `min=8` only)*. Client and server apply the same five checks, and a miss on the server is 400 `VALIDATION_ERROR`:
+  - **length** — at least 8 characters, counted as Unicode code points, not bytes;
+  - **uppercase** — at least one uppercase letter (Go `unicode.IsUpper`, JS `/\p{Lu}/u`);
+  - **lowercase** — at least one lowercase letter (`unicode.IsLower`, `/\p{Ll}/u`);
+  - **number** — at least one decimal digit (`unicode.IsDigit`, `/\p{Nd}/u`);
+  - **symbol** — at least one character that is not a letter, not a digit and not whitespace (`!unicode.IsLetter && !unicode.IsDigit && !unicode.IsSpace`). Spaces are allowed but do not count as a symbol.
+  - **Upper bound — open.** `bcrypt.GenerateFromPassword` refuses more than 72 bytes, and today that surfaces as a **500**. The backend item settles the limit and returns 400 instead.
+  - Rules apply at registration only. UC-02 checks presence, never composition. The register form's *confirm password* field is client-only; the request body is unchanged.
 ```sql
 SELECT id FROM users WHERE email = $1;
 INSERT INTO users (email, password_hash, name) VALUES ($1, $2, $3)
@@ -258,7 +268,7 @@ SELECT id, email, password_hash, name, avatar_url FROM users WHERE email = $1;
 
 #### UC-03: Create Workspace
 - **API:** `POST /api/v1/workspace` · Auth
-- **Request:** `{ "name", "description"? }` — name: not empty, max 255.
+- **Request:** `{ "name", "description"? }` — name: 2 to 255 characters (`min=2,max=255`); description: optional, **at most 1,000 characters**, as a board's *(recorded 2026-11-24 by [ADR-042](../architecture/adr/adr-042-the-forms.md); already built: the request binding has no maximum, but `CreateWorkspaceInput` validates `max=1000` in the usecase, so a longer one is 400 `VALIDATION_ERROR`)*.
 - **Response 201:** workspace object `{ id, name, description, owner_id, role, member_count, board_count, created_at, updated_at }`
 - **Flow (1 transaction):** insert workspace (owner=user) → insert `workspace_members(role=ADMIN)`.
 ```sql
@@ -293,19 +303,30 @@ INSERT INTO workspace_members (workspace_id, user_id, role) VALUES ($1,$2,'MEMBE
 
 #### UC-05: List User's Workspaces
 - **API:** `GET /api/v1/workspace` · Auth
-- **Response 200:** array of workspaces with `role` (your role), `member_count`, `board_count` (non-archived), sorted most recent.
+- **Response 200:** array of workspaces with `role` (your role), `member_count`, `boards`, `board_count`, sorted most recent.
+- **`boards`** *(added 2026-12-05; the second design review, [ADR-053](../architecture/adr/adr-053-the-board-in-its-colour.md); not built yet, §9)*: `[{ id, title, background_color }]`, **the active boards you can see** in that workspace, most recent first. *"Can see"* is UC-08's rule, applied to all your workspaces at once: a workspace admin sees every board, anyone else the `WORKSPACE` boards and the `PRIVATE` boards they've joined. It is a slim summary for 2.3's row of board marks, not the board DTO (§6): no counts, no role. One request carries every workspace's marks, so the screen loads or fails as a whole.
+- **`board_count`** = the length of `boards`. *(Changed 2026-12-05.)* It used to count every non-archived board, which told a plain member how many `PRIVATE` boards they couldn't see, against §2.2's 404-hide; and the built query returns `0` (§9).
+- Creating, archiving, unarchiving or deleting a board, and joining or leaving a `PRIVATE` one, changes this list: the client refetches it as well as the board list.
 ```sql
-SELECT w.id, w.name, w.description, w.owner_id, wm.role AS role, w.created_at,
-  COUNT(DISTINCT b.id) FILTER (WHERE b.is_archived = FALSE) AS board_count,
+-- 1. the workspaces (as before, without the board count)
+SELECT w.id, w.name, w.description, w.owner_id, wm.role AS role, w.created_at, w.updated_at,
   COUNT(DISTINCT wm2.user_id) AS member_count
 FROM workspaces w
-INNER JOIN workspace_members wm ON w.id=wm.workspace_id
-LEFT JOIN boards b ON w.id=b.workspace_id
+INNER JOIN workspace_members wm ON w.id=wm.workspace_id AND wm.user_id=$1
 LEFT JOIN workspace_members wm2 ON w.id=wm2.workspace_id
-WHERE wm.user_id=$1
 GROUP BY w.id, wm.role
 ORDER BY w.created_at DESC;
+
+-- 2. every visible active board in those workspaces, in one query (UC-08's predicate)
+SELECT b.workspace_id, b.id, b.title, b.background_color
+FROM boards b
+INNER JOIN workspace_members wm ON b.workspace_id=wm.workspace_id AND wm.user_id=$1
+LEFT JOIN board_members bm ON b.id=bm.board_id AND bm.user_id=$1
+WHERE b.is_archived = FALSE
+  AND (wm.role='ADMIN' OR b.visibility='WORKSPACE' OR bm.user_id IS NOT NULL)
+ORDER BY b.created_at DESC;
 ```
+The usecase groups query 2 by `workspace_id`. Keep the visibility predicate in one place, shared with `getUserBoardsInWorkspace`, so the two lists can't disagree.
 
 #### UC-05b: Get Workspace Detail
 - **API:** `GET /api/v1/workspace/:workspace_id` · Auth · workspace member
@@ -313,7 +334,11 @@ ORDER BY w.created_at DESC;
 
 #### UC-06: Remove Member from Workspace
 - **API:** `DELETE /api/v1/workspace/:workspace_id/member/remove/:user_id` · Auth · **Workspace ADMIN**
-- **Flow (1 transaction):** verify requester admin; cannot remove self here → remove from `workspace_members` → cascade-remove from all `board_members` in this workspace → **clear the user's card assignments on every board in this workspace** (assignment = participation, §2.8), capturing affected card ids.
+- **Guards:** requester is not a workspace admin → **403** `FORBIDDEN`. Target is the requester → **400** (`ErrCannotRemoveYourself`; leave instead, UC-06c). **Target is the workspace owner → 403 `FORBIDDEN` (`ErrCannotRemoveOwner`)**, as demoting the owner already is (UC-06b): a workspace must always have an owner who is in it (§2.6), and only the owner can delete it (UC-06d). Target is not a member → **404**.
+
+> **Added 2026-11-24 by [ADR-043](../architecture/adr/adr-043-the-lists.md) §8.** The owner guard is **not built yet**: `RemoveMember` refuses only yourself, so today an admin can remove the owner, after which nobody can delete the workspace. It is one of the open Phase-1 backend items. The team list never offers it either way.
+
+- **Flow (1 transaction):** verify requester admin; cannot remove self or the owner here → remove from `workspace_members` → cascade-remove from all `board_members` in this workspace → **clear the user's card assignments on every board in this workspace** (assignment = participation, §2.8), capturing affected card ids.
 - **Note:** if the removed user was a `BOARD_OWNER`, the board becomes owner-less-but-safe (§2.6).
 - **WS:** after commit, `MEMBER_REMOVED` per affected board, plus `CARD_UPDATED` (`assigned_to: null`) per cleared card to that board's live room.
 ```sql
@@ -363,6 +388,24 @@ UPDATE workspace_members SET role=$3 WHERE workspace_id=$1 AND user_id=$2 RETURN
 
 ### 4.3 Board Management
 
+> **`background_color` names the board's hue, and the hue is now the board's place.** *(Rewritten
+> 2026-12-05 by [ADR-052](../architecture/adr/adr-052-the-direction-and-the-new-hues.md) and
+> [ADR-053](../architecture/adr/adr-053-the-board-in-its-colour.md); this supersedes the 2026-11-24 text of
+> ADR-017 §3.3 and ADR-042.)* On the board the canvas takes the hue's ground and the columns its column
+> tint; elsewhere it is the board's mark (the logo's three cards, in the hue) in the sidebar, the bar, the
+> tile and 2.3's row. Valid values are the eight hues of ADR-052. The API validates length only
+> (`min=4,max=8`), so out-of-palette values are accepted — clients map any unrecognised value, including the
+> legacy default, to a hue derived from the board id. No backend change.
+>
+> **What the app stores:** each hue's **Light mark** value, as a 7-character hex string —
+> brick `#7D3D38`, ochre `#A57543`, olive `#554F01`, moss `#629565`, teal `#1F857C`, lake `#237293`,
+> indigo `#2C4678`, mulberry `#6F3757`. It names the hue; it is not drawn as is, because each hue has a tone
+> per job in each theme (ADR-052 §3). A stored value is read by **exact match, ignoring case**; anything else,
+> including the legacy `#0079BF` and the eight values ADR-042 stored before, maps from the board id. The app
+> is not live, so no real board holds an old value (the user's call, 2026-12-05). Create a board always sends
+> one of the eight (the first hue no active board in the workspace uses), so the server's legacy default only
+> applies to boards made by a direct API call.
+
 #### UC-07: Create Board
 - **API:** `POST /api/v1/workspace/:workspace_id/board` · Auth · **any workspace member**
 - **Request:** `{ "title", "description"?, "background_color"?, "visibility"? }` — `visibility` default `WORKSPACE`. **(`visibility` is NEW — not in code yet.)**
@@ -381,14 +424,16 @@ COMMIT;
 ```
 
 #### UC-08: List Boards in Workspace
-- **API:** `GET /api/v1/workspace/:workspace_id/board` · Auth · workspace member
-- **Response 200:** for each board: details + `user_role` + `access_status` (`JOINED` | `CAN_JOIN`) + `member_count` + `card_count`.
-- **Visibility rule:** admins see all boards; members see WORKSPACE-visible boards + PRIVATE boards they belong to. `access_status` is `CAN_JOIN` for a non-member who may still join (admin on any board, member on a WORKSPACE board); `created_by` is **not** consulted — `board_members` is the sole source of role/access truth (ADR-005).
+- **API:** `GET /api/v1/workspace/:workspace_id/board[?archived=true|false]` · Auth · workspace member
+- **Query:** `archived` — optional boolean, **default `false`**. Absent or `false` → active boards (current behaviour, unchanged). `true` → archived boards only. Never both: the two lists are disjoint, and there is no "all" value.
+- **Response 200:** for each board: details + `user_role` + `access_status` (`JOINED` | `CAN_JOIN`) + `member_count` + `card_count`. Identical shape for both values of `archived`.
+- **Visibility rule:** admins see all boards; members see WORKSPACE-visible boards + PRIVATE boards they belong to. `access_status` is `CAN_JOIN` for a non-member who may still join (admin on any board, member on a WORKSPACE board); `created_by` is **not** consulted — `board_members` is the sole source of role/access truth (ADR-005). **The visibility clause is unchanged by `archived`** — archiving moves a board between two lists, it never changes who may see it.
 ```sql
--- conceptually: WHERE b.workspace_id=$ws AND b.is_archived=FALSE AND (
+-- conceptually: WHERE b.workspace_id=$ws AND b.is_archived=$archived AND (
 --   wm.role='ADMIN' OR b.visibility='WORKSPACE' OR bm.user_id IS NOT NULL )
 -- card_count via LEFT JOIN columns → cards, COUNT(DISTINCT c.id)
 ```
+> **Added 2026-11-19 by [ADR-021](../architecture/adr/adr-021-design-inventory-corrections.md).** `archived=true` is the **only** path on which an archived board is ever returned — UC-05b's detail, UC-12's kanban and every other read still 404 them via `BoardAccessChecker` (`board.IsArchived → ErrBoardNotFound`), and that is deliberate: an archived board can be *found* and unarchived, never *browsed*. Before this parameter existed, UC-12c's unarchive endpoint was fully functional with no list an archived board appeared in — i.e. nothing to call it on. **This is the one Phase-1 backend item still open.** *(2026-11-21: one of two — UC-01's password rules, ADR-032, are the other.)*
 
 #### UC-09: Admin Joins Board (self-service / break-glass)
 - **API:** `POST /api/v1/workspace/:workspace_id/board/:board_id/join` · Auth
@@ -407,7 +452,9 @@ ON CONFLICT (board_id, user_id) DO NOTHING RETURNING *;
 - **API:** `POST /api/v1/workspace/:workspace_id/board/:board_id/leave` · Auth · board member
 - **Guard:** a `BOARD_OWNER` cannot leave without transferring first (board would lose its owner title intentionally → instead require transfer). Admin leaving just drops involvement; their **governance** authority remains.
 - **Flow (1 transaction):** delete the `board_members` row → **clear the user's card assignments on this board** (§2.8 — applies to admins too: they lose participation, keep governance), capturing affected card ids.
-- **WS:** after commit, `USER_LEFT` + `CARD_UPDATED` (`assigned_to: null`) per cleared card.
+- **WS:** after commit, the leaver is evicted silently (`USER_LEFT` on their 1→0 edge, no `ACCESS_REVOKED`), then **`MEMBER_REMOVED`** to the room, then `CARD_UPDATED` (`assigned_to: null`) per cleared card — the same evict-first order as UC-12d, without the revocation frame.
+
+> **Changed 2026-11-24 by [ADR-043](../architecture/adr/adr-043-the-lists.md) §14.** `USER_LEFT` only says a connection closed, so on its own it cannot tell an open members list or assignee picker that the person is no longer on the board; assigning them would then fail with 400 (`ErrAssigneeNotBoardMember`). Leaving a workspace (UC-06c) already sends `MEMBER_REMOVED`. **Not built yet**: `LeaveBoard` sends only the silent eviction and the cleared cards. One of the open Phase-1 backend items.
 
 #### UC-11: Invite Member(s) to Board
 - **API:** `POST /api/v1/workspace/:workspace_id/board/:board_id/invite` · Auth · **can_administer_board** (BOARD_OWNER OR workspace ADMIN)
@@ -418,7 +465,8 @@ ON CONFLICT (board_id, user_id) DO NOTHING RETURNING *;
 
 #### UC-11b: Get Invitable Workspace Members
 - **API:** `GET /api/v1/workspace/:workspace_id/board/:board_id/invitees` · Auth · can_administer_board
-- **Response:** workspace members not yet on the board.
+- **Response:** `{ "members": [ { user_id, email, name, avatar_url, workspace_role, is_board_member } ] }` — **every** workspace member, each flagged with `is_board_member`. *(Corrected 2026-11-19: this line previously said "members not yet on the board". The code has always returned the full roster with a flag, and the UI depends on it — see below.)*
+- **Why the flag rather than a filtered list:** UC-11 is **all-or-nothing** (one already-member aborts the whole batch with a single 409), so the client must be able to exclude those people *before* submitting. A flagged roster does that; a pre-filtered list would too, but the flag also lets the UI distinguish "nobody left to add" from "this workspace is empty", which is one of the six empty states the design file enumerates.
 
 #### UC-12: View Board (Open / Kanban)
 - **API (detail):** `GET /api/v1/workspace/:workspace_id/board/:board_id` · Auth
@@ -448,6 +496,7 @@ WHERE b.id=$board AND (
 - **API:** `POST /api/v1/workspace/:workspace_id/board/:board_id/archive` · Auth · **can_administer_board**
 - **Request:** `{ "is_archived": true|false }`
 - **WS:** `BOARD_ARCHIVED` / `BOARD_UNARCHIVED`.
+- **Archiving evicts no one.** It is not among UC-19b's three evictions, so the board's room stays connected and `BOARD_UNARCHIVED` reaches anyone still on the board's page. A `JOIN_BOARD` for an archived board is refused, since `CheckViewAccess` 404s it, so a connection that drops while the board is archived cannot rejoin until it is unarchived. A repeat of either value is a no-op 200 that writes no activity. *(Recorded 2026-11-24 by [ADR-044](../architecture/adr/adr-044-the-sidebar-sliding-over-and-the-toast.md) §10–§11: the archive toast's Undo is this request with `false`, and the client relies on the open room to bring teammates back from the "gone" screen. No code change.)*
 
 #### UC-12d: Remove Board Member
 - **API:** `DELETE /api/v1/workspace/:workspace_id/board/:board_id/member` · Auth · **can_administer_board**
@@ -500,7 +549,7 @@ COMMIT;
 
 #### UC-14: Create Card
 - **API:** `POST /…/columns/:column_id/cards` · Auth
-- **Request:** `{ "title", "description"?, "assigned_to"?, "due_date"? }` — title required, max 500. `assigned_to` **must be a board member** (assignment = participation, §2.8; see §9 #7).
+- **Request:** `{ "title", "description"?, "assigned_to"?, "due_date"? }` — title required, max 500. `assigned_to` **must be a board member** (assignment = participation, §2.8; see §9 #7). `due_date` is a calendar day, sent as `YYYY-MM-DDT00:00:00Z` (§3.6).
 - **WS:** `CARD_CREATED`.
 
 #### UC-15: Move Card (Drag & Drop)
@@ -516,7 +565,7 @@ WHERE id=$card RETURNING *;
 - **WS:** `CARD_MOVED`.
 
 #### UC-16: Update Card
-- **API:** `PATCH /…/cards/:card_id` · `{ "title"?, "description"?, "assigned_to"?, "due_date"? }` (assigned_to nullable to unassign; if set, **must be a board member** — §2.8, else 400 `ErrAssigneeNotBoardMember`). **WS:** `CARD_UPDATED`.
+- **API:** `PATCH /…/cards/:card_id` · `{ "title"?, "description"?, "assigned_to"?, "due_date"? }` (assigned_to nullable to unassign; if set, **must be a board member** — §2.8, else 400 `ErrAssigneeNotBoardMember`; due_date nullable to clear, and when set a calendar day sent as `YYYY-MM-DDT00:00:00Z`). **WS:** `CARD_UPDATED`.
 - **Assignee validation (Decision B):** the board-membership gate fires **only on a newly-set assignee** (`assigned_to` present and non-null). An *unchanged* existing assignee is never re-validated — it is re-resolved display-only for the response — so a stale assignee (one who since left the board) never blocks an unrelated edit (e.g. a title fix). Honesty of existing assignments is maintained by the unassign cascade (UC-10/UC-12d), not the write-time check.
 
 #### UC-17: Delete Card
@@ -543,7 +592,7 @@ WHERE id=$card RETURNING *;
   - `EvictUser(board, X)` — removed from / leaves a board (UC-10, UC-12d).
   - `EvictExcept(board, members+admins)` — board flips **WORKSPACE→PRIVATE** (UC-12b): evict everyone not a member/admin. (`PRIVATE→WORKSPACE` needs no eviction — access only widens.)
   - `EvictUserFromRooms(X, workspace's boards)` — removed from / leaves the workspace (UC-06, UC-06c); also closes the **workspace-visible-watcher leak** (X watching a WORKSPACE board without membership → not in `AffectedBoardIDs`).
-- **Involuntary** loss (removal, flip) sends the evicted connection a new **`ACCESS_REVOKED{board_id, reason}`** event (§5.2) — its single "leave this board view" signal. **Voluntary** leaves (UC-10, UC-06c) evict **silently** (`USER_LEFT` covers the room). Cascades use **evict-first ordering** (evict → `MEMBER_REMOVED` → per-card `CARD_UPDATED`) so room broadcasts exclude the departing user.
+- **Involuntary** loss (removal, flip) sends the evicted connection a new **`ACCESS_REVOKED{board_id, reason}`** event (§5.2) — its single "leave this board view" signal. **Voluntary** leaves (UC-10, UC-06c) evict **silently**: no `ACCESS_REVOKED`, and `USER_LEFT` covers presence. Both still send `MEMBER_REMOVED`, so rosters update (UC-10's since 2026-11-24, ADR-043 §14; not built yet). Cascades use **evict-first ordering** (evict → `MEMBER_REMOVED` → per-card `CARD_UPDATED`) so room broadcasts exclude the departing user.
 
 #### UC-20: Optimistic UI
 - Client applies the change immediately, sends to server; on success other clients update, on rejection the originating client reverts and shows an error. Broadcasts **include the sender** (§5.2) — a REST mutation carries no WS connection identity to exclude, and the sender's other tabs must update; clients dedupe against their authoritative REST response.
@@ -597,7 +646,7 @@ Every board-scoped, state-changing mutation writes **one `activities` row** (SRS
 
 ## 5. WebSocket Message Contract
 
-All messages share the envelope `{ "type": "<TYPE>", "payload": { … } }`. Timestamps UTC ISO-8601.
+All messages share the envelope `{ "type": "<TYPE>", "payload": { … } }`. Every **mutation** frame (§5.2, `MEMBER_ADDED` down to `CARD_DELETED`) also carries **`actor_id`** beside `type`: `{ "type": "CARD_MOVED", "actor_id": "<uuid>", "payload": { … } }` (see *Actor* under §5.2). Timestamps UTC ISO-8601.
 
 > **Handshake auth:** the connection is authenticated from the **httpOnly JWT cookie** at upgrade time (ADR-008 / §4.5 UC-18) — there is no auth message. Client→server messages are **only** the two below; all mutations go over REST (§5.1 note).
 
@@ -617,7 +666,7 @@ All messages share the envelope `{ "type": "<TYPE>", "payload": { … } }`. Time
 | `ACTIVE_USERS` | `{ board_id, users:[{id,name,avatar_url}] }` | sent to joiner (UC-19) |
 | `ACCESS_REVOKED` | `{ board_id, reason }` — `reason ∈ { "removed_from_board", "board_made_private", "removed_from_workspace" }` (closed set; source of truth `common.EvictReason`). A **silent/voluntary** eviction sends **no** frame, so `reason` is never empty on the wire. | sent to an **involuntarily** evicted connection (UC-19b) — board removal (UC-12d), workspace removal (UC-06), or WORKSPACE→PRIVATE flip (UC-12b). Voluntary leaves evict silently. |
 | `MEMBER_ADDED` | `{ board_id, user{id,email,name,avatar_url,joined_at}, role }` | UC-11 |
-| `MEMBER_REMOVED` | `{ board_id, user_id }` | UC-12d; workspace cascade (UC-06/06c) |
+| `MEMBER_REMOVED` | `{ board_id, user_id }` | UC-12d; UC-10 (ADR-043, not built yet); workspace cascade (UC-06/06c) |
 | `OWNERSHIP_TRANSFERRED` | `{ board_id, from_user_id, to_user_id }` (`from_user_id` may be `null` — orphan-safe transfer) | UC-12e |
 | `BOARD_UPDATED` | `{ board_id, fields:{…} }` | UC-12b |
 | `BOARD_ARCHIVED` / `BOARD_UNARCHIVED` | `{ board_id }` | UC-12c |
@@ -632,6 +681,13 @@ All messages share the envelope `{ "type": "<TYPE>", "payload": { … } }`. Time
 
 **Broadcast rule:** by default broadcast to all room members **including** the sender (so optimistic clients reconcile against the authoritative payload), except `ACTIVE_USERS` which is sent only to the joiner.
 
+**Actor (added 2026-12-04; U5 of the second design review, `docs/architecture/design-review-ux-and-look/review.md` › *Decision*; not built yet, §9).** Every mutation frame names who caused it, so the board can say which teammate moved a card. This supersedes ADR-018 §8's *"no actor field"* premise; the motion rules there stand.
+- **Where:** `actor_id` sits in the **envelope**, beside `type`, not in `payload`. Payload shapes are unchanged (they reuse the REST DTOs), and one adapter fills the field for all fourteen mutation frame types.
+- **What:** the id of the authenticated user whose REST request produced the frame. A **cascade** frame carries the user whose request started the cascade: the remover for UC-06 / UC-12d, the leaver for UC-06c / UC-10. It is always the same user as the matching `activities.user_id` (§4.6).
+- **Never null on a mutation frame.** Every mutation is a REST request by a signed-in user; there is no system-originated board change in Phase 1.
+- **An id only, not a profile.** The server does no user lookup per broadcast. The client resolves the name and face (§5.3).
+- **Not on** the presence frames (`USER_JOINED`, `USER_LEFT`, `ACTIVE_USERS`: their subject *is* the user) **or on `ACCESS_REVOKED`**: it goes to the one person evicted, and its toast names what they lost, not who did it (ADR-030 §5). Adding it there later is a wording decision first, not a contract fix.
+
 ### 5.3 Client handling (presence & join frames)
 
 The §5.2 Broadcast rule and UC-20 govern how a client reconciles **mutation** frames (dedupe against the authoritative REST response). The **presence / join** frames carry their own client obligations — settled during the step-④ build (ADR-009) and recorded here so the frontend treats them correctly:
@@ -641,6 +697,8 @@ The §5.2 Broadcast rule and UC-20 govern how a client reconciles **mutation** f
 - **`USER_JOINED` / `USER_LEFT` are idempotent deltas.** Adding an already-present user or removing an absent one is a no-op. Their ordering relative to the snapshot is **not** guaranteed (third-party joins race) — the `ACTIVE_USERS` snapshot is the source of truth.
 - **A client may receive `USER_JOINED` for itself** on its own 0→1 join (self-echo). It is an idempotent no-op — relevant only to suppress a self "joined" toast (`user.id == self`).
 - **Presence frames carry the user profile inline** — `ACTIVE_USERS.users[]` and `USER_JOINED.user` each hold `{id,name,avatar_url}`, enriched server-side (ADR-014). Render presence straight from the frame; do **not** look the user up in the board roster (a workspace-visible watcher or break-glass admin may be connected without being a board member). `USER_LEFT` carries only `user_id` — match it against the present set by ID.
+- **Resolving a mutation frame's `actor_id`** (§5.2 *Actor*): look it up in the present set first (its profiles come inline, so a break-glass admin who is not on the roster resolves), then in the board roster, then in profiles seen earlier in the session (an actor who moves a card and closes the tab sends `USER_LEFT` right after). **If it still doesn't resolve, apply the change without naming anyone** — the change itself is never held back for a name.
+- **`actor_id == self` is your own change**, from this tab or another one: it never gets a teammate's treatment (no name tag). It doesn't replace UC-20's dedupe against the REST response; it only answers *who*.
 
 ---
 
@@ -650,7 +708,7 @@ The §5.2 Broadcast rule and UC-20 govern how a client reconciles **mutation** f
 | --- | --- |
 | **User** | `id, email, name, avatar_url, system_role` |
 | **AuthResult** | `user{…}, token` |
-| **Workspace** | `id, name, description, owner_id, role, member_count, board_count, created_at, updated_at` |
+| **Workspace** | `id, name, description, owner_id, role, member_count, board_count, created_at, updated_at`; the list (UC-05) adds `boards:[{id,title,background_color}]` *(not built yet)* |
 | **Board** | `id, workspace_id, title, description, created_by, is_archived, background_color, visibility, user_role, access_status, member_count, card_count, created_at, updated_at` *(visibility, card_count = NEW; list view omits `members`, and detail omits `members` when PRIVATE + not-joined)* |
 | **Self-join result** | `joined` (bool), `message?` (present only when already a member) |
 | **Column** | `id, board_id, title, position, created_at, updated_at` |
@@ -668,7 +726,7 @@ The §5.2 Broadcast rule and UC-20 govern how a client reconciles **mutation** f
 
 **workspace_members**: pk `(workspace_id, user_id)`, `workspace_id → workspaces cascade`, `user_id → users cascade`, `role varchar(50) not null default 'MEMBER' check (ADMIN|MEMBER)`, `joined_at`.
 
-**boards**: `id uuid pk`, `workspace_id → workspaces cascade not null`, `title varchar(255) not null`, `description text null`, `background_color varchar(8) not null default '#0079BF'`, `is_archived boolean not null default false`, **[NEW]** `visibility varchar(20) not null default 'WORKSPACE' check (PRIVATE|WORKSPACE)`, `created_by uuid references users on delete SET NULL` **[CHANGE: NULLABLE + SET NULL]**, `created_at`, `updated_at`.
+**boards**: `id uuid pk`, `workspace_id → workspaces cascade not null`, `title varchar(255) not null`, `description text null`, `background_color varchar(8) not null default '#0079BF'` **[legacy default — not one of the eight ADR-017 identity hues; clients map it on read]**, `is_archived boolean not null default false`, **[NEW]** `visibility varchar(20) not null default 'WORKSPACE' check (PRIVATE|WORKSPACE)`, `created_by uuid references users on delete SET NULL` **[CHANGE: NULLABLE + SET NULL]**, `created_at`, `updated_at`.
 
 **board_members**: pk `(board_id, user_id)`, cascades, `role varchar(50) not null default 'BOARD_MEMBER' check (BOARD_OWNER|BOARD_MEMBER)`, `joined_at`.
 
@@ -725,6 +783,12 @@ The §5.2 Broadcast rule and UC-20 govern how a client reconciles **mutation** f
 
 **✅ RESOLVED (P2) — Two sources of truth for board ownership:** ~~owner is implied by both `boards.created_by` and a `board_members(BOARD_OWNER)` row~~ — `board_members.role` is now the **sole** ownership authority (ADR-006). `created_by` is a historical-creator trace only; the `canAdministerBoard()` proxy check and the `leave_board` creator guard have been replaced with role-based checks as part of UC-12e.
 
+**🟡 P1 — Password rules not enforced on the server (ADR-032, 2026-11-21):** `RegisterRequest.Password` is `required,min=8`. UC-01 now requires length + uppercase + lowercase + number + symbol, checked identically in the browser and the server (a browser-only rule protects nothing — the API is public). Same pass: return 400, not 500, for a password bcrypt cannot hash (over 72 bytes). Login is unchanged.
+
+**🔵 P2 — Mutation frames carry no actor (§5.2 *Actor*, 2026-12-04):** the `Broadcaster` port is `Broadcast(boardID, event)` and the adapter's envelope is `{type, payload}`, so no frame says who caused it. Thread the requesting user's id from every call site into the port (a parameter on `Broadcast`, or a field every `Event` carries, whichever the build prefers) and have the adapter write `actor_id` into the envelope. `BroadcastClearedCards` and the workspace cascade's `MEMBER_REMOVED` fan-out take the remover's or leaver's id. Additive on the wire, and no client exists yet, so nothing breaks. Needed before the board page's teammate name tag is *built*, not before it is drawn.
+
+**🟡 P1 — The workspace list's `board_count` is always `0`, and the list carries no boards (UC-05, 2026-12-05):** `getUserWorkspacesQuery` selects `0::bigint AS board_count`, so 2.3's tiles would read *0 boards*. Found while settling the second design review; not recorded before. Fix it with UC-05's new contract in one pass: add the second query (every visible active board in the user's workspaces, UC-08's predicate shared rather than copied), group it by workspace into `boards: [{id,title,background_color}]`, and set `board_count` to its length. Needed before 2.3 is *built*.
+
 **🔵 P2 — Transaction boundaries:** ensure create-board and create-workspace wrap their multi-insert in a single transaction (avoid orphaned rows on partial failure).
 
 **🔵 P2 — REST naming nit:** `DELETE /workspace/:id/member/remove/:user_id` embeds a verb. Prefer `DELETE /workspace/:id/members/:user_id`. (Cosmetic; align when convenient.)
@@ -732,7 +796,7 @@ The §5.2 Broadcast rule and UC-20 govern how a client reconciles **mutation** f
 **🔵 P2 — Self-join validation:** confirm `self_join_board.go` verifies the joiner is a workspace member and the board is WORKSPACE-visible (or the joiner is an admin) before inserting.
 
 ### 9.1 Suggested build order
-Correctness/security first, then features. (Story IDs reference [001-user-stories.md](./001-user-stories.md).)
+Correctness/security first, then features. (Story IDs reference [001-user-stories.md](../product/001-user-stories.md).)
 1. ~~**P0 fixes:** layered permission for board management + `cards.created_by` NULLABLE bug.~~ **✅ DONE** (`canAdministerBoard` helper across update/archive/invite/remove; migration 000005). Tests pending — approach TBD.
 2. ~~**Fractional positioning:** migrate card-move and column-reorder off integer-shift to NUMERIC (§3.2).~~ **✅ DONE** (ADR-004, migration 000006). Repository-layer rebalance tests deferred (no DB harness yet).
 3. **REST features — complete the Phase 1 surface before realtime.** Build order within this step: visibility first (cross-cutting), then workspace ops, then board ops, then assignee validation + cascade, then activities.

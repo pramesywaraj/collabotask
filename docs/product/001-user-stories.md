@@ -1,12 +1,12 @@
 # User Stories & Acceptance Criteria — CollaboTask (Phase 1)
 
-> **Purpose:** the user-facing behavior of each Phase-1 feature, written so it can be verified. Each story maps 1:1 to a use case in [001-software-specifications.md §4](./001-software-specifications.md). The *why* (product) lives in [001-PRD.md](./001-PRD.md); the *how* (API contracts, SQL, schema, internal mechanics) lives in the spec.
+> **Purpose:** the user-facing behavior of each Phase-1 feature, written so it can be verified. Each story maps 1:1 to a use case in [001-software-specifications.md §4](../spesifications/001-software-specifications.md). The *why* (product) lives in [001-PRD.md](./001-PRD.md); the *how* (API contracts, SQL, schema, internal mechanics) lives in the spec.
 >
 > **How to read:**
 > - Each story is **what a user wants** ("As a… I want… so that…").
 > - **Acceptance Criteria** (Given/When/Then) are the **observable behavior** that must hold — what a tester checks. They name endpoints, status codes, and live events because those *are* the contract; they do **not** describe internal database mechanics (those are in the spec).
 > - `US-xx` ↔ `UC-xx` (same number). Priority: **P0** = correctness/security blocker · **P1** = core Phase-1 feature · **P2** = polish.
-> - Build order and the audit→story map live in [spec §9.1 / §9.2](./001-software-specifications.md).
+> - Build order and the audit→story map live in [spec §9.1 / §9.2](../spesifications/001-software-specifications.md).
 
 ## Conventions for every story
 These hold for **all** stories unless a story says otherwise — not repeated each time:
@@ -25,7 +25,7 @@ These hold for **all** stories unless a story says otherwise — not repeated ea
 ```
 Scenario: Successful registration
   Given no account exists for "a@x.com"
-  When I register with a valid email, name, and password (at least 8 characters)
+  When I register with a valid email, name, and a password that meets the password rules
   Then my account is created and I'm logged in (I receive my profile and a session token)
   And my password is never stored in readable form or returned to me
 
@@ -40,9 +40,19 @@ Scenario: Email already taken (different casing)
   Then I get a 409 CONFLICT (email matching is case-insensitive)
 
 Scenario: Invalid input
-  When I register with a malformed email OR a password shorter than 8 characters
+  When I register with a malformed email OR a password that misses any of the password rules
   Then I get a 400 VALIDATION_ERROR and no account is created
+
+Scenario: Password rules are shown before I submit
+  Given I am on the register form
+  Then I see the password rules as a checklist under the password field
+  And each rule ticks as soon as my password meets it
+
+Scenario: Password typed twice
+  When the password and its confirmation differ
+  Then the form tells me they don't match and nothing is sent
 ```
+> **Password rules** (added 2026-11-21, [ADR-032](../architecture/adr/adr-032-auth-form-errors-and-password-rules.md)): at least 8 characters, an uppercase and a lowercase letter, a number, and a symbol. They apply when an account is created, not at sign-in, so a password set earlier keeps working. They are a deliberate product choice against NIST SP 800-63B-4, which forbids composition rules; ADR-032 records why and what NIST asks for instead. The confirmation field is checked in the browser only — the API still takes one `password`. Exact character definitions: spec UC-01.
 
 ### US-02 — Login (UC-02) · P1
 **As** a returning user, **I want** to log in, **so that** I can get back into my workspaces.
@@ -59,7 +69,7 @@ Scenario: Wrong credentials
   Then I get a 401 UNAUTHORIZED
   And the message does NOT reveal which of the two was wrong
 ```
-> Note: there is **no** "account disabled" path in Phase 1 (deactivation is deferred — see spec [§3.5](./001-software-specifications.md); product rationale in PRD §5.2).
+> Note: there is **no** "account disabled" path in Phase 1 (deactivation is deferred — see spec [§3.5](../spesifications/001-software-specifications.md); product rationale in PRD §5.2).
 
 ### US-02b — View My Profile (UC-02b) · P1
 **As** a logged-in user, **I want** to see my own profile, **so that** the app can show who I am.
@@ -70,6 +80,7 @@ Scenario: Authenticated
   When I request my profile while logged in
   Then I get my id, email, name, and avatar
 ```
+> **Where it appears:** the user menu, at the bottom of the sidebar on a workspace and a board, and in the app bar on the workspaces list — name, email, initials, and Sign out (*Sign out* pairs with *Sign in*; [ADR-040](../architecture/adr/adr-040-menus-and-the-confirmation.md) §11). There is no profile *page* in Phase 1 and nothing here is editable, because no endpoint changes any of it; editing arrives with avatar uploads in Phase 2 ([ADR-021](../architecture/adr/adr-021-design-inventory-corrections.md), PRD §5.1).
 
 ---
 
@@ -251,6 +262,12 @@ Scenario: I see what I'm allowed to
   And as a member I see workspace-visible boards plus private boards I'm on
   And each board shows my role, whether I've joined or can join, and its member and card counts
   And archived boards are not shown
+
+Scenario: Browsing the archived ones
+  When I switch the list to Archived
+  Then I see the archived boards in this workspace, under the same visibility rules as above
+  And I see the same tile information, but Unarchive is the only thing I can do with one
+  And when nothing is archived, I'm told so rather than shown a blank space
 ```
 
 ### US-09 — Join a Board (UC-09) · P0
@@ -273,7 +290,15 @@ Scenario: Not allowed to join
   Given the board is private and I'm a plain member who isn't on it
   When I try to join
   Then I get a 403
+
+Scenario: Joining from inside the board I'm reading
+  Given the board is workspace-visible and I opened it without joining
+  Then I can read everything but change nothing, and a banner tells me so
+  And that banner carries the Join action — it's the way out, not just a notice
+  When I join from it
+  Then the banner goes and the board becomes editable without a reload
 ```
+> Why the banner carries it: anyone who ever sees that read-only board is, by definition, a workspace member looking at a workspace-visible board — and that is exactly the person allowed to join it. See [ADR-021](../architecture/adr/adr-021-design-inventory-corrections.md) §6.
 
 ### US-10 — Leave a Board (UC-10) · P1
 **As** a board member, **I want** to leave a board, **so that** I'm no longer involved in it.
@@ -314,15 +339,24 @@ Scenario: Validation
   Given I can't manage the board → 403
 ```
 
-### US-11b — See Who I Can Add (UC-11b) · P2
+### US-11b — See Who I Can Add (UC-11b) · P1
 **As** a board owner or workspace admin, **I want** to see which workspace members aren't on the board yet, **so that** adding people is easy.
+
+> **Already built.** Raised from P2 to P1 by [ADR-021](../architecture/adr/adr-021-design-inventory-corrections.md): the endpoint ships, and the Add-people panel depends on it to avoid a failure it cannot otherwise prevent — adding people to a board is **all-or-nothing**, so one person who's already on it fails the whole batch (US-11). Showing who's already there is what stops that happening.
 
 **AC**
 ```
 Scenario: List candidates
   Given I can manage the board
   When I ask who I can add
-  Then I get the workspace members who aren't on the board yet
+  Then I get every member of the workspace, each marked as already on the board or not
+  And only the unmarked ones can be selected
+
+Scenario: Everyone is already on the board
+  Given every workspace member has already been added
+  When I open the add-people panel
+  Then I'm told everyone in this workspace is already on this board
+  And I'm not left looking at a list where nothing can be picked
 ```
 
 ### US-12 — Open a Board (UC-12) · P0
@@ -371,7 +405,26 @@ Scenario: Archive and restore
   When I archive it
   Then it drops out of the normal board list and viewers see it was archived
   And when I unarchive it, it comes back
+
+Scenario: I archive the board I'm currently looking at
+  Given I'm on the board and I can manage it
+  When I archive it
+  Then I'm returned to the workspace with a confirmation that offers Undo
+  And Undo unarchives it and puts the board back in the normal list
+  And Undo takes me back to the board
+  And anyone else who had it open is told the board is no longer available
+  And if I undo while they're still on that screen, they're taken back to the board too
+
+Scenario: Finding an archived board again
+  Given a board in this workspace is archived
+  When I switch the workspace's board list to Archived
+  Then I see it there, with Unarchive as its only action
+  And I see only the archived boards I'd have been allowed to see before they were archived
+  And trying to open an archived board still fails (404) — archived boards are not browsable
 ```
+> Where Unarchive is reached from is settled by [ADR-021](../architecture/adr/adr-021-design-inventory-corrections.md). The unarchive endpoint, its activity record and its broadcast already existed; what was missing was a list an archived board appears in.
+>
+> The two Undo lines were added 2026-11-24 by [ADR-044](../architecture/adr/adr-044-the-sidebar-sliding-over-and-the-toast.md) §10–§11. Undo is the unarchive request itself, so nothing new is built on the server. The teammates' return is best effort: someone whose connection dropped in between can't rejoin an archived board's room, so they stay on the "no longer available" screen.
 
 ### US-12d — Remove Someone from a Board (UC-12d) · P1
 **As** a board owner or workspace admin, **I want** to remove a member from a board, **so that** I can manage who's involved.
@@ -441,10 +494,24 @@ Scenario: Delete
 ### US-13d — Reorder Columns (UC-13d) · P1
 **As** a team member working on a board, **I want** to drag a column to a new position.
 ```
-Scenario: Reorder
+Scenario: Reorder by dragging
+  Given my screen is 640px wide or more
   When I drop a column in a new spot
   Then it settles there for everyone viewing the board
+
+Scenario: Reorder without dragging
+  Given a column has a neighbour on that side
+  When I pick "Move left" or "Move right" from the column's ⋯ menu
+  Then it swaps with that neighbour for everyone viewing the board
+  And this works at every screen width, with a mouse, a finger or a keyboard
+  And the leftmost column offers no "Move left", nor the rightmost a "Move right"
+
+Scenario: On a phone, dragging a column isn't offered
+  Given my screen is narrower than 640px
+  Then columns are reordered only through the ⋯ menu
+  And dragging a card still works as normal (US-15)
 ```
+> The non-drag path is required, not a convenience: WCAG 2.2 SC 2.5.7 asks that anything done by dragging also be doable without it, and [ADR-019](../architecture/adr/adr-019-responsive-touch-scope.md) §6 already applies that to cards. [ADR-021](../architecture/adr/adr-021-design-inventory-corrections.md) extends it to columns and explains why columns get left/right rather than the card's "Move to…" picker.
 
 ### US-14 — Add a Card (UC-14) · P1
 **As** a team member working on a board, **I want** to add a card, **so that** I can capture a task.
@@ -474,6 +541,7 @@ Scenario: Drag a card
   When I drag a card to a new spot or column
   Then it moves immediately for me
   And everyone viewing the board sees it land in the same spot
+  And they can see that I moved it (added 2026-12-04, U5 of the second design review; SRS §5.2 Actor)
 
 Scenario: A move that isn't allowed snaps back
   Given the move is rejected (for example, I've lost access)
@@ -558,4 +626,4 @@ Scenario: Act now, confirm in the background
 | US-13 … US-17 | UC-13 … UC-17 | Columns & cards |
 | US-18 … US-20 | UC-18 … UC-20 | Real-time collaboration |
 
-> Every Phase-1 use case (UC-01 … UC-20) has a matching story. For build order and how each story relates to the implementation audit, see [spec §9.1 / §9.2](./001-software-specifications.md).
+> Every Phase-1 use case (UC-01 … UC-20) has a matching story. For build order and how each story relates to the implementation audit, see [spec §9.1 / §9.2](../spesifications/001-software-specifications.md).

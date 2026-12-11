@@ -8,17 +8,26 @@ The frontend architecture is settled and documented (`docs/architecture/frontend
 
 ## Now
 
-**Phase 1 backend is complete. Frontend implementation — not started.**
+**Next session: start from [`docs/handoff/handoff-after-design.md`](docs/handoff/handoff-after-design.md)** (2026-12-10): cleanup first → merge the design branch → export the tokens → scaffold, then the seven backend items on their own branch.
 
-Build order (spec §9.1): ① P0 fixes ✅ → ② positioning ✅ → ③ REST features ✅ → ③.5 cookie auth ✅ → ④ WebSocket ✅ → ⑤ integrity pass ✅ — **all closed.**
+**Phase 1 backend is complete. The design file is finished. No frontend code is written yet.**
 
-Step ⑤ closed 2026-10-26 on branch `test/deferred-sql-tests` — **not yet merged.** The deferred repository-layer SQL tests are written (31 integration tests), the suite has been run end to end, and the Transactor carry-over items are all discharged. `-race` is clean after fixing a pre-existing shared-fixture race in `set_archived_test.go` (unit tree re-verified 8/8 on 2026-10-27; `tests/integration` verified 5/5 on 2026-10-26).
+**Backend:** build order (spec §9.1) ① P0 fixes → ② positioning → ③ REST features → ③.5 cookie auth → ④ WebSocket → ⑤ integrity pass, **all closed**; ⑤ merged to `main` 2026-11-02 (PR #15). Open: the seven items below, and five files that fail `gofmt` (own branch, no rush; `docs/handoff/handoff-integrity-pass-findings.md` › #3).
 
-**One open backend item:** five files fail `gofmt` — own branch, no rush, nothing enforces formatting. See `docs/handoff/handoff-integrity-pass-findings.md` › #3.
+**Frontend, settled and not built:** the architecture is ADR-011/012/013 and [`frontend-architecture.md`](docs/architecture/frontend-architecture.md), which also gathers the routing, state and component consequences of the design ADRs. The design decisions are **ADR-017 to ADR-060**. Each ends with a *Code consequence*, and ADR-051 §8 holds five rules for the scaffold. `docs/build-log.md` has an ADR-by-ADR list. The responsive and touch scope is ADR-019, the state vocabulary ADR-018, the logo ADR-049 (assets in `brand/`), and the sign-in screens ADR-050.
 
-The default-column spacing defect (boards seeded at 0/1/2 instead of `PositionStep` multiples) was **fixed 2026-11-02** — new boards now seed at 1000/2000/3000, so the frontend's drag-and-drop starts with the gaps ADR-004 intends.
+**The design file** is Penpot `Collabotask App` (ADR-020; not in git): **301 tokens** in token sets with two theme groups (`Theme` Light/Dark, `Density` Fine/Coarse), **35 parts**, and nine pages: Brand, Foundations, Components, Account, Workspaces, Board, Board — what opens over it, Card, Board — phone. One row per screen: at rest, its states, what opens over it, its phone versions last (ADR-045, ADR-048). The binding check is clean on every page, and the file is left in Light + Fine. [`design-file-inventory.md`](docs/architecture/design-file-inventory.md) §7 is where a drawing session starts.
 
-Frontend: architecture is settled (ADR-011/012/013, `docs/architecture/frontend-architecture.md`); **no code written yet.** First decision when it starts is what to scaffold — the Vite app zone comes before the Astro landing.
+**If the Penpot file is touched again:** read ADR-046's *Operational note* first. Keep the Penpot window beside VS Code, not behind it, or the tab sleeps. Read a page only after opening it, and open the Board pages by hand. To copy a board to another page, have the plugin select it, then ask the user to press ⌘C, open the page and press ⌘V.
+
+**Seven backend items are open.** All seven reopen a backend otherwise complete — small, but say so rather than discover it. Do them together in one backend pass, on their own branch, before the frontend reaches the screens that need them.
+1. `GET /workspace/:id/board` needs an `archived` query parameter: handler → usecase → a parameterised predicate in `getUserBoardsInWorkspace`, which currently hardcodes `AND b.is_archived = FALSE`. SRS UC-08 documents it, and ADR-021 cannot deliver it in docs.
+2. **Password rules on the server** (ADR-032, SRS UC-01 and §9 P1). `RegisterRequest.Password` is `min=8` only. Add the four checks, matching the browser's definitions, and return 400 rather than 500 above bcrypt's 72 bytes.
+3. **A live message when a workspace is deleted** (ADR-038 §11). `DeleteWorkspace` deletes and returns, so anyone with one of its boards open learns of it only at their next request. Collect the board IDs with `GetBoardIDsByWorkspace` before the delete, then message each board's room after commit, as the remove-member fan-out in `internal/usecase/workspace/util.go` already does. **SRS first**: decide between a new message type and a new `ACCESS_REVOKED` reason. Revoked access navigates you out with a toast, but this case is closer to *gone* (2.12). Then add 2.12's third wording, *This board's workspace was deleted.*, to the design file.
+4. **Refuse removing the workspace owner** (ADR-043 §8, SRS UC-06). `internal/usecase/workspace/remove_member.go` has no owner guard, so an admin can remove the owner and leave the workspace with nobody who can delete it. Add `ErrCannotRemoveOwner` beside `ErrCannotDemoteOwner` in `internal/domain/sentinel_errors.go`, return it when the target is the owner, and map it to 403 `FORBIDDEN` in `domain_mapper.go`, as demoting the owner already is.
+5. **Leaving a board sends `MEMBER_REMOVED`** (ADR-043 §14, SRS UC-10, §4.5, §5). `LeaveBoard` sends only `USER_LEFT`, which is presence, so an open members list keeps showing someone who left. After commit, send `MEMBER_REMOVED` to the room as the remove-member path does, then the `CARD_UPDATED`s for their unassigned cards.
+6. **`actor_id` on every mutation frame** (SRS §5.2 *Actor* and §9, edited 2026-12-04; U5 of the second design review). The `Broadcaster` port carries no actor and the envelope is `{type, payload}`. Thread the requesting user's id from every `Broadcast` call site, cascades included (the remover or the leaver), and write `actor_id` into the envelope beside `type`. Not on presence frames or `ACCESS_REVOKED`. Needed before the teammate name tag is *built*.
+7. **The workspace list carries its boards, and `board_count` is fixed** (SRS UC-05 and §9, edited 2026-12-05). `getUserWorkspacesQuery` returns `0::bigint AS board_count`, a bug found on 2026-12-04. Add a second query for every active board the user can see across their workspaces (UC-08's visibility predicate, shared with `getUserBoardsInWorkspace`, not copied), return it per workspace as `boards: [{id,title,background_color}]`, and set `board_count` to its length. Needed before 2.3 is *built*.
 
 **Don't touch:** Phase-2 deferrals — comments, labels, attachments, public boards, refresh tokens, account deletion.
 
@@ -49,7 +58,8 @@ Per-step history, decisions and dates: `docs/build-log.md`.
 - User stories — `docs/product/001-user-stories.md`
 - Software spec — `docs/spesifications/001-software-specifications.md`
 - Backend technical — `collabotask-backend/README.md` (conventions + "add an endpoint" recipe), `collabotask-backend/TESTING.md` (test approach)
-- Architecture — `docs/architecture/backend-architecture.md` (backend), `docs/architecture/frontend-architecture.md` (frontend), `docs/architecture/adr/`
+- Architecture — `docs/architecture/backend-architecture.md` (backend), `docs/architecture/frontend-architecture.md` (frontend), `docs/architecture/adr/` (find one by area in its `README.md` index; add a line there with every new ADR)
+- Design file inventory — `docs/architecture/design-file-inventory.md` (what to draw in Penpot: the 15 whole-screen boards, ~16 overlays, a 39-state coverage check — derived from ADR-017/018/019/020/021, decides nothing. Its §6 is closed; the answers live in ADR-021)
 
 
 
