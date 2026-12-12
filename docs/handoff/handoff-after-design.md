@@ -17,7 +17,7 @@ in step 5.
 | 1 | Cleanup | **Done** 2026-12-10 |
 | 2 | Merge the design branch | **Done** 2026-12-11: PR #17, merged into `main` |
 | 3 | Export the design tokens into the repo | **Done** 2026-12-11: `docs/architecture/tokens/`, `7096cba` |
-| 4 | Scaffold the app zone | **Next**. Questions settled 2026-12-11 (ADR-061); the plan is [`handoff-app-zone-scaffold.md`](handoff-app-zone-scaffold.md), awaiting approval |
+| 4 | Scaffold the app zone | **Next**. Questions settled 2026-12-11 (ADR-061); the plan is [`handoff-app-zone-scaffold.md`](handoff-app-zone-scaffold.md), approved 2026-12-12 |
 | 4a | CI: one GitHub Actions workflow for both halves | Own small branch, right after the scaffold merges |
 | 4b | Playwright, the browser tests | With Login and Register, the first feature branch |
 | 5 | The seven backend items | Own branch, before the screens that need them |
@@ -94,7 +94,7 @@ connection.
 ## 4. Scaffold the app zone
 
 The Vite + React SPA comes first; the Astro landing page comes later. **Write a plan and wait for the
-user's approval before writing code.**
+user's approval before writing code.** The plan was approved on 2026-12-12.
 
 ### Settled on 2026-12-11, before the plan
 

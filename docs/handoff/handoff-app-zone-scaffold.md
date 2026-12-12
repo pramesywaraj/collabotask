@@ -1,6 +1,6 @@
 # Handoff — the app-zone scaffold: the plan, step by step
 
-**Written:** 2026-12-11 · **Status:** awaiting the user's review. No code is written until it's approved.
+**Written:** 2026-12-11 · **Status:** approved by the user on 2026-12-12. Work through it a step at a time, from step 0.
 **Branch:** `feat/app-zone-scaffold` (its first commit, `7096cba`, is the token export)
 **Decisions behind it:** [ADR-061](../architecture/adr/adr-061-the-app-zone-scaffold.md), and the
 *Settled on 2026-12-11* list in [`handoff-after-design.md`](handoff-after-design.md) step 4. This plan
