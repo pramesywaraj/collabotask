@@ -98,13 +98,39 @@ Nothing is committed in this step.
    corepack enable
    pnpm -v
    ```
-3. **The backend, for steps 11 and 15 only.** In `collabotask-backend/.env` set:
+3. **The backend, needed from step 12 on** (steps 12, 13 and 15 sign in against it; nothing before
+   step 12 calls it). No backend code changes: these are local settings in `collabotask-backend/.env`,
+   which git ignores. The file doesn't exist yet:
+   ```sh
+   cd collabotask-backend
+   cp .env.example .env
+   ```
+   In it, fill in what the API needs to start (`README.md` › *Configuration*). These values match the
+   Postgres that `docker-compose.yml` starts:
+   ```
+   DB_PORT=5432
+   DB_USER=postgres
+   DB_PASSWORD=postgres
+   DB_NAME=collabotask
+   AUTH_JWT_SECRET=<a long random string; `openssl rand -hex 32` makes one>
+   ```
+   And these three, for a browser app on `http://localhost:3000`:
    ```
    COOKIE_SECURE=false
    COOKIE_NAME=token
    CORS_ALLOWED_ORIGINS=http://localhost:3000
    ```
-   The first two are what `.env.example` says for local http. The third is its default.
+   The first two are what `.env.example` says for local http: the defaults (`Secure`, `__Host-token`)
+   are made for https. The third is already the default.
+
+   **Run Postgres in Docker and the API with Go:**
+   ```sh
+   docker compose up -d postgres
+   go run ./cmd/api          # reads .env; listens on :8080
+   ```
+   Not `docker compose up` for the API: its container never sees `.env` (`.dockerignore` leaves it
+   out, and `docker-compose.yml` passes the container only the variables it lists, none of these
+   three), so it would run with the https cookie defaults.
 
 **Check:** `node -v` prints v24, and `pnpm -v` prints a version.
 
