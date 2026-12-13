@@ -287,7 +287,7 @@ because every later look depends on it.
 | `theme-light` / `theme-dark`, except the identity hues | a variable in `:root` (Light) and `.dark` (Dark) | 63 per theme |
 | `theme-*` › `color.identity.*` | **no variable**: entries in `identity-hues.ts` (§4.5) | 40 per theme |
 | `density-fine` / `density-coarse` | a variable in `:root` (Fine) and `:root[data-density="coarse"]` (Coarse) | 17 each |
-| `base` tokens whose value refers to a density token | a variable built with `calc()`: `--list-max-height`, `--workspace-tile-skeleton-height` | 2 |
+| `base` tokens whose value refers to a density token | a variable built with `calc()`: `--list-max-height` (ADR-062), `--workspace-tile-skeleton-height` (ADR-059) | 2 |
 | every other `base` token (fixed sizes, the type scale, radii) | **no variable**: a Tailwind value in the component that uses it (`w-[224px]`), or a Tailwind step (§4.4) | — |
 
 Some theme tokens exist only for the file, because Penpot draws something the code does differently.
