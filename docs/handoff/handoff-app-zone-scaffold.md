@@ -1,6 +1,7 @@
 # Handoff — the app-zone scaffold: the plan, step by step
 
 **Written:** 2026-12-11 · **Status:** approved by the user on 2026-12-12. Work through it a step at a time, from step 0.
+**Progress (2026-12-13):** steps 0–4 done (step 0.3, the backend's `.env`, still to do before step 12). **Next: step 5.**
 **Branch:** `feat/app-zone-scaffold` (its first commit, `7096cba`, is the token export)
 **Decisions behind it:** [ADR-061](../architecture/adr/adr-061-the-app-zone-scaffold.md), and the
 *Settled on 2026-12-11* list in [`handoff-after-design.md`](handoff-after-design.md) step 4. This plan
@@ -84,6 +85,9 @@ day; the third is a fact.
 
 ## Step 0 — Prepare the machine
 
+> **Done 2026-12-12**, except 0.3: Node 24.24.0, pnpm 12.29.0 through Corepack. **0.3 is still open**:
+> `collabotask-backend/.env` doesn't exist yet. Nothing needs it before step 12.
+
 Nothing is committed in this step.
 
 1. **Node 24 LTS.** Your machine has Node 20.18, which current Vite refuses.
@@ -138,6 +142,8 @@ Nothing is committed in this step.
 
 ## Step 1 — Create the Vite project
 
+> **Done 2026-12-12** · `43839cb`
+
 **Why:** the empty shell everything else goes into.
 
 1. From the repo root:
@@ -177,6 +183,10 @@ Nothing is committed in this step.
 
 ## Step 2 — Tailwind v4 and shadcn
 
+> **Done 2026-12-12** · `6f07ecb`. `shadcn init` now asks for a preset as well: the answer is
+> **Vega** (the classic look), with Radix, Stone and Phosphor icons (`"iconLibrary": "phosphor"`), and
+> the preset's own font removed. Its radius ladder uses multipliers; step 4 sets the plan's `− 4 / − 2`.
+
 **Why:** the styling engine and the component tool. The tokens come in step 4, so shadcn's default
 colours stay only until then.
 
@@ -210,6 +220,9 @@ colours stay only until then.
 ---
 
 ## Step 3 — Code checks and tests
+
+> **Done 2026-12-13** · `003113e`, and `3748604` for the Prettier note below. ESLint stays on 9.39.5,
+> which ESLint no longer supports, until `eslint-plugin-jsx-a11y` supports ESLint 10 (item 3 above).
 
 **Why:** so every later step is checked as it's written.
 
@@ -276,6 +289,11 @@ colours stay only until then.
 ---
 
 ## Step 4 — The tokens: `src/styles/tokens.css` and `src/shared/identity-hues.ts`
+
+> **Done 2026-12-13** · `d87c613`, and `22b5e14` for [ADR-062](../architecture/adr/adr-062-list-max-height-becomes-a-variable.md)
+> (`--list-max-height` is a variable, against ADR-051 §8 rule 3). A seventh deliberate difference was
+> found, `shadow.tab-current` (a `border-b-2`, ADR-057 §1); step 5's list needs it. `tokens.css` is in
+> `.prettierignore`, because Prettier lowercases hex.
 
 **Why:** every colour and density value the screens will read. This is the biggest step to review,
 because every later look depends on it.
