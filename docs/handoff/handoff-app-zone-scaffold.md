@@ -1,7 +1,7 @@
 # Handoff — the app-zone scaffold: the plan, step by step
 
 **Written:** 2026-12-11 · **Status:** approved by the user on 2026-12-12. Work through it a step at a time, from step 0.
-**Progress (2026-12-13):** steps 0–5 done (step 0.3, the backend's `.env`, still to do before step 12). **Next: step 6.**
+**Progress (2026-12-13):** steps 0–6 done (step 0.3, the backend's `.env`, still to do before step 12). **Next: step 7.**
 **Branch:** `feat/app-zone-scaffold` (its first commit, `7096cba`, is the token export)
 **Decisions behind it:** [ADR-061](../architecture/adr/adr-061-the-app-zone-scaffold.md), and the
 *Settled on 2026-12-11* list in [`handoff-after-design.md`](handoff-after-design.md) step 4. This plan
@@ -405,7 +405,7 @@ The thorough check is step 5.
 
 ## Step 5 — The token check: `scripts/check-tokens.ts`
 
-> **Done 2026-12-13.** Beyond the plan, the check also reports:
+> **Done 2026-12-13** · `110f7d0`. Beyond the plan, the check also reports:
 > - a variable in the wrong block, or declared twice;
 > - a missing or wrong `@theme inline` entry;
 > - a deliberate difference the code no longer follows;
@@ -459,6 +459,10 @@ import `../src/shared/identity-hues.ts` by its full name.
 ---
 
 ## Step 6 — Density and the start-up in `main.tsx`
+
+> **Done 2026-12-13** · `da9e8c2`. The check was run in a real Chromium through Playwright, with
+> CDP touch emulation in place of DevTools' Sensors: Touch gave `data-density="coarse"` and a 44px
+> `--control-height`, and no Touch gave no attribute and 36px.
 
 **Why:** ADR-061 §5. Coarse on a coarse pointer, and a switch the gallery can use.
 
