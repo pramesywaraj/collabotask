@@ -1,7 +1,7 @@
 # Handoff — the app-zone scaffold: the plan, step by step
 
 **Written:** 2026-12-11 · **Status:** approved by the user on 2026-12-12. Work through it a step at a time, from step 0.
-**Progress (2026-12-13):** steps 0–7 done (step 0.3, the backend's `.env`, still to do before step 12). **Next: step 8.**
+**Progress (2026-12-13):** steps 0–8 done (step 0.3, the backend's `.env`, still to do before step 12). **Next: step 9 (9a first).**
 **Branch:** `feat/app-zone-scaffold` (its first commit, `7096cba`, is the token export)
 **Decisions behind it:** [ADR-061](../architecture/adr/adr-061-the-app-zone-scaffold.md), and the
 *Settled on 2026-12-11* list in [`handoff-after-design.md`](handoff-after-design.md) step 4. This plan
@@ -536,6 +536,18 @@ import `../src/shared/identity-hues.ts` by its full name.
 ---
 
 ## Step 8 — Phosphor icons: the import path
+
+> **Done 2026-12-13** · `2b3435d`.
+> - **The result:** per-icon paths. Cold dev start, Load, in Chrome with the cache off: main entry
+>   about 2.4 s (22.3 MB), per-icon about 0.75 s (3.8 MB). Use **Load**, not the status bar's *Finish*:
+>   Finish jumped between 3.5 and 11 s on runs that loaded in under a second, so it isn't measuring
+>   the icons. The numbers are in a comment at the top of `src/shared/icons.ts`.
+> - **The rule:** one `no-restricted-imports` rule bans `@phosphor-icons/react` (and its sub-paths)
+>   everywhere except `src/shared/icons.ts`, and bans `lucide-react`.
+> - **Step 8.5 changes:** `lucide-react` was never installed (step 2 chose Phosphor, so `shadcn add`
+>   writes Phosphor imports). There is nothing to `pnpm remove`. In step 9, a vendored file's
+>   `@phosphor-icons/react` import is rewritten to `@/shared/icons`, and the rule fails the lint until it is.
+> - `IconContext` comes from `@phosphor-icons/react/dist/lib/context`, re-exported by `icons.ts`.
 
 **Why:** ADR-018 §9 warns that importing from the package's main entry can slow Vite's dev server,
 because there are about 9,000 icon components behind it. This step measures it once and picks the
