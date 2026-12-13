@@ -15,7 +15,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check:tokens": "node scripts/check-tokens.ts",
-    "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test"
+    "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm check:tokens && pnpm test"
   },
   "dependencies": {
     "@fontsource/poppins": "^5.3.1",
