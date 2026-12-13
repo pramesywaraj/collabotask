@@ -1,0 +1,387 @@
+/*
+ * Design tokens, copied by hand from the Penpot export at
+ * docs/architecture/tokens/collabotask-tokens.json.
+ *
+ * If a value needs to change, change it in the design file and re-export first.
+ * `pnpm check:tokens` will complain if this file and the export disagree.
+ *
+ * A few house rules:
+ * - Only things that change between Light/Dark or Fine/Coarse get a variable
+ *   (ADR-051 §8 rule 3). Fixed sizes go straight into the component as a
+ *   Tailwind value. The one exception is --sidebar-width, because shadcn's
+ *   Sidebar reads it.
+ * - Names are the token name without the color. / size. / spacing. prefix,
+ *   with dots turned into hyphens. Shadows keep their prefix (ADR-051 §8 rule 2).
+ * - Colours are the export's exact hex. The comment says which Tailwind colour
+ *   it matches, if any (ADR-061 §3).
+ *
+ * Some tokens deliberately have no variable here (check-tokens.ts knows about them):
+ * - color.identity.*: lives in src/shared/identity-hues.ts instead (ADR-052)
+ * - color.accent: we set it to transparent further down (ADR-051 §8 rule 1)
+ * - shadow.rule-*: we draw one-sided rules as borders (ADR-036)
+ * - shadow.focus-ring and shadow.avatar-ring: Tailwind's ring-* does these (ADR-024, ADR-031)
+ * - shadow.tab-current: the current tab uses border-b-2 (ADR-057 §1)
+ *
+ * By default the page is Light (no class on <html>) and Fine (no data-density).
+ */
+
+/* Light theme */
+
+:root {
+  /* Surfaces (ADR-017 §9) */
+  --background: #FFFFFF; /* white */
+  --foreground: #1C1917; /* stone-900 */
+  --card: #FFFFFF; /* white */
+  --card-foreground: #1C1917; /* stone-900 */
+  --popover: #FFFFFF; /* white */
+  --popover-foreground: #1C1917; /* stone-900 */
+
+  /* The board and dragging (ADR-017 §2, ADR-018), and a card that just moved (ADR-054) */
+  --board-canvas: #E7E5E4; /* stone-200 */
+  --board-column: var(--muted); /* stone-100, same as muted in the export */
+  --drag-over: #D6D3D1; /* stone-300 */
+  --drop-placeholder: #57534E; /* stone-600 */
+  --moving: #9475CC; /* plum, no Tailwind match */
+
+  /* Plum, the brand colour (ADR-017 §3.1, ADR-024) */
+  --primary: #6B4E9E; /* plum, no Tailwind match */
+  --primary-foreground: #FFFFFF; /* white */
+  --primary-hover: #5B4287; /* plum, no Tailwind match */
+  --primary-subtle: #F4F0FA; /* plum, no Tailwind match */
+  --primary-subtle-foreground: #573F80; /* plum, no Tailwind match */
+  --ring: var(--primary); /* the focus ring is always the primary colour */
+
+  /* Greys, plus the border steps used for hover and pressed (ADR-017 §3.4, ADR-018 §6) */
+  --secondary: #F5F5F4; /* stone-100 */
+  --secondary-foreground: #1C1917; /* stone-900 */
+  --muted: #F5F5F4; /* stone-100 */
+  --muted-foreground: #57534E; /* stone-600 */
+  --border: #E7E5E4; /* stone-200 */
+  --border-hover: #D6D3D1; /* stone-300 */
+  --border-pressed: #A8A29E; /* stone-400 */
+  --input: #78716C; /* stone-500 */
+
+  /* Danger, due dates and done (ADR-017 §3.2, ADR-040, ADR-051 §8 rule 5) */
+  --destructive: #E11D48; /* rose-600 */
+  --destructive-foreground: #FFFFFF; /* white */
+  --destructive-hover: #BE123C; /* rose-700 */
+  --destructive-subtle: #FFF1F2; /* rose-50 */
+  --destructive-subtle-foreground: #9F1239; /* rose-800 */
+  --destructive-text: #BE123C; /* rose-700 */
+  --due-soon: #B45309; /* amber-700 */
+  --overdue: #BE123C; /* rose-700 */
+  --done: #047857; /* emerald-700 */
+
+  /* Count chip (ADR-026), skeleton (ADR-029), toast (ADR-030), grey avatar (ADR-031) */
+  --chip: #E7E5E4; /* stone-200 */
+  --skeleton: #E7E5E4; /* stone-200 */
+  --toast: #44403C; /* stone-700 */
+  --toast-foreground: #FFFFFF; /* white */
+  --avatar-neutral: #E7E5E4; /* stone-200 */
+
+  /* Sidebar, the dimming behind overlays, and page titles (ADR-034, ADR-053) */
+  --sidebar: #F4F0FA; /* plum, no Tailwind match */
+  --sidebar-current: #FFFFFF; /* white */
+  /* stone-950 at 32%. The export writes rgba() because Penpot won't take this form (ADR-034) */
+  --scrim: rgb(12 10 9 / 0.32);
+  --title: #3B2F57; /* plum, no Tailwind match */
+
+  /* Logo (ADR-049) */
+  --logo-still: #3B2F57; /* plum, no Tailwind match */
+  --logo-moving: #A78BD9; /* plum, no Tailwind match */
+  --logo-name: var(--logo-still); /* the name uses the same colour as the still bars */
+
+  /* The picture side of Login and Register. It looks the same in both themes (ADR-050) */
+  --scene-side: #F4F0FA; /* plum, no Tailwind match */
+  --scene-drawing: #6B4E9E; /* plum, no Tailwind match */
+  --scene-heading: #1C1917; /* stone-900 */
+  --scene-text: #57534E; /* stone-600 */
+
+  /* Empty and error state drawings (ADR-055) */
+  --illustration-shape: #E9E1F5; /* plum, no Tailwind match */
+  --illustration-drawing: #6B4E9E; /* plum, no Tailwind match */
+
+  /* Shadows are only for things lifted off the page: menus, dialogs, a dragged card (ADR-017 §4) */
+  /* stone-900 at 10% and 8% */
+  --shadow-overlay: 0 4px 12px 0 #1C19171A, 0 2px 4px 0 #1C191714;
+  /* stone-900 at 22% and 14% */
+  --shadow-dragged: 0 12px 24px 0 #1C191738, 0 4px 8px 0 #1C191724;
+}
+
+/* Dark theme. Written out now, but nothing switches to it in Phase 1 (ADR-017 §7) */
+
+:root.dark {
+  /* Surfaces (ADR-017 §9) */
+  --background: #0C0A09; /* stone-950 */
+  --foreground: #FAFAF9; /* stone-50 */
+  --card: #292524; /* stone-800 */
+  --card-foreground: #FAFAF9; /* stone-50 */
+  --popover: #1C1917; /* stone-900 */
+  --popover-foreground: #FAFAF9; /* stone-50 */
+
+  /* The board and dragging (ADR-017 §2, ADR-018), and a card that just moved (ADR-054) */
+  --board-canvas: #0C0A09; /* stone-950 */
+  --board-column: #1C1917; /* stone-900 */
+  --drag-over: #3B3633; /* between stone-700 and stone-800, no Tailwind match */
+  --drop-placeholder: #A8A29E; /* stone-400 */
+  --moving: #A78BD9; /* plum, no Tailwind match */
+
+  /* Plum, the brand colour (ADR-017 §3.1, ADR-024) */
+  --primary: #A78BD9; /* plum, no Tailwind match */
+  --primary-foreground: #1C1917; /* stone-900. Dark text on light plum, unlike Light */
+  --primary-hover: #BBA3E3; /* plum, no Tailwind match */
+  --primary-subtle: #3B2F57; /* plum, no Tailwind match */
+  --primary-subtle-foreground: #D6C7EE; /* plum, no Tailwind match */
+  --ring: var(--primary); /* the focus ring is always the primary colour */
+
+  /* Greys, plus the border steps used for hover and pressed (ADR-017 §3.4, ADR-018 §6) */
+  --secondary: #292524; /* stone-800 */
+  --secondary-foreground: #FAFAF9; /* stone-50 */
+  --muted: #292524; /* stone-800 */
+  --muted-foreground: #D6D3D1; /* stone-300 */
+  --border: #44403C; /* stone-700 */
+  --border-hover: #57534E; /* stone-600 */
+  --border-pressed: #78716C; /* stone-500 */
+  --input: #78716C; /* stone-500 */
+
+  /* Danger, due dates and done (ADR-017 §3.2, ADR-040, ADR-051 §8 rule 5) */
+  --destructive: #FB7185; /* rose-400 */
+  --destructive-foreground: #1C1917; /* stone-900 */
+  --destructive-hover: #FDA4AF; /* rose-300 */
+  --destructive-subtle: #4C0519; /* rose-950 */
+  --destructive-subtle-foreground: #FECDD3; /* rose-200 */
+  --destructive-text: #FB7185; /* rose-400 */
+  --due-soon: #FBBF24; /* amber-400 */
+  --overdue: #FB7185; /* rose-400 */
+  --done: #34D399; /* emerald-400 */
+
+  /* Count chip (ADR-026), skeleton (ADR-029), toast (ADR-030), grey avatar (ADR-031) */
+  --chip: #44403C; /* stone-700 */
+  --skeleton: #292524; /* stone-800 */
+  --toast: #E7E5E4; /* stone-200 */
+  --toast-foreground: #0C0A09; /* stone-950 */
+  --avatar-neutral: #57534E; /* stone-600 */
+
+  /* Sidebar, the dimming behind overlays, and page titles (ADR-034, ADR-053) */
+  --sidebar: #191422; /* plum, no Tailwind match */
+  --sidebar-current: #241D33; /* plum, no Tailwind match */
+  /* black at 60%. The export writes rgba() because Penpot won't take this form (ADR-034) */
+  --scrim: rgb(0 0 0 / 0.6);
+  --title: #D6C7EE; /* plum, no Tailwind match */
+
+  /* Logo (ADR-049) */
+  --logo-still: #D6C7EE; /* plum, no Tailwind match */
+  --logo-moving: #A78BD9; /* plum, no Tailwind match */
+  --logo-name: var(--logo-still); /* the name uses the same colour as the still bars */
+
+  /* The picture side of Login and Register stays light in Dark too (ADR-050) */
+  --scene-side: #F4F0FA; /* plum, no Tailwind match */
+  --scene-drawing: #6B4E9E; /* plum, no Tailwind match */
+  --scene-heading: #1C1917; /* stone-900 */
+  --scene-text: #57534E; /* stone-600 */
+
+  /* Empty and error state drawings (ADR-055) */
+  --illustration-shape: #C1B9D1; /* greyish plum, no Tailwind match */
+  --illustration-drawing: #4E3878; /* plum, no Tailwind match */
+
+  /* Shadows are only for things lifted off the page: menus, dialogs, a dragged card (ADR-017 §4) */
+  --shadow-overlay: 0 4px 12px 0 #00000080; /* black at 50% */
+  --shadow-dragged: 0 12px 24px 0 #00000099; /* black at 60% */
+}
+
+/* Fine density, the default (ADR-017 §1, ADR-019 §7).
+   src/lib/density.ts adds data-density="coarse" on touch screens (ADR-061 §5). */
+
+:root {
+  /* Controls and form fields (ADR-022) */
+  --control-height: 36px;
+  --control-padding-y: 8px;
+  --field-gap: 16px;
+  --title-right-padding: 24px;
+  /* same as title-right-padding in the export */
+  --title-reserve: var(--title-right-padding);
+
+  /* Board rows and the smallest tap target (ADR-017 §1, ADR-018, ADR-019) */
+  --column-header: 36px;
+  --meta-row: 24px;
+  --target-min: 24px;
+
+  /* Cards, and the gaps between cards and columns (ADR-022, ADR-023) */
+  --card-padding-x: 12px;
+  --card-padding-y: 8px;
+  --card-gap: 8px;
+  --column-gap: 8px;
+
+  /* Avatars and the +N seat (ADR-025, ADR-031) */
+  --avatar: 20px;
+  --seat-padding-x: 2px;
+
+  /* Loading skeletons and workspace tiles (ADR-029, ADR-033) */
+  --skeleton-height: 60px;
+  --tile-skeleton-height: 84px;
+  --tile-gap: 8px;
+}
+
+/* Coarse density, for touch */
+
+:root[data-density="coarse"] {
+  /* Controls and form fields (ADR-022) */
+  --control-height: 44px;
+  --control-padding-y: 12px;
+  --field-gap: 20px;
+  --title-right-padding: 32px;
+  /* same as title-right-padding in the export */
+  --title-reserve: var(--title-right-padding);
+
+  /* Board rows and the smallest tap target (ADR-017 §1, ADR-018, ADR-019) */
+  --column-header: 44px;
+  --meta-row: 28px;
+  --target-min: 44px;
+
+  /* Cards, and the gaps between cards and columns (ADR-022, ADR-023) */
+  --card-padding-x: 12px;
+  --card-padding-y: 12px;
+  --card-gap: 12px;
+  --column-gap: 12px;
+
+  /* Avatars and the +N seat (ADR-025, ADR-031) */
+  --avatar: 24px;
+  --seat-padding-x: 4px;
+
+  /* Loading skeletons and workspace tiles (ADR-029, ADR-033) */
+  --skeleton-height: 72px;
+  --tile-skeleton-height: 88px;
+  --tile-gap: 12px;
+}
+
+/* Values that are worked out from others, plus the sidebar width */
+
+:root {
+  /* A list in a dialog shows seven and a half rows, so the cut-off row hints there's more (ADR-051 §5).
+     It's control-height * 7.5 plus seven 4px gaps between rows. */
+  --list-max-height: calc(var(--control-height) * 7.5 + 4px * 7);
+
+  /* The loading block on the workspaces page is as tall as a real tile (ADR-059):
+     the tile skeleton, plus the 8px row gap and the 16px row of board marks. */
+  --workspace-tile-skeleton-height: calc(var(--tile-skeleton-height) + 8px + 16px);
+
+  /* shadcn's Sidebar reads this one, so it stays a variable (ADR-034 §10.5, ADR-051 §8) */
+  --sidebar-width: 240px;
+}
+
+/* Overriding some of shadcn's own variables (ADR-051 §8 rule 1, ADR-034 §14) */
+
+:root,
+:root.dark {
+  /* Nothing in this app fills on hover. Rows and buttons darken their border instead
+     (ADR-018 §6), so accent is transparent. The design file still has #F5F5F4 / #292524
+     for color.accent, and that's on purpose. */
+  --accent: transparent;
+  --accent-foreground: var(--foreground);
+
+  --sidebar-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: transparent;
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-ring: var(--ring);
+}
+
+:root {
+  /* rounded-sm, -md and -lg come out as 4, 6 and 8px (ADR-017 §5) */
+  --radius: 8px;
+}
+
+/* Tailwind classes built from the variables above */
+
+@theme inline {
+  /* Every colour, so bg-*, text-*, border-* and ring-* all work with it */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-board-canvas: var(--board-canvas);
+  --color-board-column: var(--board-column);
+  --color-drag-over: var(--drag-over);
+  --color-drop-placeholder: var(--drop-placeholder);
+  --color-moving: var(--moving);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-primary-subtle-foreground: var(--primary-subtle-foreground);
+  --color-ring: var(--ring);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-border-hover: var(--border-hover);
+  --color-border-pressed: var(--border-pressed);
+  --color-input: var(--input);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-destructive-subtle: var(--destructive-subtle);
+  --color-destructive-subtle-foreground: var(--destructive-subtle-foreground);
+  --color-destructive-text: var(--destructive-text);
+  --color-due-soon: var(--due-soon);
+  --color-overdue: var(--overdue);
+  --color-done: var(--done);
+  --color-chip: var(--chip);
+  --color-skeleton: var(--skeleton);
+  --color-toast: var(--toast);
+  --color-toast-foreground: var(--toast-foreground);
+  --color-avatar-neutral: var(--avatar-neutral);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-current: var(--sidebar-current);
+  --color-scrim: var(--scrim);
+  --color-title: var(--title);
+  --color-logo-still: var(--logo-still);
+  --color-logo-moving: var(--logo-moving);
+  --color-logo-name: var(--logo-name);
+  --color-scene-side: var(--scene-side);
+  --color-scene-drawing: var(--scene-drawing);
+  --color-scene-heading: var(--scene-heading);
+  --color-scene-text: var(--scene-text);
+  --color-illustration-shape: var(--illustration-shape);
+  --color-illustration-drawing: var(--illustration-drawing);
+
+  /* shadow-overlay and shadow-dragged (ADR-017 §4) */
+  /* This file must stay unlayered: Tailwind also writes --shadow-overlay: var(--shadow-overlay)
+     into @layer theme, which only loses because these declarations are unlayered. */
+  --shadow-overlay: var(--shadow-overlay);
+  --shadow-dragged: var(--shadow-dragged);
+
+  /* 4 / 6 / 8px corners (ADR-017 §5) */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+
+  /* Poppins everywhere (ADR-017 §6). The font files get added in step 7. */
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+
+  /* Tailwind's built-in sizes already match the design's type scale:
+     text-xs is meta (12/16), text-sm is body, labels and titles (14/20),
+     text-base is the card description (16/24), and text-xl with tracking-[-0.2px]
+     is the page title (20/28). Only the 28/36 sign-in heading needs a new size. */
+  --text-heading: 28px;
+  --text-heading--line-height: 36px;
+  --text-heading--letter-spacing: -0.28px;
+
+  /* Easing curves (ADR-018 §8). For durations just use duration-120, -200, -260 or -110. */
+  --ease-arrive: cubic-bezier(0.2, 0, 0, 1);
+  --ease-leave: cubic-bezier(0.4, 0, 1, 1);
+}
