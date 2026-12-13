@@ -1,7 +1,7 @@
 # Handoff — the app-zone scaffold: the plan, step by step
 
 **Written:** 2026-12-11 · **Status:** approved by the user on 2026-12-12. Work through it a step at a time, from step 0.
-**Progress (2026-12-13):** steps 0–6 done (step 0.3, the backend's `.env`, still to do before step 12). **Next: step 7.**
+**Progress (2026-12-13):** steps 0–7 done (step 0.3, the backend's `.env`, still to do before step 12). **Next: step 8.**
 **Branch:** `feat/app-zone-scaffold` (its first commit, `7096cba`, is the token export)
 **Decisions behind it:** [ADR-061](../architecture/adr/adr-061-the-app-zone-scaffold.md), and the
 *Settled on 2026-12-11* list in [`handoff-after-design.md`](handoff-after-design.md) step 4. This plan
@@ -492,6 +492,16 @@ import `../src/shared/identity-hues.ts` by its full name.
 ---
 
 ## Step 7 — Poppins and `TabularNumber`
+
+> **Done 2026-12-13** · `334dac9`. Two changes from the text below:
+> - **The box is `w-2`, not `w-[8px]`.** Both are 8px at the default text size, but `w-2` is in `rem`,
+>   like `text-xs`, so the box grows with the digits when someone enlarges the browser's text.
+> - **The number is read from an `sr-only` copy**, and the digit boxes sit in one `aria-hidden`
+>   wrapper. An `aria-label` on a plain `<span>` is ignored by some screen readers (ARIA doesn't allow
+>   naming an element with no role), so the count could have been read as nothing.
+>
+> The test setup now runs Testing Library's `cleanup` after each test, since Vitest's globals are off.
+> `App.tsx` uses `font-medium` and `font-semibold` so all three weights load; it goes in step 11.
 
 **Why:** the one family (ADR-017 §6), self-hosted. And the fixed-width digits Poppins doesn't have
 (ADR-061 §4).
