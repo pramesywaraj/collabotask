@@ -236,6 +236,10 @@ colours stay only until then.
 2. **Prettier:** `pnpm add -D prettier prettier-plugin-tailwindcss`.
    - `.prettierrc`: `{ "semi": false, "singleQuote": true, "plugins": ["prettier-plugin-tailwindcss"] }`.
      These match the style of the snippets in `frontend-architecture.md`.
+   - **Changed 2026-12-13:** `"semi": true` and `"singleQuote": false`, by the user's preference. The
+     docs' snippets keep their style; Prettier reformats code pasted from them. A `.prettierignore`
+     keeps Prettier out of `pnpm-lock.yaml` (pnpm writes it in its own format) and `.impeccable/` (a
+     local cache that only the root `.gitignore` lists).
    - The Tailwind plugin sorts class names into one order, which keeps diffs of long `className`s
      readable.
 3. **Vitest and Testing Library:**
