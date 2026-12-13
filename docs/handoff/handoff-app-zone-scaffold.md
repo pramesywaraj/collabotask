@@ -1,7 +1,7 @@
 # Handoff — the app-zone scaffold: the plan, step by step
 
 **Written:** 2026-12-11 · **Status:** approved by the user on 2026-12-12. Work through it a step at a time, from step 0.
-**Progress (2026-12-13):** steps 0–4 done (step 0.3, the backend's `.env`, still to do before step 12). **Next: step 5.**
+**Progress (2026-12-13):** steps 0–5 done (step 0.3, the backend's `.env`, still to do before step 12). **Next: step 6.**
 **Branch:** `feat/app-zone-scaffold` (its first commit, `7096cba`, is the token export)
 **Decisions behind it:** [ADR-061](../architecture/adr/adr-061-the-app-zone-scaffold.md), and the
 *Settled on 2026-12-11* list in [`handoff-after-design.md`](handoff-after-design.md) step 4. This plan
@@ -404,6 +404,17 @@ The thorough check is step 5.
 ---
 
 ## Step 5 — The token check: `scripts/check-tokens.ts`
+
+> **Done 2026-12-13.** Beyond the plan, the check also reports:
+> - a variable in the wrong block, or declared twice;
+> - a missing or wrong `@theme inline` entry;
+> - a deliberate difference the code no longer follows;
+> - a token in only one theme or density;
+> - **the hues' order** (ADR-052 §3).
+>
+> Arithmetic is worked out by a small hand-written parser, so the script never runs text as code.
+> For 2.3: `firstFreeHue` and the people hue should read the order from `IDENTITY_HUES`, the one
+> the check verifies, not `HUE_NAMES`.
 
 **Why:** the proofreader. It catches the code's copy drifting from the design file (ADR-061, *Also
 settled*).
