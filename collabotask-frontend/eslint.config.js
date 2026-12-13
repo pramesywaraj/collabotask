@@ -31,6 +31,28 @@ export default defineConfig([
             "Renders text as HTML, the one way around React’s escaping. If it is truly needed, sanitise the HTML and disable this line with a reason (ADR-061 §6).",
         },
       ],
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "lucide-react",
+              message: "Icons come from @/shared/icons (Phosphor)",
+            },
+          ],
+          patterns: [
+            {
+              group: ["@phosphor-icons/react", "@phosphor-icons/react/*"],
+              message:
+                "Import icons from @/shared/icons, so the list and the import path stay in one place.",
+            },
+          ],
+        },
+      ],
     },
+  },
+  {
+    files: ["src/shared/icons.ts"],
+    rules: { "no-restricted-imports": "off" },
   },
 ]);

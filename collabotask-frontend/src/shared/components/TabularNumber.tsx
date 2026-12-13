@@ -11,10 +11,7 @@ export default function TabularNumber({ value }: TabularNumberProps) {
         {String(value)
           .split("")
           .map((digit, i) => (
-            <span
-              key={i}
-              className="inline-block w-2 text-center"
-            >
+            <span key={i} className="inline-block w-2 text-center">
               {digit}
             </span>
           ))}
