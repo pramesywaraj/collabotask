@@ -1,7 +1,7 @@
 # Handoff — the app-zone scaffold: the plan, step by step
 
 **Written:** 2026-12-11 · **Status:** approved by the user on 2026-12-12. Work through it a step at a time, from step 0.
-**Progress (2026-12-13):** steps 0–8 and batches 9a and 9b done (step 0.3, the backend's `.env`, still to do before step 12). **Next: batch 9c.**
+**Progress (2026-12-14):** steps 0–8 and batches 9a, 9b and 9c done (step 0.3, the backend's `.env`, still to do before step 12). **Next: batch 9d.**
 **Branch:** `feat/app-zone-scaffold` (its first commit, `7096cba`, is the token export)
 **Decisions behind it:** [ADR-061](../architecture/adr/adr-061-the-app-zone-scaffold.md), and the
 *Settled on 2026-12-11* list in [`handoff-after-design.md`](handoff-after-design.md) step 4. This plan
@@ -725,6 +725,40 @@ is one commit, so it can be reviewed on its own.
 **Commit:** `feat(app): restyle Skeleton, Sonner and Avatar`
 
 ### 9c — DropdownMenu, Popover, Dialog, AlertDialog, Sheet
+
+> **Done 2026-12-14** · `f8ca86c`. Differences from the text below:
+> - **Menus and popovers fade in 120ms linear** (`popFade`), not 260ms: ADR-018 §8 gives 260ms only to
+>   containers (the drawer, the phone sheet, the toast). Dialogs and sheets take 260ms with
+>   `--ease-arrive` in and `--ease-leave` out, and a 110ms fade under reduced motion (`containerFade`,
+>   `containerMotion`).
+> - **`chromeTransition` leaves out box-shadow**, so the focus ring appears at once. It is now on
+>   Button and IconButton (9a's files) and on the toast's × (9b's).
+> - **Widths include the 1px edge outside the box:** the menu and popover are 226px (224 inside), and
+>   the dialogs are `min(450px, 100vw − 30px)`, which is 358 inside at a 390px screen (ADR-040 §2, §7).
+>   The plan's 224 and 448 were the inside widths.
+> - **DropdownMenu keeps only what ADR-040 uses:** no separators (A12), and no checkbox, radio,
+>   shortcut or submenu items. Popover keeps only Trigger and Content.
+> - **Rows take the edge ladder on Radix's `data-highlighted`**, not `:hover`, so the keyboard and the
+>   pointer agree. The `destructive` row uses `text-destructive-text` with no fill.
+> - **Sheet sides:** `bottom` (the phone menus: rounded top corners, a top edge, shadow), `full` (the
+>   phone forms: no edge, no shadow) and `left`/`right` (for 9e's sidebar; the caller sets the width).
+>   Default `side` is `bottom`. The × is an `IconButton` in `text-foreground`. `SheetBody` scrolls, so
+>   the head and the × stay put; menu sheets pass `px-1` to it so the rows sit at 17px.
+> - **AlertDialog:** `AlertDialogAction` and `AlertDialogCancel` take Button's props, nested as
+>   `Primitive.Action asChild > Button`. Radix closes on every press, so a screen that waits for the
+>   server calls `e.preventDefault()` on the first press and sets `busy` (ADR-040 §13); a test covers it.
+>   The title is **not clamped** (no `line-clamp`; `wrap-break-word` only): it names what is deleted
+>   (ADR-040 §12), and names go up to 255 characters. A test keeps the clamp from coming back.
+> - **Button:** with `asChild` it now passes exactly one child to the Slot. 9a also passed the empty
+>   spinner slot, which crashed `<Button asChild><a/></Button>`. A test covers it.
+> - **Shared classes live in `styles.ts`:** `overlaySurface`, `scrimOverlay` and `dialogSurface` (the
+>   form dialog and the confirmation are one shape, ADR-042 §1), beside the motion helpers.
+> - **Tests:** `overlays.test.tsx`, which the plan didn't list: focus on Cancel, the busy flow, no ×
+>   and no outside close on Dialog, the Sheet edges and scrolling, `data-highlighted` and
+>   `data-variant` on menu rows.
+> - **For step 14:** in Dark, the Outline *Cancel* (`bg-background`, #0C0A09) is a darker block on the
+>   dialog's #1C1917 surface. ADR-033 §6 asks for that fill, so it isn't a bug, but look at it in the
+>   Dark gallery review.
 
 `dropdown-menu`, `popover`, `dialog`, `alert-dialog` and `sheet`:
 
