@@ -55,4 +55,9 @@ export default defineConfig([
     files: ["src/shared/icons.ts"],
     rules: { "no-restricted-imports": "off" },
   },
+  {
+    // shadcn's button.tsx exports buttonVariants beside Button
+    files: ["src/components/ui/**"],
+    rules: { "react-refresh/only-export-components": "off" },
+  },
 ]);

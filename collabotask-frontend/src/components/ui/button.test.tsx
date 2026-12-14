@@ -1,0 +1,55 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import { Button } from "./button";
+
+describe("Button", () => {
+  it("busy sets aria-busy and ignores clicks", async () => {
+    const onClick = vi.fn();
+    render(
+      <Button busy onClick={onClick}>
+        Save
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: "Save" });
+    expect(button).toHaveAttribute("aria-busy", "true");
+    await userEvent.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("a busy submit button does not submit its form", async () => {
+    const onSubmit = vi.fn((e: React.SubmitEvent) => e.preventDefault());
+    render(
+      <form onSubmit={onSubmit}>
+        <Button type="submit" busy>
+          Save
+        </Button>
+      </form>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("a not-satisfied button still calls onClick", async () => {
+    const onClick = vi.fn();
+    render(
+      <Button notSatisfied onClick={onClick}>
+        Delete
+      </Button>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("is never disabled, busy or not", () => {
+    render(
+      <>
+        <Button>Idle</Button>
+        <Button busy>Busy</Button>
+      </>,
+    );
+    for (const b of screen.getAllByRole("button")) {
+      expect(b).not.toHaveAttribute("disabled");
+    }
+  });
+});
