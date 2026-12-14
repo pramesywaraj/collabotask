@@ -1,7 +1,7 @@
 # Handoff — the app-zone scaffold: the plan, step by step
 
 **Written:** 2026-12-11 · **Status:** approved by the user on 2026-12-12. Work through it a step at a time, from step 0.
-**Progress (2026-12-14):** steps 0–8 and batches 9a, 9b and 9c done (step 0.3, the backend's `.env`, still to do before step 12). **Next: batch 9d.**
+**Progress (2026-12-14):** steps 0–8 and batches 9a to 9d done (step 0.3, the backend's `.env`, still to do before step 12). **Next: batch 9e.**
 **Branch:** `feat/app-zone-scaffold` (its first commit, `7096cba`, is the token export)
 **Decisions behind it:** [ADR-061](../architecture/adr/adr-061-the-app-zone-scaffold.md), and the
 *Settled on 2026-12-11* list in [`handoff-after-design.md`](handoff-after-design.md) step 4. This plan
@@ -788,6 +788,86 @@ is one commit, so it can be reviewed on its own.
 **Commit:** `feat(app): restyle the menus, popover, dialogs and sheets`
 
 ### 9d — Select, Command, Calendar, RadioGroup, Tabs
+
+> **Done 2026-12-14** · `f396395`. Differences from the text below:
+> - **No `currentRing`.** ADR-051 §9 keeps the focus ring *outside* a focused current item's plum edge; it
+>   doesn't make a chosen item wear a ring, and one at rest would read as keyboard focus. The chosen
+>   look is plum text and a 1px plum edge (ADR-041 §7, ADR-042 §8, §10); `focusRing` covers focus.
+>   RadioGroup's checked circle is a plum edge and a plum dot, no ring. **This reverses the plan's line
+>   "The chosen option uses `currentRing`"; the user approved it on 2026-12-14.** A focused chosen radio
+>   still gets the ring outside its plum edge from `focusRing`, which is what ADR-051 §9 asks for.
+> - **Tabs: the current tab's words are `text-foreground`, not plum** (ADR-057 §1). Only the 2px
+>   underline is plum. It is `border-b-2 border-primary` on the trigger, and `-mb-px` on the trigger
+>   moves it down over the row's 1px `border-b` rule. The list has no `items-center` for that reason
+>   (centring would split the 1px overlap). The `variant` prop and `tabsListVariants` are gone; vertical
+>   orientation is gone too.
+> - **The chosen Select item and the current Command item win over the highlight's edge**
+>   (`border-primary!`). Radix opens a Select with the chosen item highlighted, so without `!` the
+>   hover-step edge could win depending on CSS order. Checked in the built CSS that both rules exist.
+>   Seen in Chromium at rest; not yet seen with the chosen item highlighted and hovered (step 14).
+> - **Select:** no check glyph, no scroll-up/scroll-down buttons (no ADR draws them; the list still
+>   scrolls), no separator (ADR-040 A12), no `size` prop. The trigger is `w-full` like Input, and the
+>   content defaults to `position="popper"`, `sideOffset={4}` (the menus' 4px, ADR-040 §2) at least as wide
+>   as the trigger. Radix sets `aria-selected` only on a *focused* chosen item, so tests find it by
+>   `data-state="checked"`.
+> - **Command:** only `Command`, `CommandInput`, `CommandList`, `CommandEmpty` and `CommandItem`. Gone:
+>   `CommandDialog` (and with it the `dialog` import), groups, separators, shortcut, and the
+>   `input-group.tsx` that `shadcn add` brought (deleted). The Command has **no surface** of its own:
+>   the picker brings the menu's, laid in the flow (ADR-041 §6, §17). The list has **no max-height**: on
+>   a phone nothing inside the drawer scrolls on its own (ADR-041 §13), so the picker reads the existing
+>   `--list-max-height` (`tokens.css`, ADR-062) with `max-h-[var(--list-max-height)]` where it needs it; it
+>   doesn't set the variable. cmdk's `data-selected` is the keyboard highlight and takes
+>   the ladder's hover step; `current` (a prop, sets `data-current`) is the plum chosen row. Rows have no
+>   focus-visible ring, since focus stays in the input; the highlighted *current* row gets the ring
+>   outside its plum edge by hand (fix 2 below).
+> - **Calendar:** `react-day-picker` **10.0.3** (what `shadcn add` installed; `cmdk` 1.1.1 came with
+>   it, and `date-fns` too, which was then removed again: react-day-picker lists it itself). `fixedWeeks` and `showOutsideDays={false}` are set *after* `{...props}`, so a
+>   caller can't turn them off; `disabled` isn't passed and nothing styles it. No dropdowns, ranges, week
+>   numbers or `buttonVariant`. **`aria-current="date"` did not come built in**: DayPicker sets
+>   `data-today` on the cell only, so `CalendarDayButton` sets it from `modifiers.today`.
+>   `aria-selected` is on the `gridcell`, not the button. The day button is a plain `button`
+>   (shadcn's used `Button`; ADR-041 §9 gives a day its own look). The month name is left, the two
+>   `IconButton`s are at the head's right, and the labels are fixed English, *Previous month* /
+>   *Next month* (ADR-041 §14), replacing DayPicker's own.
+> - **The weekday row keeps DayPicker's default `cccccc` ("Mo Tu We …")**, not one-letter initials.
+>   The plan's 9d text never says "initials"; the conflict is inside ADR-041: §9 says "weekday
+>   initials", §14's wordings spell out *Mo Tu We Th Fr Sa Su*. §14 gives the exact wording and §9 only
+>   describes it, so *Mo Tu We* stays.
+> - **`weekStart(locale)`** is in `src/lib/week-start.ts`. The Calendar uses `locale?.code`, then
+>   `navigator.language`; a caller's own `weekStartsOn` wins.
+> - **Selected day:** `text-primary inset-ring-1 inset-ring-primary`, no fill. The day also has the
+>   transparent border of the edge ladder, so a hovered selected day shows the hover edge and the plum
+>   inset ring side by side (2px). ADR-041 §17 asks for the inset ring; look at it in step 14.
+> - **RadioGroup:** the circle is `size-4`, `border-input`, `focusRing`; the dot is the Indicator itself
+>   (`size-2 bg-primary`). shadcn's enlarged hit area (`after:-inset-*`) is removed: the Choice row will
+>   be the target. The group's `gap-3` is shadcn's, left for *Create a board* to set.
+> - **Seen in Chromium (Light and Dark) on a throwaway page, not kept.** It found two bugs, fixed:
+>   DayPicker v10 renders `nav` *beside* the month, so `relative` is on `months`, not `month`; and the
+>   Select's 4px padding is on the `Viewport` (which clips), since on the content the focus ring around
+>   the highlighted chosen item was cut at the sides.
+> - **Tests:** `week-start.test.ts` (Intl faked: `getWeekInfo` 1/7/6 → 1/0/6, Safari's `weekInfo`, none →
+>   Monday) and `pickers.test.tsx` (selected day: `aria-selected` and no `bg-*`; today: one
+>   `aria-current="date"`; a past day not disabled; the chosen Select item has no svg; the Calendar keeps the same buttons and focus when its parent
+>   re-renders; the highlighted current Command row carries the ring classes).
+> - **Fixes after the review of the staged 9d:**
+>   1. **Calendar's components are at module level** (`calendarComponents`, with `CalendarDayButton`
+>      passed directly), merged with the caller's. Made inside render they were new types each time, so
+>      every day and arrow was rebuilt and focus fell to `<body>`. The test failed before the fix.
+>   2. **A highlighted current Command row wears the ring** (`data-[selected=true]:data-current:ring-2`
+>      with `ring-ring` and a 2px `ring-offset-background`), since it never takes real focus (ADR-051 §9).
+>      `CommandList` has `-m-1 p-1`, so its scroll box doesn't clip the ring (it cut the top and both
+>      sides); the rows don't move. Seen in Chromium, Light and Dark: the ring shows on all four sides, and
+>      the rows line up with the input. cmdk highlights the first row on open, so when the current assignee
+>      is first, the ring shows at once: correct. **For step 14:** on the first row the ring's top meets
+>      the input's lower edge, since the gap between them is 4px; look at it in Light and Dark.
+>   3. **`menuRow` in `styles.ts`**, used by DropdownMenuItem, SelectItem and CommandItem. The row's 1px
+>      inset question (17 vs 16) is for step 14, and now decided in one place.
+>   4. The day button uses `edgeLadderQuiet`. 5. `w-fit` only on `classNames.root`.
+>   6. `SelectGroup` and `SelectLabel` deleted. 7. `date-fns` removed from `package.json`; the build and
+>   the tests pass without it.
+> - **The overwrite prompts** for `button`, `input`, `textarea` and `dialog` were answered No; their
+>   diffs are empty. The `dialogSurface` comment already read "15px each side on a phone (16, less the 1px
+>   edge)", so the carry-over needed no edit.
 
 `select`, `command`, `calendar`, `radio-group` and `tabs`:
 
