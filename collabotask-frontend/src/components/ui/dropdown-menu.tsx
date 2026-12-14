@@ -4,6 +4,7 @@ import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 import {
   chromeTransition,
   focusRing,
+  menuRow,
   overlaySurface,
   popFade,
 } from "@/lib/styles";
@@ -72,7 +73,7 @@ function DropdownMenuItem({
       data-slot="dropdown-menu-item"
       data-variant={variant}
       className={cn(
-        `active:border-border-pressed data-highlighted:border-border-hover data-highlighted:active:border-border-pressed data-[variant=destructive]:text-destructive-text relative flex h-[var(--control-height)] cursor-default items-center gap-2 rounded-md border border-transparent px-3 text-sm select-none ${focusRing} ${chromeTransition} [&_svg]:text-muted-foreground data-[variant=destructive]:[&_svg]:text-destructive-text [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4`,
+        `active:border-border-pressed data-highlighted:border-border-hover data-highlighted:active:border-border-pressed data-[variant=destructive]:text-destructive-text ${menuRow} ${focusRing} ${chromeTransition} [&_svg]:text-muted-foreground data-[variant=destructive]:[&_svg]:text-destructive-text [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4`,
         className,
       )}
       {...props}

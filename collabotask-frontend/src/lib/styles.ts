@@ -13,6 +13,9 @@ export const containerFade = `data-open:fade-in-0 data-closed:fade-out-0 ${conta
 // Menus and popovers aren't containers in ADR-018 §8, so they take the chrome row's 120ms linear, fade only.
 export const popFade =
   "duration-120 ease-linear data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0";
+// The menu's row: DropdownMenuItem, SelectItem and CommandItem (ADR-040 §15, ADR-041 §17). Each adds its own state classes.
+export const menuRow =
+  "relative flex h-[var(--control-height)] cursor-default items-center gap-2 rounded-md border border-transparent px-3 text-sm select-none";
 // Menus, popovers and dialogs (ADR-040 §2, §7); sheets build their own edge.
 export const overlaySurface =
   "border border-border bg-popover text-popover-foreground shadow-overlay";
