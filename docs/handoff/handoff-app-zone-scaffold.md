@@ -1,7 +1,7 @@
 # Handoff — the app-zone scaffold: the plan, step by step
 
 **Written:** 2026-12-11 · **Status:** approved by the user on 2026-12-12. Work through it a step at a time, from step 0.
-**Progress (2026-12-13):** steps 0–8 and batch 9a done (step 0.3, the backend's `.env`, still to do before step 12). **Next: batch 9b.**
+**Progress (2026-12-13):** steps 0–8 and batches 9a and 9b done (step 0.3, the backend's `.env`, still to do before step 12). **Next: batch 9c.**
 **Branch:** `feat/app-zone-scaffold` (its first commit, `7096cba`, is the token export)
 **Decisions behind it:** [ADR-061](../architecture/adr/adr-061-the-app-zone-scaffold.md), and the
 *Settled on 2026-12-11* list in [`handoff-after-design.md`](handoff-after-design.md) step 4. This plan
@@ -677,6 +677,30 @@ is one commit, so it can be reviewed on its own.
 **Commit:** `feat(app): restyle Button, Input, Textarea and Label; add IconButton`
 
 ### 9b — Skeleton, Sonner, Avatar
+
+> **Done 2026-12-14** · `68c2598`. Differences from the text below:
+> - **Avatar's `hue` prop takes the whole `IdentityHue` entry** (`IDENTITY_HUES.brick`), not
+>   `{ tint, ink }`. The hex values are plain strings and React can't tell whether the page is Dark,
+>   so the component sets six custom properties (`--tint-*`, `--ink-*`, `--mark-*`, Light and Dark) and
+>   the project's `dark:` variant picks the pair. `hue` and `neutral` can't be given together (a type
+>   union). The Unknown face is composed by the caller (`<Avatar neutral><AvatarFallback><UserIcon/>…`).
+> - **Avatar has a second ring the plan's text predates:** ADR-058 §3 gives every hue avatar an inner
+>   1px ring in the person's `mark`. It is `inset-ring-1`, not the ADR's `ring-1 ring-inset`: in
+>   Tailwind v4 the `ring-*` utilities share one shadow variable, so `ring-1 ring-inset` would replace
+>   the outer `ring-2 ring-background`, while `inset-ring-*` stacks with it. Neutral faces have none.
+> - **Sonner:** `next-themes` is not installed (shadcn's wrapper adds it; removed), and the `icons`
+>   object is gone but for the close glyph. The toast is `unstyled` with `classNames`, the × is `order-last` at the
+>   end of the row, and it takes `edgeLadderQuiet` (ADR-051 §8 rule 4 names the toast's × as an
+>   IconButton). The widths and offsets are literals: there is no `--toast-width` or `--screen-x`.
+>   Only call plain `toast("…")`, never `toast.error(…)`: those bring Sonner's own icon back.
+> - **Skeleton:** static, `bg-skeleton rounded-lg`, default `h-[var(--skeleton-height)] w-full`.
+> - **Two things left for later, both optional:**
+>   - **A real photo hides the mark ring**, since the inset shadow sits under the `<img>`. Move it to
+>     an `after:` layer when a screen first shows an `avatar_url`.
+>   - **The × focus ring's gap shows the page colour** inside a dark toast. A design call for step 14
+>     (`focus-visible:ring-offset-toast` would match the toast's own fill).
+> - **Tests:** only `avatar.test.tsx` (the Light/Dark pairs, which a swap would hide in Light). Skeleton
+>   and Sonner are styling, and the gallery and step 13 cover them.
 
 `skeleton`, `sonner` and `avatar`:
 
