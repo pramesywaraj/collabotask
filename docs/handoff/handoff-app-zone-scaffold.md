@@ -1,7 +1,7 @@
 # Handoff — the app-zone scaffold: the plan, step by step
 
 **Written:** 2026-12-11 · **Status:** approved by the user on 2026-12-12. Work through it a step at a time, from step 0.
-**Progress (2026-12-13):** steps 0–8 done (step 0.3, the backend's `.env`, still to do before step 12). **Next: step 9 (9a first).**
+**Progress (2026-12-13):** steps 0–8 and batch 9a done (step 0.3, the backend's `.env`, still to do before step 12). **Next: batch 9b.**
 **Branch:** `feat/app-zone-scaffold` (its first commit, `7096cba`, is the token export)
 **Decisions behind it:** [ADR-061](../architecture/adr/adr-061-the-app-zone-scaffold.md), and the
 *Settled on 2026-12-11* list in [`handoff-after-design.md`](handoff-after-design.md) step 4. This plan
@@ -619,6 +619,28 @@ is one commit, so it can be reviewed on its own.
 6. **Add a section to the gallery** (step 14) showing it.
 
 ### 9a — Button, IconButton, Label, Input, Textarea
+
+> **Done 2026-12-14** · `907a4ff`, with `c87d1aa` for the `.vitest/` ignore. Differences from the text below:
+> - **`edgeLadderQuiet` is a second helper in `src/lib/styles.ts`.** The plan's `edgeLadder` has an
+>   edge at rest, which is right for Outline. Ghost (ADR-053) and IconButton (ADR-051 §8 rule 4) have
+>   *no* edge at rest, so they start from `border-transparent`. 9c's menu rows use it too.
+> - **`focusRing` is `outline-hidden`, not `outline-none`.** The ring is a box-shadow, which
+>   forced-colours mode (Windows High Contrast) drops; the outline stays there.
+> - **Textarea padding is `calc(var(--control-padding-y) - 1px)` with `leading-5`.** ADR-042 §5's
+>   (36 − 20) ÷ 2 counts the 1px edge inside the 36, and CSS adds the border on top. Measured:
+>   36 / 44 at Fine / Coarse, at 1200px and at 390px (text-base's 24px line is why `leading-5`).
+> - **Input and Textarea keep `text-base md:text-sm`**, not `text-sm`: iOS Safari zooms into an input
+>   under 16px. No ADR settles this; the comment in each file says so.
+> - **Button:** `busy` and `notSatisfied` are `cva` variants; `size` is removed; no `bg-clip-padding`
+>   (it left the solid fills 1px short). A busy press calls `preventDefault()`, so a busy submit
+>   button doesn't submit its form. There is no spinner under `asChild`.
+> - **`currentRing` and `chromeTransition` are not in `styles.ts` yet.** Add each in the batch that
+>   first uses it (9c, 9d).
+> - **Tests:** `button.test.tsx` and `IconButton.test.tsx`, two things the plan didn't list. They
+>   cover the busy submit, `notSatisfied`, `type="button"`, and `aria-label` being required.
+> - **ESLint:** `react-refresh/only-export-components` is off for `src/components/ui/**`, since
+>   shadcn's files export `buttonVariants` beside the component.
+> - **The files already existed** as untracked `shadcn add` output, so they were edited in place.
 
 `button`, `label`, `input` and `textarea`:
 
