@@ -1,5 +1,5 @@
 import { Toaster as Sonner, type ToasterProps } from "sonner";
-import { edgeLadderQuiet, focusRing } from "@/lib/styles";
+import { chromeTransition, edgeLadderQuiet, focusRing } from "@/lib/styles";
 import { XIcon } from "@/shared/icons";
 
 // Only call plain toast("…"), never toast.error(…) and the like: those bring Sonner's own
@@ -28,7 +28,7 @@ const Toaster = ({ ...props }: ToasterProps) => (
         toast:
           "flex w-[min(358px,calc(100vw-32px))] items-center gap-2 rounded-lg bg-[var(--normal-bg)] p-3 text-sm text-[var(--normal-text)] shadow-overlay",
         content: "flex-1",
-        closeButton: `order-last flex size-[var(--target-min)] shrink-0 cursor-pointer items-center justify-center rounded-md ${edgeLadderQuiet} ${focusRing}`,
+        closeButton: `order-last flex size-[var(--target-min)] shrink-0 cursor-pointer items-center justify-center rounded-md ${edgeLadderQuiet} ${focusRing} ${chromeTransition}`,
       },
     }}
     {...props}

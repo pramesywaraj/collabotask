@@ -3,10 +3,15 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import { Slot } from "radix-ui";
 import { CircleNotchIcon } from "@/shared/icons";
-import { edgeLadder, edgeLadderQuiet, focusRing } from "@/lib/styles";
+import {
+  chromeTransition,
+  edgeLadder,
+  edgeLadderQuiet,
+  focusRing,
+} from "@/lib/styles";
 
 const buttonVariants = cva(
-  `inline-flex h-[var(--control-height)] shrink-0 items-center justify-center gap-2 rounded-md border border-transparent px-3 text-sm font-medium whitespace-nowrap select-none ${focusRing} [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4`,
+  `inline-flex h-[var(--control-height)] shrink-0 items-center justify-center gap-2 rounded-md border border-transparent px-3 text-sm font-medium whitespace-nowrap select-none ${focusRing} ${chromeTransition} [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4`,
   {
     variants: {
       variant: {
@@ -76,14 +81,20 @@ function Button({
       }}
       {...props}
     >
-      {/* Slot takes one child, so asChild has no spinner. */}
-      {busy && !asChild && (
-        <CircleNotchIcon
-          aria-hidden="true"
-          className="animate-spin motion-reduce:hidden"
-        />
+      {/* Slot takes exactly one child, so asChild gets no spinner and no sibling. */}
+      {asChild ? (
+        children
+      ) : (
+        <>
+          {busy && (
+            <CircleNotchIcon
+              aria-hidden="true"
+              className="animate-spin motion-reduce:hidden"
+            />
+          )}
+          {children}
+        </>
       )}
-      {children}
     </Comp>
   );
 }

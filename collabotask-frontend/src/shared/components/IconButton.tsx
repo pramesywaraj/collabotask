@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import { cn } from "cn";
-import { edgeLadderQuiet, focusRing } from "@/lib/styles";
+import { chromeTransition, edgeLadderQuiet, focusRing } from "@/lib/styles";
 
 type IconButtonProps = Omit<ComponentProps<"button">, "aria-label"> & {
   "aria-label": string;
@@ -12,7 +12,7 @@ export default function IconButton({ className, ...props }: IconButtonProps) {
     <button
       type="button"
       className={cn(
-        `text-muted-foreground inline-flex size-[var(--target-min)] items-center justify-center rounded-md ${edgeLadderQuiet} ${focusRing} [&_svg]:size-4`,
+        `text-muted-foreground inline-flex size-[var(--target-min)] items-center justify-center rounded-md ${edgeLadderQuiet} ${focusRing} ${chromeTransition} [&_svg]:size-4`,
         className,
       )}
       {...props}

@@ -52,4 +52,24 @@ describe("Button", () => {
       expect(b).not.toHaveAttribute("disabled");
     }
   });
+
+  it("slots onto its one child with asChild, busy or not", () => {
+    render(
+      <>
+        <Button asChild>
+          <a href="/idle">Idle</a>
+        </Button>
+        <Button asChild busy>
+          <a href="/busy">Busy</a>
+        </Button>
+      </>,
+    );
+    expect(screen.getByRole("link", { name: "Idle" })).not.toHaveAttribute(
+      "aria-busy",
+    );
+    expect(screen.getByRole("link", { name: "Busy" })).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+  });
 });
