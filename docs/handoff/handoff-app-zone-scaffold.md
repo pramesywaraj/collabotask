@@ -1,7 +1,7 @@
 # Handoff — the app-zone scaffold: the plan, step by step
 
 **Written:** 2026-12-11 · **Status:** approved by the user on 2026-12-12. Work through it a step at a time, from step 0.
-**Progress (2026-12-15):** steps 0–9 done, step 9 in batches 9a to 9e (step 0.3, the backend's `.env`, still to do before step 12). **Next: step 10, the brand files.**
+**Progress (2026-12-15):** steps 0–10 done, step 9 in batches 9a to 9e (step 0.3, the backend's `.env`, still to do before step 12). **Next: step 11, the shared plumbing (`lib/`).**
 **Branch:** `feat/app-zone-scaffold` (its first commit, `7096cba`, is the token export)
 **Decisions behind it:** [ADR-061](../architecture/adr/adr-061-the-app-zone-scaffold.md), and the
 *Settled on 2026-12-11* list in [`handoff-after-design.md`](handoff-after-design.md) step 4. This plan
@@ -999,6 +999,24 @@ is one commit, so it can be reviewed on its own.
 ---
 
 ## Step 10 — Brand: `Logo`, `BoardMark`, the icons and the manifest
+
+> **Done 2026-12-15** · `279ae46`. Differences from the text below:
+> - **`Logo`'s `size` is the type `32 | 28 | 20 | 16`**, so nothing below 16 compiles and no clamping is
+>   needed. **At 20 and 16 it returns the straight mark alone, with no name** (ADR-049 §5: the lockup needs a
+>   mark of 24 or more), as a bare `<svg>`. A link around a small Logo has no name from it and needs an
+>   `aria-label`; at 32 and 28 the name labels the link.
+> - **The name:** `text-xl` at 32 (20/28), and `text-[17.5px]/7` at 28, so the sidebar row is exactly the
+>   mark's 28 whatever line height its container has (ADR-049 §7, 147 × 28). Letter spacing 0, not the page
+>   title's `tracking-[-0.2px]`. Colours are `fill-logo-still`, `fill-logo-moving` and `text-logo-name`.
+> - **`BoardMark` takes `hue: IdentityHue`**, the whole entry, as `Avatar` does, not a `HueName`. Dark works
+>   as in `avatar.tsx`: `--mark-light` and `--mark-dark` in `style`, and
+>   `fill-[var(--mark-light)] dark:fill-[var(--mark-dark)]`. No theme read in JS.
+> - **The straight mark's geometry is written twice**, in `Logo` and `BoardMark`, each citing ADR-049 §2.
+> - **The check's gallery** was a temporary render in `App.tsx`, since reverted. In Dark, the logo's still cards
+>   turned to `#D6C7EE`; the BoardMark's Dark rule is in the built CSS. **Not looked at yet, for step 14:**
+>   BoardMark in Dark by eye, the Logo beside the file's *Brand* page, and the favicon in a real tab.
+> - **The manifest check** read the first byte (`{`): the dev server answers a missing file with
+>   `index.html` and a 200, so "it loads" proves nothing.
 
 **Why:** ADR-049, ADR-050, ADR-053 §2, and `frontend-architecture.md` › *The logo and the brand files*.
 
