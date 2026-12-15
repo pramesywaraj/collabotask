@@ -235,7 +235,7 @@ client.interceptors.response.use(
 **Session expired, 2.13 ([ADR-038](adr/adr-038-board-states-group-d.md) §13).** Replaced 2026-11-23: the handler used to assign `window.location.href = '/login'`, which looked like a crash and lost the page you were on.
 - While `uiStore.sessionEnded` is set, `_authenticated.tsx` renders the 2.13 page in place of its outlet and closes the WebSocket. Nothing moves until the person presses *Sign in*.
 - *Sign in* goes to `/login?next=<path>`, where `<path>` is the current `location.pathname + location.search`, URL-encoded.
-- After a successful sign-in, Login navigates to `next` **only if it is a same-site path**: a string that starts with `/` and not with `//` or `/\`. Anything else is ignored, and sign-in lands on `/` as before. This check stops an open redirect.
+- After a successful sign-in, Login navigates to `next` **only if it is a same-site path**, through `safeNext` (`lib/safeNext.ts`): the value must start with `/`, and resolved with `new URL` against the page's origin it must keep that origin (2026-12-15: a text rule alone lets `/<tab>/evil.com` through, because browsers drop the tab). Anything else, including a value `new URL` can't parse, is ignored, and sign-in lands on `/` as before. This check stops an open redirect.
 - First-load 401s are unchanged: the `loader` still throws `redirect('/login')`.
 - **A wrong password does not set the flag** (2026-12-15). The backend answers it with 401, so the handler skips `/auth/` calls; otherwise one typo on Login would open the app onto 2.13 after the right password.
 - **A successful sign-in clears the flag and the cache** (2026-12-15). Login calls `useUiStore.getState().setSessionEnded(false)` and `queryClient.clear()` before it navigates.

@@ -1,7 +1,7 @@
 # Handoff — the app-zone scaffold: the plan, step by step
 
 **Written:** 2026-12-11 · **Status:** approved by the user on 2026-12-12. Work through it a step at a time, from step 0.
-**Progress (2026-12-15):** steps 0–10 done, step 9 in batches 9a to 9e (step 0.3, the backend's `.env`, still to do before step 12). **Next: step 11, the shared plumbing (`lib/`).**
+**Progress (2026-12-15):** steps 0–11 done, step 9 in batches 9a to 9e (step 0.3, the backend's `.env`, still to do before step 12). **Next: step 12, the routes.**
 **Branch:** `feat/app-zone-scaffold` (its first commit, `7096cba`, is the token export)
 **Decisions behind it:** [ADR-061](../architecture/adr/adr-061-the-app-zone-scaffold.md), and the
 *Settled on 2026-12-11* list in [`handoff-after-design.md`](handoff-after-design.md) step 4. This plan
@@ -1068,6 +1068,27 @@ is one commit, so it can be reviewed on its own.
 
 ## Step 11 — The shared plumbing: `lib/`
 
+> **Done 2026-12-15** · `5c3a94e`. Differences from the text below (the items are corrected to match):
+> - **`VITE_WS_URL=ws://localhost:8080/ws`.** The backend serves the WebSocket outside `/api/v1`
+>   (`router.go`); the docs were corrected in `9af05b5`, and it stays unversioned.
+> - **`App.tsx` and the smoke test are kept**, because `main.tsx` still imports `App`. Step 12 deletes them
+>   when it rewrites `main.tsx` (item 6 there).
+> - **Queries never retry a 4xx**, and retry anything else once, so a 401 reaches the sign-in redirect
+>   without a 1s delay. Mutations' `retry: 0` is written out.
+> - **The 401 handler also skips `/auth/` calls:** a wrong password is a 401 (`ErrInvalidCredentials`), and
+>   would otherwise open the app onto 2.13 after the right one. Login must clear the flag and the cache
+>   (`63a5d30`, `frontend-architecture.md` › *Session expired, 2.13*).
+> - **`safeNext(value: string | null)`** resolves the value with `new URL` against the page's origin and
+>   compares origins, inside a `try`/`catch`: a text rule lets `/<tab>/evil.com` through, and `new URL`
+>   throws on `//[`.
+> - **`uiStore`** saves only `sidebarOpen` (`partialize`), through a `safeStorage` wrapper: Zustand's
+>   `persist` saves after every `set` and doesn't catch a failed save, so a throwing `localStorage` would
+>   have made `setSessionEnded` throw inside the 401 handler. A failed read is caught by `persist` itself.
+> - **`profileQuery`** in `features/auth/api.ts` holds the key and the fetch once; step 12's loader uses it.
+>   `ApiEnvelope` and `User` match `http_response.go` and `auth_response.go`; `system_role` is a `string`
+>   until a screen reads it.
+> - **Tests** pass an `adapter` per request, with no mocking library. 102 tests.
+
 **Why:** what every feature will use. All of it is from `frontend-architecture.md`, and none of it
 fetches anything yet except the profile.
 
@@ -1089,7 +1110,7 @@ fetches anything yet except the profile.
    Plus the response envelope's type: the backend wraps everything as
    `{ success, status_code, message, data, error: { code, message, details } }`.
 3. **`src/lib/queryClient.ts`:** one `QueryClient`. Its defaults:
-   - `retry: 1` for queries
+   - queries retry once, and never a 4xx: `retry: (count, err) => count < 1 && !(isAxiosError(err) && err.response && err.response.status < 500)`
    - `retry: 0` for mutations, since a repeat of a refused change must not happen
    - `refetchOnWindowFocus: false`, because the WebSocket keeps data fresh (ADR-012)
 
@@ -1101,8 +1122,10 @@ fetches anything yet except the profile.
 5. **`src/lib/wsStore.ts`** (Zustand): the state's shape only, `status: 'idle'`, `joinedRooms`,
    `presence`, with `connect()` / `disconnect()` doing nothing yet. A comment points to *WebSocket
    lifecycle* in `frontend-architecture.md`.
-6. **`src/lib/safeNext.ts`:** `safeNext(value)` returns the value only if it starts with `/` and not
-   with `//` or `/\`, otherwise `/`. It's the open-redirect guard from *Session expired, 2.13*.
+6. **`src/lib/safeNext.ts`:** `safeNext(value: string | null)` returns `/` unless the value starts with
+   `/` and, resolved with `new URL` against the page's origin, keeps that origin; then it returns its
+   path, query and hash. `new URL` is inside a `try`/`catch`. It's the open-redirect guard from
+   *Session expired, 2.13*.
 7. **`src/features/auth/api.ts`:**
    - `fetchProfile()`, a GET to `/user/profile` returning `data`: `{ id, email, name, avatar_url?,
      system_role }`
@@ -1115,7 +1138,7 @@ fetches anything yet except the profile.
      - a POST carries `X-CSRF-Protection: 1`, and a GET doesn't
      - a 401 on `/workspace` sets `sessionEnded`, and a 401 on `/user/profile` or `/auth/login` doesn't
    - `uiStore`: `sidebarOpen` survives a reload, and a `localStorage` that throws falls back to open
-9. **Delete the step 3 smoke test** and `App.tsx`. Step 12 replaces them.
+9. ~~**Delete the step 3 smoke test** and `App.tsx`.~~ **Moved to step 12** (item 6): `main.tsx` still imports `App`.
 
 **Check:** `pnpm check` passes with the new tests.
 
@@ -1144,7 +1167,7 @@ guard and the redirects are real.
    *                              routes/not-found.tsx        placeholder 404
    ```
 2. **The guard, `_authenticated.tsx`:**
-   - **`loader`:** `await queryClient.ensureQueryData({ queryKey: ['profile'], queryFn: fetchProfile })`.
+   - **`loader`:** `await queryClient.ensureQueryData(profileQuery)` (`features/auth/api.ts`, step 11).
      On a 401 it does `throw redirect('/login')`.
    - **The component:** when `uiStore.sessionEnded` is set it renders a placeholder *Session ended*
      block in place of the `<Outlet/>` (2.13 comes later); otherwise the `<Outlet/>`. It calls
@@ -1173,6 +1196,8 @@ guard and the redirects are real.
    - `<QueryClientProvider client={queryClient}>`
    - `<RouterProvider router={router} />`, imported from `react-router/dom` (v8)
    - Sonner's `<Toaster />` beside it
+
+   and **deletes `App.tsx` and the step 3 smoke test** (moved here from step 11).
 7. **A test for the guard's loader:**
    - a mocked 401 throws a redirect to `/login`
    - a mocked 200 returns, and fills `['profile']`
