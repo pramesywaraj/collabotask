@@ -5,9 +5,11 @@ import react from "@vitejs/plugin-react";
 import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 
+import { csp } from "./vite/csp.ts";
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), csp()],
   server: { port: 3000, strictPort: true },
   preview: { port: 3000, strictPort: true },
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "./src") } },
