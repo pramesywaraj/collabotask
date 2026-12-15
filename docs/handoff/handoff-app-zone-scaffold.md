@@ -1,7 +1,7 @@
 # Handoff — the app-zone scaffold: the plan, step by step
 
 **Written:** 2026-12-11 · **Status:** approved by the user on 2026-12-12. Work through it a step at a time, from step 0.
-**Progress (2026-12-15):** steps 0–13 done, step 9 in batches 9a to 9e. **Next: step 14, the gallery at `/dev/components`.**
+**Progress (2026-12-16):** steps 0–14 done, step 9 in batches 9a to 9e. **Next: step 15, close out.**
 **Branch:** `feat/app-zone-scaffold` (its first commit, `7096cba`, is the token export)
 **Decisions behind it:** [ADR-061](../architecture/adr/adr-061-the-app-zone-scaffold.md), and the
 *Settled on 2026-12-11* list in [`handoff-after-design.md`](handoff-after-design.md) step 4. This plan
@@ -663,7 +663,8 @@ is one commit, so it can be reviewed on its own.
     `bg-destructive/90` (ADR-040 §8, §15). The fill is `#E11D48` (ADR-051 §8 rule 5).
   - **Remove `secondary` and `link`:** unused (ADR-051 §8).
 - **Button sizes:** one height, `h-[var(--control-height)]` (36 / 44), with `px-3` (ADR-022). Text
-  `text-sm font-medium`, icon gap `gap-2` (ADR-024).
+  `text-sm` at 400 (ADR-051 §6: "Buttons and values stay at 400"; corrected in step 14), icon gap `gap-2`
+  (ADR-024).
 - **Busy** (ADR-018 §5, ADR-040 §8):
   - a `busy` prop sets `aria-busy`, ignores presses, and shows `CircleNotchIcon` spinning before the
     label
@@ -1314,6 +1315,56 @@ guard and the redirects are real.
 ---
 
 ## Step 14 — The gallery, `/dev/components`
+
+> **Done 2026-12-16** · `63e88e9`. Differences from the text below:
+> - **States are forced with a `data-force` attribute, not a class.** Three variant overrides in `index.css`
+>   (`hover`, `active`, `focus-visible`) add a `[data-force="hover" | "active" | "focus"]` branch beside the
+>   real state. `hover:` keeps Tailwind's `@media (hover: hover)`, so touch screens still get no sticky hover
+>   (checked in the built CSS: 7 of 7 `:hover` rules inside it). Production CSS carries the inert attribute
+>   selectors; nothing outside the gallery sets them.
+> - **The sections follow the file's *Components* page**, not the plan's list below: Input and Textarea (with
+>   Label) → Button (with IconButton) → Avatar → Skeleton → Toasts → Tabs → Sidebar → Menus → Popover, Dialog,
+>   AlertDialog and Sheet → Command → Calendar → Select → RadioGroup → BoardMark → Logo → TabularNumber →
+>   Colours. The Button grid adds *Outline, Busy* and *Destructive, Not satisfied*, which the file draws.
+> - **The swatches read their names from `@theme inline` in `tokens.css`**, every `--color-<name>: var(--<name>)`
+>   line: 61 colours, shadcn's re-points (`--accent`, `--sidebar-*`) included. Never a hand-typed list. Each
+>   chip shows its computed value in the current theme.
+> - **The bar's switches undo themselves on unmount** (`.dark` removed, `setDensityOverride(null)`).
+> - **The forced-open menu** is `open` + `modal={false}`, with Radix's own `onOpenAutoFocus` prevented (hidden
+>   from DropdownMenu's types, passed by spread), so the page doesn't jump to it on load.
+> - **Fixed in shared code, found by the gallery or the comparison with the file:**
+>   1. **`menuRow` gains `shrink-0`.** In a scrolling Select, rows shrank to about 22px: the Viewport is a
+>      height-capped `flex-col`, and flex items shrink by default. DropdownMenu's content is built the same way.
+>      Now 36 / 44 at Fine / Coarse with 30 items, and the list scrolls.
+>   2. **Button text is 400, not 500.** ADR-051 §6: "Buttons and values stay at 400"; every Button in the file is
+>      400. Step 9a's text said `font-medium`; corrected above.
+>   3. **The Calendar's month name is 500, not 600** (ADR-041 §9, `type.card-title`).
+>   4. **A busy Outline (and Ghost) has no edge**, including on hover and press: the file's *Outline · Busy* has
+>      a fill and no stroke. A test in `button.test.tsx` (117 tests).
+> - **The notes earlier steps left for step 14:**
+>   - **9b, the toast ×'s ring:** keeps the page-colour band (`ring-offset-background`). It was tried in the
+>     toast's colour and undone: the plum ring then sat at **1.57 : 1** on the Light toast and **2.28 : 1** on
+>     the Dark one, under 3 : 1, against 6.54 and 6.90 with the band. ADR-024 §2.2 paints the band in the page
+>     colour on purpose. Decided 2026-12-16.
+>   - **9c, the Dark *Cancel*:** `bg-background` on the dialog's surface stays, as ADR-033 §6 asks. Decided
+>     2026-12-16.
+>   - **9d, the current Command row's ring touching the input** (4px apart): left as the ADR draws it. **Look
+>     again when the real picker is built**, with real names.
+>   - **9e, the first sidebar row's ring under *Your boards*:** fine at the gallery's 4px; the label's spacing is
+>     the real screen's (2.4).
+>   - **7, TabularNumber:** 11 and 88 are both 16px wide.
+>   - **10, Logo and BoardMark:** BoardMark matches the file's *Board mark* board in all eight hues, and was seen
+>     in Dark. The Logo at 28 matches the file's sidebar header; **the *Brand* page itself was not compared.**
+> - **Checks:** `pnpm check` (117 tests). The normal build holds no gallery code. Check 4 (moved from step 13):
+>   under `pnpm build:gallery && pnpm preview`, a toast, a dialog, a sheet, the Select and a popover gave no
+>   console message at all. The forced states compute to their tokens (Primary and Destructive hover, Outline
+>   and Ghost edges). Seen in all four combinations at 1280, and Light + Fine at 390.
+> - **The comparison with the file** was made in Light + Fine only, part by part from exports and the file's own
+>   weights and strokes. The file wasn't switched to Dark or Coarse (a file-wide switch has failed to save
+>   before); `check:tokens` proves those values match the export, and the gallery was looked at in all four.
+> - **Not yet seen:** a busy Ghost while hovered (by reasoning, `cn` drops the hover edge), the chosen Select
+>   item and the chosen day while hovered, the Logo beside the *Brand* page, and the favicon in a real tab
+>   (step 10).
 
 **Why:** one page to compare the code with the file's *Components* page, and to see every part in
 every theme and density (ADR-061, *Also settled*).
