@@ -132,9 +132,18 @@ Nothing is committed in this step.
    docker compose up -d postgres
    go run ./cmd/api          # reads .env; listens on :8080
    ```
-   Not `docker compose up` for the API: its container never sees `.env` (`.dockerignore` leaves it
-   out, and `docker-compose.yml` passes the container only the variables it lists, none of these
-   three), so it would run with the https cookie defaults.
+   Not `docker compose up` for the API (corrected 2026-12-15). Compose reads `.env` only to fill in
+   the `${…}` values `docker-compose.yml` lists, and `.dockerignore` keeps the file out of the image,
+   so the container gets those values and nothing else. Two things go wrong:
+   - **The cookie and CORS settings never reach it.** The `app` service doesn't list
+     `COOKIE_SECURE`, `COOKIE_NAME` or `CORS_ALLOWED_ORIGINS`, so it runs with the https cookie
+     defaults.
+   - **It can't reach the database.** `.env` holds `DB_HOST=localhost` (from `.env.example`), which
+     Compose passes in. Inside a container `localhost` is the container itself, not Postgres, which
+     is `postgres` on Compose's network.
+
+   `go run` reads `.env` itself and runs on your machine, where `localhost:5432` is the Postgres
+   container's published port.
 
 **Check:** `node -v` prints v24, and `pnpm -v` prints a version.
 
