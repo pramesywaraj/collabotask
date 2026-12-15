@@ -1,7 +1,7 @@
 # Handoff — the app-zone scaffold: the plan, step by step
 
 **Written:** 2026-12-11 · **Status:** approved by the user on 2026-12-12. Work through it a step at a time, from step 0.
-**Progress (2026-12-15):** steps 0–11 done, step 9 in batches 9a to 9e (step 0.3, the backend's `.env`, still to do before step 12). **Next: step 12, the routes.**
+**Progress (2026-12-15):** steps 0–12 done, step 9 in batches 9a to 9e. **Next: step 13, the CSP in the production build.**
 **Branch:** `feat/app-zone-scaffold` (its first commit, `7096cba`, is the token export)
 **Decisions behind it:** [ADR-061](../architecture/adr/adr-061-the-app-zone-scaffold.md), and the
 *Settled on 2026-12-11* list in [`handoff-after-design.md`](handoff-after-design.md) step 4. This plan
@@ -85,8 +85,10 @@ day; the third is a fact.
 
 ## Step 0 — Prepare the machine
 
-> **Done 2026-12-12**, except 0.3: Node 24.24.0, pnpm 12.29.0 through Corepack. **0.3 is still open**:
-> `collabotask-backend/.env` doesn't exist yet. Nothing needs it before step 12.
+> **Done 2026-12-12**: Node 24.24.0, pnpm 12.29.0 through Corepack. **0.3 done 2026-12-15**, for step 12.
+> **If port 5432 is taken** (another Postgres already running on the machine answers first, and the API
+> fails with *database "collabotask" does not exist*), set `DB_PORT` to a free port such as `5433` in
+> `.env`: `docker-compose.yml` publishes `${DB_PORT:-5432}`, so the container and the API both follow it.
 
 Nothing is committed in this step.
 
@@ -1156,6 +1158,37 @@ fetches anything yet except the profile.
 ---
 
 ## Step 12 — The routes, in data mode
+
+> **Done 2026-12-15** · `8ed1979`. Differences from the text below:
+> - **`HydrateFallback: () => null` sits on a pathless root route** wrapping the whole tree, written in
+>   `router.tsx`, not in a lazy module. React Router 8.5.4 warns at first paint for any `lazy` route without
+>   one, `/login` and the 404 included, and a lazy module isn't loaded yet then. The 404 is still outside
+>   the guard.
+> - **`profileQuery` has `staleTime: Infinity`.** Phase 1 has no profile edit, and sign-in and logout clear
+>   the cache. Without it, `useCurrentUser` in the workspace layout fetched the profile a second time.
+> - **The remembered workspace** is read and written in `lib/lastWorkspace.ts`, the one place the key
+>   lives, over **`lib/safeStorage.ts`**, which `uiStore` now shares (moved out of `uiStore.ts`). The layout
+>   writes it whenever `wsId` changes, not only on mount: the layout stays mounted between workspaces.
+>   Clearing it comes with 2.4, as `safeStorage.removeItem`.
+> - **`_index.tsx` has a `Component` that returns `null`:** without one, React Router logs *Matched leaf
+>   route at "/" does not have an element or Component*. It never renders.
+> - **The workspace layout:** a *Skip to content* link from 1024 up (ADR-034 §9) to `SidebarInset`,
+>   which is `<main id="content" tabIndex={-1}>`; `SidebarTrigger` and `Logo size={28}` in the column's
+>   top row; a second `SidebarTrigger` in the content's bar below 1024 or while the sidebar is hidden (9e
+>   hands focus to it). **Placeholders inside `SidebarInset` are `<div>`s**, since it is already the
+>   page's `<main>`.
+> - **Lint:** `react-refresh/only-export-components` allows `loader` in `src/routes/**`.
+> - **Tests:** the guard's loader (401 → redirect, 200 fills `['profile']`, a 403 is rethrown) and
+>   `_index`'s (remembered, none, another user's, a throwing `localStorage`); the query client's retry rule
+>   in `queryClient.test.ts` (one retry on a 5xx or a network failure, none on a 4xx). The adapter moved
+>   to `src/test/adapter.ts`. 112 tests.
+> - **Checked in Chromium** against the running API (signed in with `fetch` to `/auth/register` and
+>   `/auth/login`): every check below passes; one `main` on a card URL; no console warnings.
+> - **For the board step:** the workspace layout's `ErrorBoundary` also catches errors from the board and
+>   card routes, which have none of their own, so a board error would read *This workspace can't be
+>   opened.* Give the board route its own (2.12) when it starts fetching.
+> - **Still open:** no screen for a backend that is down or answers 5xx on first load. The guard rethrows,
+>   and React Router shows its own error page.
 
 **Why:** ADR-061 §1 and `frontend-architecture.md` › *Route tree*. The pages are placeholders. The
 guard and the redirects are real.

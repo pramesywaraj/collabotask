@@ -82,7 +82,7 @@ Settled in [ADR-061](adr/adr-061-the-app-zone-scaffold.md) (2026-12-11), before 
 - **Tests:** Vitest, Testing Library and jsdom. **Lint and format:** ESLint (`typescript-eslint`, `react-hooks`, `jsx-a11y`) and Prettier.
 - **`pnpm check`** runs the types, the lint, the token check and the tests. **`pnpm check:tokens`** reads `docs/architecture/tokens/collabotask-tokens.json` and confirms that every theme and density token has its CSS variable, or its entry in `identity-hues.ts`, with the same value in Light, Dark, Fine and Coarse. Its short list of deliberate differences (for example `--accent: transparent`, ADR-051 §8) names the ADR for each one.
 - **The token values are written by hand** in `styles/tokens.css`: the file's exact hex, each with the Tailwind step it equals in a comment (`--border: #E7E5E4; /* stone-200 */`). Only values that change with the theme or the density are variables (ADR-051 §8 rule 3).
-- **A gallery at `/dev/components`**, in development only (`import.meta.env.DEV`): every restyled part, every variant and state, with switches for Light / Dark and Fine / Coarse, to compare with the Penpot file's *Components* page.
+- **A gallery at `/dev/components`**, in development only (`import.meta.env.DEV`): every restyled part, every variant and state, with switches for Light / Dark and Fine / Coarse, to compare with the Penpot file's *Components* page. A normal build leaves it out. `pnpm build:gallery` (`VITE_GALLERY=true`) keeps it, to check the toasts, dialogs and menus under the CSP; that build is never deployed.
 - **Development is cross-origin, as production is.** Vite runs on port 3000 (`strictPort`), the backend's default dev origin. `.env.example` holds `VITE_API_URL=http://localhost:8080/api/v1` and `VITE_WS_URL=ws://localhost:8080/ws` (the WebSocket is outside `/api/v1`, `router.go`). The backend runs with `COOKIE_SECURE=false` and `COOKIE_NAME=token`. No Vite proxy.
 - **Later:** CI right after the scaffold, and Playwright with Login and Register (`handoff-after-design.md` steps 4a and 4b).
 
@@ -150,7 +150,7 @@ routes/
       workspaces.$wsId.boards.$boardId.tsx          → /workspaces/:wsId/boards/:boardId
       workspaces.$wsId.boards.$boardId.cards.$cardId.tsx  → card detail modal over board
   not-found.tsx                  → *  (the 404, signed in or not — ADR-057 §9)
-  dev.components.tsx             → /dev/components  (the gallery; development only, left out of the build — ADR-061)
+  dev.components.tsx             → /dev/components  (the gallery; development only, left out of a normal build — ADR-061; kept by `pnpm build:gallery`)
 ```
 
 **The route tree is wired in data mode** ([ADR-061](adr/adr-061-the-app-zone-scaffold.md) §1). The names above are one module per route, not a file convention a tool reads: `router.tsx` builds the same tree with `createBrowserRouter`, each route `lazy`, and the guard's data function is `loader`. `useParams` and `useLoaderData` are typed by hand.
@@ -163,7 +163,7 @@ routes/
 
 The `_authenticated.tsx` layout route:
 1. Runs its `loader` on every navigation into the authenticated subtree.
-2. Calls `queryClient.ensureQueryData(['profile'])` — cache hit is instant; network only on miss/stale.
+2. Calls `queryClient.ensureQueryData(['profile'])` — cache hit is instant; network only on a miss (`profileQuery` has `staleTime: Infinity`: no profile edit in Phase 1, and sign-in and logout clear the cache).
 3. On 401 → `throw redirect('/login')` (same-origin; login lives in the app zone).
 4. On success → connects the WS via `wsStore.connect()`.
 
