@@ -1075,7 +1075,7 @@ fetches anything yet except the profile.
    it):
    ```
    VITE_API_URL=http://localhost:8080/api/v1
-   VITE_WS_URL=ws://localhost:8080/api/v1/ws
+   VITE_WS_URL=ws://localhost:8080/ws
    ```
    `src/vite-env.d.ts` types both.
 2. **`src/lib/api.ts`:** the axios client exactly as `frontend-architecture.md` › *axios instance*

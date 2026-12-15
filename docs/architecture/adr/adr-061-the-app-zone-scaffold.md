@@ -1,6 +1,6 @@
 # ADR-061: The App-Zone Scaffold — Router Mode, Versions, Tokens, Digits, Density and the CSP
 
-- **Status:** Accepted (2026-12-11). Settled in a planning session before any frontend code was written.
+- **Status:** Accepted (2026-12-11). Settled in a planning session before any frontend code was written. **§7's WebSocket address corrected on 2026-12-15:** the backend serves it at `/ws`, outside `/api/v1`; see the note in §7.
 - **Date:** 2026-12-11
 - **Scope:** how the app zone (`collabotask-frontend/`, a React + Vite SPA, [ADR-011](adr-011-frontend-framework.md)) is set up. It **supersedes or narrows** these, and nothing else in them:
   - [ADR-011](adr-011-frontend-framework.md)'s *Supporting decisions*, the router line: `clientLoader` becomes `loader`, in React Router's data mode (§1)
@@ -118,6 +118,10 @@ the design ADRs and checking the tools turned up four facts that the earlier ADR
   (`CORS_ALLOWED_ORIGINS=http://localhost:3000`), so the backend's defaults need no change.
 - **The app calls the API directly**: `VITE_API_URL=http://localhost:8080/api/v1` and
   `VITE_WS_URL=ws://localhost:8080/api/v1/ws`. No Vite proxy.
+
+  > *2026-12-15:* **the WebSocket address is `ws://localhost:8080/ws`.** The backend registers it outside
+  > `/api/v1` (`collabotask-backend/internal/delivery/http/router/router.go`), as it was built in ④. The SRS
+  > (UC-18), `frontend-architecture.md` and the scaffold handoff are corrected; this section is annotated, not edited.
 - **The backend runs with** `COOKIE_SECURE=false` and `COOKIE_NAME=token`, as its `.env.example` says
   for local http.
 - **Why:** CORS, the credentialed cookie and the WebSocket's origin check are exercised every day, so a
