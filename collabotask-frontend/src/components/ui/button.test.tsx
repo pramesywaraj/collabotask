@@ -17,6 +17,18 @@ describe("Button", () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
+  // The file's Outline · Busy has a fill and no stroke; Ghost shows no edge on hover either.
+  it("a busy Outline button has no edge", () => {
+    render(
+      <Button variant="outline" busy>
+        Save
+      </Button>,
+    );
+    const { className } = screen.getByRole("button", { name: "Save" });
+    expect(className).toContain("border-transparent");
+    expect(className).not.toMatch(/(^|\s)border-border(\s|$)/);
+  });
+
   it("a busy submit button does not submit its form", async () => {
     const onSubmit = vi.fn((e: React.SubmitEvent) => e.preventDefault());
     render(

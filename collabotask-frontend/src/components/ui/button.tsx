@@ -11,7 +11,7 @@ import {
 } from "@/lib/styles";
 
 const buttonVariants = cva(
-  `inline-flex h-[var(--control-height)] shrink-0 items-center justify-center gap-2 rounded-md border border-transparent px-3 text-sm font-medium whitespace-nowrap select-none ${focusRing} ${chromeTransition} [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4`,
+  `inline-flex h-[var(--control-height)] shrink-0 items-center justify-center gap-2 rounded-md border border-transparent px-3 text-sm whitespace-nowrap select-none ${focusRing} ${chromeTransition} [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4`,
   {
     variants: {
       variant: {
@@ -33,7 +33,7 @@ const buttonVariants = cva(
         variant: ["default", "outline", "ghost"],
         busy: true,
         class:
-          "bg-primary-subtle text-primary-subtle-foreground hover:bg-primary-subtle active:bg-primary-subtle",
+          "border-transparent bg-primary-subtle text-primary-subtle-foreground hover:border-transparent hover:bg-primary-subtle active:border-transparent active:bg-primary-subtle",
       },
       {
         variant: "destructive",

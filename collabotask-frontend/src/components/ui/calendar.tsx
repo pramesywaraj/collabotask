@@ -53,7 +53,7 @@ function Calendar({
           defaultClassNames.month_caption,
         ),
         caption_label: cn(
-          "text-sm font-semibold select-none",
+          "text-sm font-medium select-none",
           defaultClassNames.caption_label,
         ),
         month_grid: cn("border-collapse", defaultClassNames.month_grid),
