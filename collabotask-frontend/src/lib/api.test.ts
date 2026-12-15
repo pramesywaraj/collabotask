@@ -1,20 +1,9 @@
-import type { AxiosAdapter, AxiosError } from "axios";
+import type { AxiosError } from "axios";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { api } from "@/lib/api.ts";
 import { useUiStore } from "@/lib/uiStore.ts";
-
-// A hand-written adapter: answers with `status`, and records the request config.
-let seen: Record<string, unknown>;
-function answer(status: number): AxiosAdapter {
-  return (config) => {
-    seen = config.headers as unknown as Record<string, unknown>;
-    const response = { data: {}, status, statusText: "", headers: {}, config };
-    return status < 400
-      ? Promise.resolve(response)
-      : Promise.reject({ isAxiosError: true, config, response });
-  };
-}
+import { answer, seen } from "@/test/adapter.ts";
 
 beforeEach(() => {
   localStorage.clear();

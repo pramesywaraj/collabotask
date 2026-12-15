@@ -60,4 +60,14 @@ export default defineConfig([
     files: ["src/components/ui/**"],
     rules: { "react-refresh/only-export-components": "off" },
   },
+  {
+    // A route module exports Component, ErrorBoundary and loader (data mode).
+    files: ["src/routes/**"],
+    rules: {
+      "react-refresh/only-export-components": [
+        "error",
+        { allowConstantExport: true, allowExportNames: ["loader"] },
+      ],
+    },
+  },
 ]);

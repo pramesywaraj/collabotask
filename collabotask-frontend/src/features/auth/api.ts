@@ -17,4 +17,6 @@ export async function fetchProfile() {
 export const profileQuery = {
   queryKey: ["profile"],
   queryFn: fetchProfile,
+  // No profile edit in Phase 1; sign-in and logout clear the cache.
+  staleTime: Infinity,
 } as const;
