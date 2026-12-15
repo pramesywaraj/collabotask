@@ -1,7 +1,7 @@
 # Handoff — the app-zone scaffold: the plan, step by step
 
 **Written:** 2026-12-11 · **Status:** approved by the user on 2026-12-12. Work through it a step at a time, from step 0.
-**Progress (2026-12-15):** steps 0–12 done, step 9 in batches 9a to 9e. **Next: step 13, the CSP in the production build.**
+**Progress (2026-12-15):** steps 0–13 done, step 9 in batches 9a to 9e. **Next: step 14, the gallery at `/dev/components`.**
 **Branch:** `feat/app-zone-scaffold` (its first commit, `7096cba`, is the token export)
 **Decisions behind it:** [ADR-061](../architecture/adr/adr-061-the-app-zone-scaffold.md), and the
 *Settled on 2026-12-11* list in [`handoff-after-design.md`](handoff-after-design.md) step 4. This plan
@@ -1263,6 +1263,23 @@ guard and the redirects are real.
 
 ## Step 13 — The CSP in the production build
 
+> **Done 2026-12-15** · `1e8f6f4`. Differences from the text below (the items are corrected to match):
+> - **The plugin reads `config.env` in `configResolved`**, not its own `loadEnv`: Vite's own result, for the
+>   right mode and env folder, with shell variables taking precedence over the `.env` files. Nothing runs at
+>   config time, because Vitest loads `vite.config.ts` in serve mode, where `apply: 'build'` drops the plugin.
+> - **The build fails, naming the variable,** when `VITE_API_URL` or `VITE_WS_URL` is missing, empty or not an
+>   absolute URL. `localhost:8080/api` parses with `localhost:` as its scheme and gives the origin `"null"`,
+>   which would have shipped `connect-src 'self' null`.
+> - **The test is on `cspPolicy`, the pure function,** in `vite/csp.test.ts` under the `node` environment
+>   (`tsconfig.node.json` now includes `vite/`). The plugin's hooks are proven by the built `dist/index.html`:
+>   the `<meta>` is first in `<head>`, before `<meta charset>`, which stays inside the first 1024 bytes.
+>   116 tests.
+> - **Check 3 moved to step 14:** `/dev/components` is still a placeholder, so there is nothing to open
+>   there yet. Both injections ADR-061 §6 is about were proven here without it: Sonner's `<style>` loads on
+>   every page, and the sidebar below 1024 is a Radix Sheet, whose scroll lock injects its `<style>`. No
+>   violation, signed out and signed in.
+> - **Not yet proven:** the `ws://` origin, until the WebSocket connects (a feature step).
+
 **Why:** ADR-061 §6.
 
 1. **`vite/csp.ts`, a small Vite plugin.** It uses `transformIndexHtml` with `apply: 'build'`, so it
@@ -1271,25 +1288,26 @@ guard and the redirects are real.
    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' http://localhost:8080 ws://localhost:8080; base-uri 'self'; form-action 'self'">
    ```
    - **`connect-src`** is built from the origins of `VITE_API_URL` and `VITE_WS_URL` at build time
-     (`loadEnv`), so a production build lists production's API.
+     (`config.env` in `configResolved`), so a production build lists production's API. A missing, empty or
+     relative value fails the build, naming the variable.
    - **`style-src 'unsafe-inline'`** is for Sonner's and Radix's injected `<style>` tags (ADR-061 §6).
      Scripts stay strict.
    - **`base-uri` and `form-action`** are two cheap extra locks: no page can change where relative
      links point, or post a form to another site.
 2. **Wire it in** to `vite.config.ts`'s `plugins`.
-3. **A test:** run the plugin's transform on a sample `index.html`, and check the tag is there with the
-   origins from the env.
+3. **A test** of `cspPolicy(env)`: the exact policy for the `.env.example` values, production's origins
+   with the paths dropped, a shared origin listed once, and a throw naming the variable for each bad value.
+   The plugin's hooks are checked in the build output (check 4).
 
 **Check:**
 1. Run `pnpm build && pnpm preview`, and open `http://localhost:3000`.
 2. The console shows **no** CSP violation while you navigate the placeholders signed out and signed
    in (through Swagger, as in step 12).
-3. **Then the parts that inject styles:**
-   1. Run `pnpm build:gallery && pnpm preview`.
-   2. On `/dev/components`, raise a toast, and open a dialog, a sheet and a menu.
-   3. The console shows no CSP violation, and each looks as it does in `pnpm dev`. This is where the
-      `style-src` decision is proven.
-4. `dist/index.html` contains no inline `<script>` (only `<script type="module" src=…>`).
+3. **Then the parts that inject styles:** Sonner's `<style>` is in `<head>` on every page, and below 1024
+   the sidebar opens as a Sheet, whose scroll lock adds a `<style>` of its own. Neither shows a violation.
+   ~~The gallery check~~ **moved to step 14** (check 4 there): the gallery is a placeholder until then.
+4. `dist/index.html` has the CSP `<meta>` first in `<head>`, and no inline `<script>` (only
+   `<script type="module" src=…>`).
 
 **Commit:** `feat(app): add the Content Security Policy to the production build`
 
@@ -1330,6 +1348,9 @@ every theme and density (ADR-061, *Also settled*).
 1. Open the gallery beside the file's *Components* page in Light + Fine.
 2. Compare each part, then switch to Dark, then Coarse, and compare again.
 3. Write any difference down as a fix in this step, or as a finding if it needs a decision.
+4. **The CSP check moved from step 13:** run `pnpm build:gallery && pnpm preview`. On `/dev/components`,
+   raise a toast, and open a dialog, a sheet, a menu and a Select. The console shows no CSP violation, and
+   each looks as it does in `pnpm dev`.
 
 **Commit:** `feat(app): add the component gallery at /dev/components`
 
