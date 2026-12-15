@@ -1,7 +1,7 @@
 # Handoff — the app-zone scaffold: the plan, step by step
 
 **Written:** 2026-12-11 · **Status:** approved by the user on 2026-12-12. Work through it a step at a time, from step 0.
-**Progress (2026-12-14):** steps 0–8 and batches 9a to 9d done (step 0.3, the backend's `.env`, still to do before step 12). **Next: batch 9e.**
+**Progress (2026-12-15):** steps 0–9 done, step 9 in batches 9a to 9e (step 0.3, the backend's `.env`, still to do before step 12). **Next: step 10, the brand files.**
 **Branch:** `feat/app-zone-scaffold` (its first commit, `7096cba`, is the token export)
 **Decisions behind it:** [ADR-061](../architecture/adr/adr-061-the-app-zone-scaffold.md), and the
 *Settled on 2026-12-11* list in [`handoff-after-design.md`](handoff-after-design.md) step 4. This plan
@@ -893,6 +893,80 @@ is one commit, so it can be reviewed on its own.
 
 ### 9e — Sidebar
 
+> **Done 2026-12-15** · `155a457`. Differences from the text below:
+> - **No `uiStore` yet (step 11).** `SidebarProvider` keeps shadcn's `open` / `onOpenChange` / `defaultOpen`
+>   (default `true`), so the caller owns the remembered state. The cookie code is gone. **Step 12 item 4
+>   gains the wiring line** (below).
+> - **No tooltip.** *Hide sidebar · Ctrl + \* (ADR-034 §9) needs a Tooltip, and no step restyles one. The
+>   `tooltip` prop is gone from `SidebarMenuButton` (it served only the icon-strip mode ADR-034 §3
+>   rejected), and so is `TooltipProvider`. **The trigger's tooltip comes with the app bar (2.4).**
+> - **Width and breakpoint.** `--sidebar-width: 240px` is read from `tokens.css` (`w-(--sidebar-width)`);
+>   the `SIDEBAR_WIDTH*` constants and the `style` props that would have made the variable refer to itself
+>   are deleted. The breakpoint is `useMediaQuery("(min-width: 64rem)")` in `src/shared/hooks/`, built on
+>   `useSyncExternalStore`, so the first render is already right. **It is `64rem`, not `1024px`:** that is
+>   Tailwind's `lg` exactly (`theme.css`), and a `rem` in a media query follows the browser's default text size.
+>   At "Large" (20px) `lg` starts at 1280, so a `1024px` query would have drawn the column from 1024 while
+>   `lg:` classes hid it, and nothing was reachable. **The `hidden lg:block` / `lg:flex` gates are deleted:**
+>   the code already picks the branch, so one place decides.
+> - **Shortcut** is Ctrl or ⌘ + `\` at every width. **ADR-034 §9's "does nothing during a drag" is not built**: there is
+>   no drag state yet. **For the drag-and-drop step:** make the handler return early while `uiStore` holds a drag.
+> - **The trigger** is an `IconButton` with `SidebarSimpleIcon`, in `text-foreground`, labelled *Hide sidebar* /
+>   *Show sidebar* from `open` (1024 up) or `openMobile` (below), with `aria-expanded`, `aria-controls` (an
+>   `id` on the desktop `<nav>` and on the mobile `SheetContent`) and `aria-keyshortcuts="Control+\ Meta+\"`.
+> - **Hidden means hidden:** the desktop `<nav aria-label="Sidebar">` is `inert` while collapsed.
+> - **Below 1024** it is our `Sheet`, `side="left"`, no ×, named *Sidebar* by an `sr-only` `SheetTitle`. Focus
+>   opens on the `aria-current="page"` row. **Radix returns focus only to a `Dialog.Trigger`, and the trigger
+>   here is outside the sheet**, so `onCloseAutoFocus` focuses `BAR_TRIGGER`, the trigger inside
+>   `SidebarInset` (ADR-034 §9 names *the button*), not whichever comes first in the page and not whatever had
+>   focus before. **The caller must keep a trigger inside `SidebarInset`.**
+> - **From 1024 up, focus follows the button** (ADR-034 §5: it is one spot on screen but two elements, the
+>   column's and the app bar's). Hiding makes the column `inert`, which would drop focus on `<body>`, so a
+>   toggle from inside the column hands focus to `BAR_TRIGGER`, and showing from the bar's button hands it to
+>   the column's (`COLUMN_TRIGGER`). The toggle records the target and an effect on `open` moves focus.
+> - **The shortcut is guarded:** it ignores a held key and `defaultPrevented`, and never acts from inside
+>   another `role="dialog"` / `alertdialog` (ADR-034 §4: nothing opens the panel from inside another layer),
+>   except the panel's own, where it still closes it.
+> - **The panel starts closed each time the width crosses 1024** (ADR-034 §4): `openMobile` resets when
+>   `isMobile` changes, in render. shadcn kept it, so a panel opened at 900 came back open after a widen and a
+>   narrow.
+> - **Motion:** the column slides with a `transform` (`ease-arrive` in, `ease-leave` out; reduced motion is a
+>   110ms opacity fade); the spacer has no transition; `SidebarInset` glides with a FLIP `animate()` in a
+>   layout effect, comparing against the last `open` (so it skips the first render, a resize across 1024, and
+>   reduced motion). **A second press mid-glide** reads the content's current offset, cancels the running
+>   animation and starts from `(±w) + offset`, so it reverses from where it is, as the column does.
+>   `overflow-x-clip` is on the provider's wrapper.
+> - **Kept only** what the text lists. `Sidebar` has no `side`/`variant`/`collapsible` props any more, only
+>   `className` and `children`: below 1024 any other prop would have vanished, so none is accepted until one
+>   is needed. `SidebarMenuItem`, `SidebarGroupLabel` and `SidebarMenu` lost their `data-sidebar` and
+>   `group/menu-item` hooks. `SidebarGroupLabel` has no `asChild`.
+> - **Rows** use `${menuRow} ${edgeLadderQuiet}` (the shared helper, not the edge written out again) and
+>   `[&_svg:not([class*='size-'])]:size-4`, as DropdownMenuItem, SelectItem and CommandItem do, so a caller's
+>   own `size-*` wins. `SidebarMenuButton` is added to `menuRow`'s comment in
+>   `styles.ts`. **`[&_svg]:shrink-0` is also on the button, and `shrink-0` on `SidebarHeader`**, which the text
+>   didn't list: found in the browser, a long name squashed its icon to a few pixels.
+> - **The new shadcn files `tooltip.tsx`, `separator.tsx` and `hooks/use-mobile.ts` were deleted.** The
+>   overwrite prompts for `button`, `input`, `skeleton` and `sheet` were answered No; their diffs and
+>   `index.css` are unchanged.
+> - **Tests:** `sidebar.test.tsx` (14) and `useMediaQuery.test.tsx` (1), 15 in all; the plan's 9e text lists
+>   none, so the brief's list was the spec. The brief's cases are covered. Beyond them: the glide's keyframe,
+>   ease and restart (it sets `--sidebar-width` and the two eases itself, since jsdom can't read `:root`, and
+>   restores the `animate` stub), the held key, the three focus hand-offs, `aria-controls` below 1024, the
+>   guard, the panel's own shortcut, and the reset on a resize. Each of the guard, the reset and the hand-off
+>   was broken on purpose and the right test failed.
+> - **Seen in Chromium** on a throwaway page (deleted), Light and Dark: hide/show by button and shortcut with
+>   the content gliding (an `animate()` of 260ms and the right ease, no horizontal overflow); reduced motion
+>   (sidebar 110ms fade, content in one step); at 390 the panel slides over the dimmed page; the focus ring
+>   on a row isn't clipped. After the fixes: at 1023 wide the panel is used and no column exists, at 1024 the
+>   column is drawn (the gap is 240); keyboard only, Tab to *Hide sidebar* and Enter puts focus on the bar's
+>   button, Enter again returns it to the column's, and Ctrl+\ from a row lands on the bar's; a double press of
+>   Ctrl+\ 110ms apart reverses smoothly (the biggest step between frames was 13px, no 240px jump); below 1024,
+>   Escape returns focus to the bar's button, after a click and after the shortcut. Not seen: a larger default
+>   text size (`64rem` was reasoned from `theme.css`, and checked only at the default 16px).
+> - **For later:** the *Skip to content* link (ADR-034 §9) is step 12's. Closing the panel when you pick a
+>   board or workspace (ADR-034 §4) is the caller's `setOpenMobile(false)`. In the gallery (step 14), look at the
+>   ring on the first row against the *Your boards* label: the label has no spacing of its own (24 above, 4
+>   below belong to the caller).
+
 `sidebar`:
 
 **Five changes** from shadcn's version (ADR-034 §14):
@@ -1065,6 +1139,8 @@ guard and the redirects are real.
 4. **The workspace layout, `workspaces.$wsId.tsx`:**
    - it renders the Sidebar (step 9e) with a placeholder body, and writes the remembered workspace on
      mount
+   - it passes `uiStore.sidebarOpen` and `setSidebarOpen` to `SidebarProvider` as `open` and `onOpenChange`
+     (9e keeps the provider controlled from outside)
    - its `ErrorBoundary` is a placeholder *This workspace can’t be opened.* (ADR-057 §9). The real
      403/404 handling comes with 2.4, when the route fetches the workspace
 5. **The gallery route** is only added `if (import.meta.env.DEV || import.meta.env.VITE_GALLERY === 'true')`.
