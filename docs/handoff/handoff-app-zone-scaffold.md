@@ -1083,7 +1083,8 @@ fetches anything yet except the profile.
    - `withCredentials`
    - `timeout: 10000`
    - the CSRF header on every method but GET, HEAD and OPTIONS
-   - 401 → `uiStore.setSessionEnded(true)`, except on `/user/profile`
+   - 401 → `uiStore.setSessionEnded(true)`, except on `/user/profile` and on `/auth/` calls (a wrong
+     password is a 401; added 2026-12-15)
 
    Plus the response envelope's type: the backend wraps everything as
    `{ success, status_code, message, data, error: { code, message, details } }`.
@@ -1112,7 +1113,7 @@ fetches anything yet except the profile.
      - `//evil.com`, `/\evil.com`, `https://evil.com` and an empty string all give `/`
    - the interceptors, against a mocked adapter:
      - a POST carries `X-CSRF-Protection: 1`, and a GET doesn't
-     - a 401 on `/workspace` sets `sessionEnded`, and a 401 on `/user/profile` doesn't
+     - a 401 on `/workspace` sets `sessionEnded`, and a 401 on `/user/profile` or `/auth/login` doesn't
    - `uiStore`: `sidebarOpen` survives a reload, and a `localStorage` that throws falls back to open
 9. **Delete the step 3 smoke test** and `App.tsx`. Step 12 replaces them.
 
@@ -1148,6 +1149,9 @@ guard and the redirects are real.
    - **The component:** when `uiStore.sessionEnded` is set it renders a placeholder *Session ended*
      block in place of the `<Outlet/>` (2.13 comes later); otherwise the `<Outlet/>`. It calls
      `wsStore.connect()` on mount, which does nothing yet.
+   - **The guard never clears the flag.** A successful sign-in does, with `queryClient.clear()`, in Login, which comes with the
+     first feature branch (`frontend-architecture.md` › *Session expired, 2.13*). Until then a reload
+     clears it, since the flag isn't saved.
 3. **`/`, `_index.tsx`:** its `loader` reads the remembered workspace from `localStorage` under a key
    holding the user's id (`collabotask:last-workspace:<userId>`), inside `try`/`catch`. It redirects
    there, or to `/workspaces`.

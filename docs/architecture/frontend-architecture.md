@@ -217,12 +217,14 @@ client.interceptors.request.use(config => {
 // Global 401 handler — mid-session expiry only.
 // Profile calls are excluded: _authenticated.tsx's loader owns first-load 401s
 // so they go through React Router's redirect, not a hard navigation.
+// /auth/ calls are excluded too: a wrong password is a 401, and Login shows it itself.
 // It does not navigate: it raises a flag, and the authenticated layout shows 2.13 (ADR-038 §13).
 client.interceptors.response.use(
   res => res,
   err => {
-    const isProfileCall = err.config?.url?.includes('/user/profile')
-    if (err.response?.status === 401 && !isProfileCall) {
+    const url = err.config?.url ?? ''
+    const handledElsewhere = url.startsWith('/auth/') || url.includes('/user/profile')
+    if (err.response?.status === 401 && !handledElsewhere) {
       useUiStore.getState().setSessionEnded(true)
     }
     return Promise.reject(err)
@@ -235,6 +237,10 @@ client.interceptors.response.use(
 - *Sign in* goes to `/login?next=<path>`, where `<path>` is the current `location.pathname + location.search`, URL-encoded.
 - After a successful sign-in, Login navigates to `next` **only if it is a same-site path**: a string that starts with `/` and not with `//` or `/\`. Anything else is ignored, and sign-in lands on `/` as before. This check stops an open redirect.
 - First-load 401s are unchanged: the `loader` still throws `redirect('/login')`.
+- **A wrong password does not set the flag** (2026-12-15). The backend answers it with 401, so the handler skips `/auth/` calls; otherwise one typo on Login would open the app onto 2.13 after the right password.
+- **A successful sign-in clears the flag and the cache** (2026-12-15). Login calls `useUiStore.getState().setSessionEnded(false)` and `queryClient.clear()` before it navigates.
+  - Nothing else clears the flag, so without the first call, signing in again after an expiry lands on 2.13 once more.
+  - An expiry skips logout's `queryClient.clear()`, so without the second, someone else signing in on the same tab would get the previous person's cached profile from the guard's `ensureQueryData(['profile'])`, and their cached workspaces.
 
 ---
 
