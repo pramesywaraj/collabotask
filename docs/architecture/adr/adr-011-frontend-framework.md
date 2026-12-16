@@ -1,6 +1,6 @@
 # ADR-011: Frontend Framework Split — Vite SPA (app zone) + Next.js (public zone)
 
-- **Status:** Accepted — **public zone framework superseded by [ADR-013](adr-013-public-zone-framework.md)** (Astro replaces Next.js for the public zone, 2026-07-27). App zone decision (Vite SPA) is unchanged.
+- **Status:** Accepted — **public zone framework superseded by [ADR-013](adr-013-public-zone-framework.md)** (Astro replaces Next.js for the public zone, 2026-07-27). App zone decision (Vite SPA) is unchanged. **The router line's `clientLoader` superseded by [ADR-061](adr-061-the-app-zone-scaffold.md)** §1 (2026-12-11): React Router runs in data mode, whose guard is a `loader`, because framework mode writes inline scripts that break the strict CSP.
 - **Date:** 2026-07-25
 - **Scope:** Framework and rendering strategy for the CollaboTask frontend. Covers the zone split, why the app zone is a plain CSR SPA rather than a Next.js zone, and the security/DX/performance reasoning. Full frontend architecture: `docs/architecture/frontend-architecture.md`. Depends on ADR-008 (httpOnly cookie auth — the decision that blocks authenticated SSR) and ADR-009 (WebSocket design — the decision that makes the app zone's hard problems clear).
 

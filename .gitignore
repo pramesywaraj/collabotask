@@ -48,5 +48,5 @@ docs/architecture/design-review-ux-and-look/references/
 # The user's original state drawings (ChatGPT PNGs, ~1.1 MB each); kept on their machine.
 # The traced SVGs in brand/illustrations/states/ are tracked; trace.py beside the PNGs remakes them.
 brand/illustrations/source/states/*.png
-# Impeccable plugin settings and hook cache (local tooling; revisit at scaffolding, when its detector runs on real code)
+# Impeccable plugin settings and hook cache: kept, local only (decided 2026-12-11 at the scaffold's planning)
 .impeccable/

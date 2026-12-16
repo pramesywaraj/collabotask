@@ -10,7 +10,7 @@ every later ADR that changed it and which section changed.
 
 **Areas:**
 - [Backend](#backend): 001–010, 014–016
-- [Frontend architecture](#frontend-architecture): 011–013
+- [Frontend architecture](#frontend-architecture): 011–013, 061, 062
 - [Design](#design): 017–060, in seven smaller groups
 - [ADRs that touch both sides](#adrs-that-touch-both-sides)
 - [Adding an ADR](#adding-an-adr)
@@ -48,12 +48,16 @@ How the app is built, before any design. The working detail is in
 | [011](adr-011-frontend-framework.md) | A Vite single-page app for the app zone (its public-zone half is superseded by 013) |
 | [012](adr-012-frontend-state-management.md) | Server data in TanStack Query, local state in Zustand |
 | [013](adr-013-public-zone-framework.md) | Astro for the public zone (the landing page) |
+| [061](adr-061-the-app-zone-scaffold.md) | The app-zone scaffold: React Router data mode, React 19 and Tailwind v4, exact hex, `TabularNumber`, `data-density`, a build-only CSP, development on port 3000 |
+| [062](adr-062-list-max-height-becomes-a-variable.md) | `size.list-max-height` becomes a CSS variable, since it changes with density (narrows ADR-051 §8 rule 3) |
 
 ## Design
 
 What the app looks like and how it behaves: the tokens, the parts, every screen and the Penpot file.
-The design file itself is Penpot `Collabotask App` (not in git). Each ADR ends with a *Code consequence*
-saying what the code must do.
+The design file itself is Penpot `Collabotask App` (not in git). What the code must do is in each ADR's
+*Decision* section. Its *Downstream edits this ADR requires* section lists mostly doc edits, not code.
+ADR-017 §9 is the CSS-variable spec, and later ADRs extend it with notes there. For a line per ADR, see
+the appendix of [`handoff-after-design.md`](../../handoff/handoff-after-design.md).
 
 ### Foundations
 
@@ -158,7 +162,7 @@ The backend items are listed in full in `CLAUDE.md` › `## Now`.
 
 ## Adding an ADR
 
-1. Take the next number, whatever the area (the last one is 060). Name the file
+1. Take the next number, whatever the area (the last one is 062). Name the file
    `adr-NNN-short-title.md` and put it in this folder.
 2. Add one line to the right table above. If it changes something on the other side, add a row to
    *ADRs that touch both sides* too.

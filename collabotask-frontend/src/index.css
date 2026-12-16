@@ -1,0 +1,29 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "./styles/tokens.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* The gallery forces a state with data-force (step 14); nothing else sets it. */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  &[data-force="hover"] {
+    @slot;
+  }
+}
+@custom-variant active (&:active, &[data-force="active"]);
+@custom-variant focus-visible (&:focus-visible, &[data-force="focus"]);
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+}

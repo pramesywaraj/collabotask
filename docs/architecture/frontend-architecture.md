@@ -26,12 +26,12 @@ No authenticated SSR in Phase 1 — the httpOnly `__Host-token` cookie is host-o
 | Concern | Decision | Why |
 |---|---|---|
 | Build tool | Vite | Native ESM HMR (~50ms), no server-side compilation in dev, strict CSP possible (no inline scripts) |
-| Framework | React 18 | — |
-| Router | React Router v7 | Battle-tested, nested routes, `clientLoader` for prefetch |
+| Framework | React 19 | shadcn's current components are written for it ([ADR-061](adr/adr-061-the-app-zone-scaffold.md) §2) |
+| Router | React Router v8, **data mode** (`createBrowserRouter`) | Nested routes, `loader` for prefetch. Not framework mode, which writes inline scripts that break the strict CSP ([ADR-061](adr/adr-061-the-app-zone-scaffold.md) §1) |
 | Server state | TanStack Query | REST cache; WS events patch it directly; no refetch flash |
 | WS + UI state | Zustand | Push-only presence (no REST equivalent); WS connection lifecycle; ephemeral UI |
 | HTTP client | axios | Interceptors for CSRF header + global 401 handling; upload progress for Phase 2 |
-| UI components | shadcn/ui + Tailwind | Radix primitives (accessible), you own the code, no lock-in |
+| UI components | shadcn/ui (Radix) + Tailwind v4 | Radix primitives (accessible), you own the code, no lock-in. Tailwind v4 is CSS-first, the format ADR-017 §9 is written in |
 | Drag-and-drop | dnd-kit | — |
 
 ---
@@ -57,15 +57,40 @@ src/
       components/        ← redirect logic only (login/register live in routes/)
       hooks/             ← useCurrentUser
   shared/
-    components/          ← Button, Modal, Avatar, Toast, Spinner (shadcn/ui wrappers), Logo
+    components/          ← Button, Modal, Avatar, Toast, Spinner (shadcn/ui wrappers), Logo, IconButton, TabularNumber
+    identity-hues.ts     ← the eight hues × five tones × two themes (ADR-052, ADR-053)
     hooks/               ← useDebounce, useClickOutside
-  routes/                ← React Router v7 file-based route modules
+  routes/                ← one module per route, named as in the route tree below; each exports its component, and a loader where it has one
+  router.tsx             ← createBrowserRouter: the route tree, each route `lazy` (data mode, ADR-061 §1)
+  styles/
+    tokens.css           ← ADR-017 §9 and its extensions: :root, .dark, [data-density="coarse"] (ADR-061 §3, §5)
   lib/
     api.ts               ← axios instance (base URL, credentials, CSRF interceptor, 401 → session-ended flag)
     queryClient.ts       ← TanStack Query client (stale times, retry config)
     wsStore.ts           ← Zustand: WS connection + room management + presence
     uiStore.ts           ← Zustand: modals, drag state, toasts
 ```
+
+---
+
+## Tooling
+
+Settled in [ADR-061](adr/adr-061-the-app-zone-scaffold.md) (2026-12-11), before the scaffold.
+
+- **Node 24 LTS and pnpm**, pinned in `.nvmrc`, `engines` and `packageManager`.
+- **Poppins from Fontsource**: `@fontsource/poppins` 400, 500 and 600, bundled by Vite and served from our own origin (ADR-017 §6). No build of Poppins carries `tnum`.
+- **Tests:** Vitest, Testing Library and jsdom. **Lint and format:** ESLint (`typescript-eslint`, `react-hooks`, `jsx-a11y`) and Prettier.
+- **`pnpm check`** runs the types, the lint, the token check and the tests. **`pnpm check:tokens`** reads `docs/architecture/tokens/collabotask-tokens.json` and confirms that every theme and density token has its CSS variable, or its entry in `identity-hues.ts`, with the same value in Light, Dark, Fine and Coarse. Its short list of deliberate differences (for example `--accent: transparent`, ADR-051 §8) names the ADR for each one.
+- **The token values are written by hand** in `styles/tokens.css`: the file's exact hex, each with the Tailwind step it equals in a comment (`--border: #E7E5E4; /* stone-200 */`). Only values that change with the theme or the density are variables (ADR-051 §8 rule 3).
+- **A gallery at `/dev/components`**, in development only (`import.meta.env.DEV`): every restyled part, every variant and state, with switches for Light / Dark and Fine / Coarse, to compare with the Penpot file's *Components* page, in the same order. Hover, pressed and focus are forced with a `data-force` attribute (`hover` / `active` / `focus`), which three variant overrides in `index.css` honour; nothing else sets it. A normal build leaves it out. `pnpm build:gallery` (`VITE_GALLERY=true`) keeps it, to check the toasts, dialogs and menus under the CSP; that build is never deployed.
+- **Development is cross-origin, as production is.** Vite runs on port 3000 (`strictPort`), the backend's default dev origin. `.env.example` holds `VITE_API_URL=http://localhost:8080/api/v1` and `VITE_WS_URL=ws://localhost:8080/ws` (the WebSocket is outside `/api/v1`, `router.go`). The backend runs with `COOKIE_SECURE=false` and `COOKIE_NAME=token`. No Vite proxy.
+- **Later:** CI right after the scaffold, and Playwright with Login and Register (`handoff-after-design.md` steps 4a and 4b).
+
+## Density, digits and the CSP
+
+- **Density is an attribute** ([ADR-061](adr/adr-061-the-app-zone-scaffold.md) §5). The Fine values are in `:root`; the Coarse values under `:root[data-density="coarse"]`. `main.tsx` sets the attribute from `matchMedia('(pointer: coarse)')` before the first render and follows its `change` event. The gallery's switch sets it by hand. Dark is `.dark` on `<html>`; no theme switch ships in Phase 1 (ADR-017 §7), and the app starts in Light + Fine.
+- **`TabularNumber`** ([ADR-061](adr/adr-061-the-app-zone-scaffold.md) §4) renders each digit in its own 8px box, centred, so a number keeps its width as it changes. It is used for the column header's count and the card composer's character count only. `tabular-nums` is not used: Poppins has no tabular figures.
+- **The CSP** ([ADR-061](adr/adr-061-the-app-zone-scaffold.md) §6) is a `<meta>` tag a small Vite plugin adds to the production build only: `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'` plus the origins of `VITE_API_URL` and `VITE_WS_URL`, `base-uri 'self'; form-action 'self'`. The plugin is `vite/csp.ts`; a build fails, naming the variable, if either is missing or not an absolute URL. Styles allow inline because Sonner and Radix's scroll lock inject `<style>` tags; scripts never do. `dangerouslySetInnerHTML` is an ESLint error that needs a written reason to switch off. Check a change with `pnpm build && pnpm preview` and the console. At deployment the same policy becomes a response header.
 
 ---
 
@@ -125,7 +150,10 @@ routes/
       workspaces.$wsId.boards.$boardId.tsx          → /workspaces/:wsId/boards/:boardId
       workspaces.$wsId.boards.$boardId.cards.$cardId.tsx  → card detail modal over board
   not-found.tsx                  → *  (the 404, signed in or not — ADR-057 §9)
+  dev.components.tsx             → /dev/components  (the gallery; development only, left out of a normal build — ADR-061; kept by `pnpm build:gallery`)
 ```
+
+**The route tree is wired in data mode** ([ADR-061](adr/adr-061-the-app-zone-scaffold.md) §1). The names above are one module per route, not a file convention a tool reads: `router.tsx` builds the same tree with `createBrowserRouter`, each route `lazy`, and the guard's data function is `loader`. `useParams` and `useLoaderData` are typed by hand.
 
 **Two screens replace silent redirects** ([ADR-057](adr/adr-057-the-other-ux-fixes.md) §9). An address the app doesn't have renders `not-found.tsx`, the catch-all, outside `_authenticated`, so a typo before sign-in doesn't send you to *Sign in* first; its *Go to your workspaces* does that if needed. A workspace whose detail is refused (403 or 404) renders *This workspace can’t be opened.* as the workspace layout route's error element, in 2.3's frame with no sidebar, instead of redirecting. Both use the state stack and ADR-055's drawings. **2.4's tab is in the URL**: `?view=archived` selects *Archived*, so 2.12's *See archived boards* can link to it (ADR-057 §8).
 
@@ -134,8 +162,8 @@ routes/
 **The entry route** (`_index.tsx`, `/`) reads the remembered workspace and redirects there, or to `/workspaces` if there is none. Sign-in lands on `/`, unless it carries a `next` path from 2.13 (*axios instance*, below). `/workspaces` itself never redirects, so *All workspaces* always reaches 2.3. If the remembered workspace's detail is refused (403 or 404), the value is cleared and the app goes to `/workspaces`. After `removed_from_workspace` it is cleared too, if it names that workspace.
 
 The `_authenticated.tsx` layout route:
-1. Runs `clientLoader` on every navigation into the authenticated subtree.
-2. Calls `queryClient.ensureQueryData(['profile'])` — cache hit is instant; network only on miss/stale.
+1. Runs its `loader` on every navigation into the authenticated subtree.
+2. Calls `queryClient.ensureQueryData(['profile'])` — cache hit is instant; network only on a miss (`profileQuery` has `staleTime: Infinity`: no profile edit in Phase 1, and sign-in and logout clear the cache).
 3. On 401 → `throw redirect('/login')` (same-origin; login lives in the app zone).
 4. On success → connects the WS via `wsStore.connect()`.
 
@@ -175,6 +203,7 @@ WS events that touch data with a REST equivalent (board members, kanban) patch t
 const client = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
   withCredentials: true,                   // sends httpOnly cookie on every request
+  timeout: 10000,                          // ADR-018: a request that hangs becomes a failure, not a frozen Busy
 })
 
 // CSRF header on all mutations — required by SRS §3.5; missing it → 403
@@ -186,14 +215,16 @@ client.interceptors.request.use(config => {
 })
 
 // Global 401 handler — mid-session expiry only.
-// Profile calls are excluded: _authenticated.tsx clientLoader owns first-load 401s
+// Profile calls are excluded: _authenticated.tsx's loader owns first-load 401s
 // so they go through React Router's redirect, not a hard navigation.
+// /auth/ calls are excluded too: a wrong password is a 401, and Login shows it itself.
 // It does not navigate: it raises a flag, and the authenticated layout shows 2.13 (ADR-038 §13).
 client.interceptors.response.use(
   res => res,
   err => {
-    const isProfileCall = err.config?.url?.includes('/user/profile')
-    if (err.response?.status === 401 && !isProfileCall) {
+    const url = err.config?.url ?? ''
+    const handledElsewhere = url.startsWith('/auth/') || url.includes('/user/profile')
+    if (err.response?.status === 401 && !handledElsewhere) {
       useUiStore.getState().setSessionEnded(true)
     }
     return Promise.reject(err)
@@ -204,8 +235,12 @@ client.interceptors.response.use(
 **Session expired, 2.13 ([ADR-038](adr/adr-038-board-states-group-d.md) §13).** Replaced 2026-11-23: the handler used to assign `window.location.href = '/login'`, which looked like a crash and lost the page you were on.
 - While `uiStore.sessionEnded` is set, `_authenticated.tsx` renders the 2.13 page in place of its outlet and closes the WebSocket. Nothing moves until the person presses *Sign in*.
 - *Sign in* goes to `/login?next=<path>`, where `<path>` is the current `location.pathname + location.search`, URL-encoded.
-- After a successful sign-in, Login navigates to `next` **only if it is a same-site path**: a string that starts with `/` and not with `//` or `/\`. Anything else is ignored, and sign-in lands on `/` as before. This check stops an open redirect.
-- First-load 401s are unchanged: the `clientLoader` still throws `redirect('/login')`.
+- After a successful sign-in, Login navigates to `next` **only if it is a same-site path**, through `safeNext` (`lib/safeNext.ts`): the value must start with `/`, and resolved with `new URL` against the page's origin it must keep that origin (2026-12-15: a text rule alone lets `/<tab>/evil.com` through, because browsers drop the tab). Anything else, including a value `new URL` can't parse, is ignored, and sign-in lands on `/` as before. This check stops an open redirect.
+- First-load 401s are unchanged: the `loader` still throws `redirect('/login')`.
+- **A wrong password does not set the flag** (2026-12-15). The backend answers it with 401, so the handler skips `/auth/` calls; otherwise one typo on Login would open the app onto 2.13 after the right password.
+- **A successful sign-in clears the flag and the cache** (2026-12-15). Login calls `useUiStore.getState().setSessionEnded(false)` and `queryClient.clear()` before it navigates.
+  - Nothing else clears the flag, so without the first call, signing in again after an expiry lands on 2.13 once more.
+  - An expiry skips logout's `queryClient.clear()`, so without the second, someone else signing in on the same tab would get the previous person's cached profile from the guard's `ensureQueryData(['profile'])`, and their cached workspaces.
 
 ---
 
@@ -303,7 +338,7 @@ Event applier functions (`applyCardMove`, `applyCardUpdate`, etc.) are **pure fu
 ## WebSocket lifecycle
 
 ```
-_authenticated mounts    → wsStore.connect()  → wss://api.collabotask.com/api/v1/ws
+_authenticated mounts    → wsStore.connect()  → VITE_WS_URL (production: wss://api.collabotask.com/ws)
                                                   (httpOnly cookie sent automatically)
 Board view mounts        → wsStore.joinBoard(boardId)   → server: JOIN_BOARD
 Board view unmounts      → wsStore.leaveBoard(boardId)  → server: LEAVE_BOARD
@@ -355,3 +390,4 @@ No new state primitives needed unless the data has no REST equivalent (presence-
 - [ADR-042](./adr/adr-042-the-forms.md) — the forms (one `FormFrame`, trimming and validation, the stored board colour, the invite batch, the draft column)
 - [ADR-043](./adr/adr-043-the-lists.md) — the lists (the eight-row cap, `PersonRow`, adding one person at a time, the roster patches, the presence popover)
 - [ADR-052](./adr/adr-052-the-direction-and-the-new-hues.md) to [ADR-057](./adr/adr-057-the-other-ux-fixes.md) — the second design review: the new hues and what is stored, the board in its colour and `BoardMark`, the move and the name tag (`actor_id`), the state drawings, the card composer, the tabs, keys and the 404
+- [ADR-061](./adr/adr-061-the-app-zone-scaffold.md) — the scaffold: data mode, React 19 + Tailwind v4, exact hex, `TabularNumber`, `data-density`, the build-only CSP, development on port 3000
