@@ -16,6 +16,7 @@ The roadmap is spec §9.1. The pointer to current work is `## Now` in `CLAUDE.md
 | ④ | WebSocket + participation broadcast (A–F) | ✅ 2026-08-22 | ADR-009/014 |
 | ⑤ | Post-Phase-1 integrity pass | ✅ 2026-10-26 | ADR-010/015/016, migration 000009 |
 | — | Frontend architecture | ✅ settled, not built | ADR-011/012/013 |
+| — | App-zone scaffold | ✅ 2026-12-16 | ADR-061/062 |
 
 ---
 
@@ -417,3 +418,50 @@ ADR by ADR:
 **Not looked at by eye after the last change:** the truncated phone title, because Penpot's export server timed out twice.
 
 **This closes the design work.** What remains is ① scaffolding and the seven backend items.
+
+---
+
+## App-zone scaffold ✅ built 2026-12-12 to 2026-12-16
+
+[ADR-061](architecture/adr/adr-061-the-app-zone-scaffold.md) · [ADR-062](architecture/adr/adr-062-list-max-height-becomes-a-variable.md) · [the plan](handoff/handoff-app-zone-scaffold.md), approved 2026-12-12, with a *Done* note per step that records what changed from it · [`collabotask-frontend/README.md`](../collabotask-frontend/README.md) · branch `feat/app-zone-scaffold`
+
+The foundation and a running app, with no screens: `collabotask-frontend/`, a React 19 + Vite SPA on Tailwind v4, Node 24 and pnpm, in sixteen steps (0–15) over five days. The user wrote the code; each step was reviewed against its plan before its commit.
+
+- **Tooling:** ESLint, Prettier, Vitest with Testing Library, and `pnpm check` (types, lint, format, the token check, 117 tests).
+- **Tokens:** Light, Dark, Fine and Coarse as CSS variables, written by hand from the export, and `pnpm check:tokens` to proofread them against it. **ADR-062** came out of step 4: `size.list-max-height` changes with density, so it becomes a variable.
+- **Parts:** density set from the pointer before the first render, self-hosted Poppins with `TabularNumber`, Phosphor through one module, the 18 shadcn components the ADRs restyle plus `IconButton`, `Logo`, `BoardMark` and the brand files.
+- **Plumbing and routes:** the axios client, the query client, `uiStore` / `wsStore`, `safeNext`; the route tree in data mode, with the guard, the `/` redirect to the remembered workspace, and the 404. Checked in Chromium against the running API.
+- **The CSP**, in production builds only, from a small Vite plugin; `connect-src` comes from the env variables.
+- **The gallery** at `/dev/components`, dev only, compared with the file's *Components* page. It found four fixes in shared code (a list row's `shrink-0`, Button text at 400, the Calendar's month at 500, no edge on a busy Outline).
+
+The code commits, in order (each step's *Done* note is its own `docs(handoff)` commit, the last `0957ca9 docs(handoff): mark step 14 done, with no co-author line.`):
+- `43839cb` feat(app): create the Vite + React app on port 3000
+- `6f07ecb` feat(app): add Tailwind v4, shadcn and the app's libraries
+- `003113e` chore(app): add ESLint, Prettier, Vitest and pnpm check
+- `d87c613` feat(app): add the design tokens as CSS variables and the hue constants
+- `110f7d0` feat(app): add pnpm check:tokens, comparing the code's tokens with the export
+- `da9e8c2` feat(app): set data-density from the pointer before the first render
+- `334dac9` feat(app): self-host Poppins and add TabularNumber
+- `2b3435d` feat(app): add Phosphor icons through one module
+- `c87d1aa` chore(ignore): ignore .vitest on git and prettier
+- `907a4ff` feat(app): restyle Button, Input, Textarea and Label; add IconButton
+- `68c2598` feat(app): restyle Skeleton, Sonner and Avatar
+- `f8ca86c` feat(app): restyle the menus, popover, dialogs and sheets
+- `f396395` feat(app): restyle Select, Command, Calendar, RadioGroup and Tabs
+- `155a457` feat(app): restyle the Sidebar to ADR-034
+- `279ae46` feat(app): add the logo, the board mark and the brand files
+- `5c3a94e` feat(app): add the axios client, query client, stores and safeNext
+- `8ed1979` feat(app): add the route tree in data mode, with the guard and the redirects
+- `1e8f6f4` feat(app): add the Content Security Policy to the production build
+- `63e88e9` feat(app): add the component gallery at /dev/components for the six staged files
+
+Docs on the same branch: the token export (`7096cba`), ADR-061 (`8aea774`), the plan (`6ef2515`), ADR-062 (`22b5e14`), and two corrections found while building, the WebSocket at `/ws` (`9af05b5`) and wrong passwords kept out of the session-ended flag (`63a5d30`).
+
+**Left open, for the feature branches:**
+- **Not yet seen:** a busy Ghost button while hovered, the chosen Select item and the chosen day while hovered, the Logo beside the file's *Brand* page (step 14), and the favicon in a real tab (step 10).
+- **The people picker's ring** (the current Command row's ring 4px from the input): look again with the real picker and real names (step 14).
+- **No screen for a backend that is down** or answers 5xx on first load: the guard rethrows and React Router shows its own page (step 12).
+- **The `ws://` origin in the CSP** is unproven until the WebSocket connects (step 13).
+- **The board route needs its own `ErrorBoundary`** (2.12) when it starts fetching; until then the workspace layout's catches its errors (step 12).
+
+**Next:** step 4a of [`handoff-after-design.md`](handoff/handoff-after-design.md), the CI workflow, on its own branch once the scaffold merges.

@@ -1409,6 +1409,20 @@ every theme and density (ADR-061, *Also settled*).
 
 ## Step 15 — Close out
 
+> **Done 2026-12-16.** Items 2–5 (the docs) were written by the Tech Lead session, at the user's choice;
+> the code session ran item 1. Differences from the text below:
+> - **Item 1 passed in full,** following the new README's *How to run* as written: `pnpm check` (117 tests,
+>   `check:tokens` silent), `pnpm build` with no gallery code in `dist/`, and step 12's manual check under both
+>   `pnpm preview` (CSP present, no console message once signed in) and `pnpm dev`. Signed in with a
+>   same-origin `fetch` to `/auth/login` from the Swagger page; a local test account was registered for it.
+>   The one console error, signed out, is the guard's expected 401 on `/user/profile`.
+> - **The README gained two lines from that run:** `DB_PORT` when another Postgres holds 5432, and `pnpm dev`
+>   and `pnpm preview` sharing port 3000.
+> - **The build-log entry** lists the code commits from `git log` and what the scaffold left open.
+> - **Item 6:** the branch was already on GitHub, so what remains is the pull request, after asking.
+>   The `gh` CLI isn't installed on this machine.
+> - **Not checked:** a production build against a deployed origin; only localhost.
+
 1. **`pnpm check`, `pnpm build` and `pnpm preview`** all pass. The step 12 manual check passes again.
 2. **`collabotask-frontend/README.md`** gets five short sections, the way `collabotask-backend/README.md`
    is the backend's front page:

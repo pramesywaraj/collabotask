@@ -1,6 +1,6 @@
 # Handoff — after the design file: what comes next
 
-**Written:** 2026-12-10 · **Updated:** 2026-12-11 (step 4's open questions settled: ADR-061)
+**Written:** 2026-12-10 · **Updated:** 2026-12-16 (step 4, the scaffold, done; step 4a next)
 **Repo:** `collabotask`
 **Branch:** `feat/app-zone-scaffold`, made from `main` at `20b2f4f` (the merge of PR #17). Steps 3 and 4
 both happen on this branch: the token export is its first commit (`7096cba`), and the scaffold follows.
@@ -9,21 +9,21 @@ both happen on this branch: the token export is its first commit (`7096cba`), an
 
 The Penpot design file `Collabotask App` is finished: the second design review closed on 2026-12-10
 (ADR-052 to ADR-060). It has 301 tokens, the binding check is clean on all nine pages, and the file is
-left in Light + Fine. **No frontend code exists yet.** The backend is complete apart from the seven items
-in step 5.
+left in Light + Fine. **The app zone's scaffold is built** (step 4, 2026-12-16): `collabotask-frontend/`, no
+screens yet. The backend is complete apart from the seven items in step 5.
 
 | Step | What | Status |
 |---|---|---|
 | 1 | Cleanup | **Done** 2026-12-10 |
 | 2 | Merge the design branch | **Done** 2026-12-11: PR #17, merged into `main` |
 | 3 | Export the design tokens into the repo | **Done** 2026-12-11: `docs/architecture/tokens/`, `7096cba` |
-| 4 | Scaffold the app zone | **Next**. Questions settled 2026-12-11 (ADR-061); the plan is [`handoff-app-zone-scaffold.md`](handoff-app-zone-scaffold.md), approved 2026-12-12 |
-| 4a | CI: one GitHub Actions workflow for both halves | Own small branch, right after the scaffold merges |
+| 4 | Scaffold the app zone | **Done** 2026-12-16: [`handoff-app-zone-scaffold.md`](handoff-app-zone-scaffold.md), ADR-061/062, the [build log](../build-log.md) entry |
+| 4a | CI: one GitHub Actions workflow for both halves | **Next**: own small branch, right after the scaffold merges |
 | 4b | Playwright, the browser tests | With Login and Register, the first feature branch |
 | 5 | The seven backend items | Own branch, before the screens that need them |
 | 6 | `gofmt` on five backend files | Optional |
 
-The order was the user's call (2026-12-10): clean up, merge, export the tokens, scaffold. Step 4 is next.
+The order was the user's call (2026-12-10): clean up, merge, export the tokens, scaffold. Step 4a is next.
 
 **Working rules that apply throughout** (from memory and `CLAUDE.md`): plan non-trivial work and wait
 for approval before coding; never commit without being asked, and leave changes staged; commit messages
@@ -91,7 +91,11 @@ connection.
   (the `theme-*` and `density-*` sets, and `base` tokens that reference them). The rest come from Tailwind's
   steps. A script that generates the CSS from this JSON is optional: decide in step 4's plan.
 
-## 4. Scaffold the app zone
+## 4. Scaffold the app zone ✅ done 2026-12-16
+
+> Built in steps 0–15 of [`handoff-app-zone-scaffold.md`](handoff-app-zone-scaffold.md), on
+> `feat/app-zone-scaffold`. What it built, the commits and what it left open are in the
+> [build log](../build-log.md) › *App-zone scaffold*. The text below is kept as it was written.
 
 The Vite + React SPA comes first; the Astro landing page comes later. **Write a plan and wait for the
 user's approval before writing code.** The plan was approved on 2026-12-12.
@@ -185,7 +189,7 @@ From ADR-018's item 6 and the later ADRs:
 - ~~Decide about `.impeccable/`~~: kept, git-ignored (2026-12-11).
 - Poppins's `tnum`: checked 2026-12-11, absent in every build, hence `TabularNumber` (ADR-061 §4).
 
-## 4a. CI, right after the scaffold merges
+## 4a. CI, right after the scaffold merges · next
 
 Decided 2026-12-11, while settling step 4. The repo has no CI (no `.github/`). Add one GitHub Actions
 workflow on its own small branch once the scaffold is on `main`:
