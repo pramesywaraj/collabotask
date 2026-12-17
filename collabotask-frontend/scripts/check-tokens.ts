@@ -6,7 +6,7 @@
  * Silence and exit 0 means they match.
  * - docs/architecture/tokens/collabotask-tokens.json: the design file's tokens
  * - src/styles/tokens.css: the CSS variables (the code's copy)
- * - src/shared/identity-hues.ts: the eight board and person colours (the code's copy)
+ * - src/lib/identity-hues.ts: the eight board and person colours (the code's copy)
  *
  * What it checks:
  * 1. Every Light, Dark, Fine and Coarse token has a variable with the same value,
@@ -32,7 +32,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { IDENTITY_HUES } from "../src/shared/identity-hues.ts";
+import { IDENTITY_HUES } from "../src/lib/identity-hues.ts";
 
 // ---------------------------------------------------------------------------
 // What the code does on purpose, and the variables the export has no token for

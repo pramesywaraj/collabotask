@@ -1,6 +1,6 @@
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 import { chromeTransition, edgeLadderQuiet, focusRing } from "@/lib/styles";
-import { XIcon } from "@/shared/icons";
+import { XIcon } from "@/components/common/icons";
 
 // Only call plain toast("…"), never toast.error(…) and the like: those bring Sonner's own
 // icon back, and a toast has no icon and no hue (ADR-030 §3).

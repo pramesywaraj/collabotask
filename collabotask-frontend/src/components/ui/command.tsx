@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Command as CommandPrimitive } from "cmdk";
 import { cn } from "cn";
-import { MagnifyingGlassIcon } from "@/shared/icons";
+import { MagnifyingGlassIcon } from "@/components/common/icons";
 import { chromeTransition, focusRing, menuRow } from "@/lib/styles";
 
 // Only what ADR-041 §11 uses, the assignee list's filter: no dialog (the pickers are in the flow, not popovers, §17), groups, separators or shortcuts.

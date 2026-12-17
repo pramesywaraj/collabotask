@@ -464,4 +464,16 @@ Docs on the same branch: the token export (`7096cba`), ADR-061 (`8aea774`), the 
 - **The `ws://` origin in the CSP** is unproven until the WebSocket connects (step 13).
 - **The board route needs its own `ErrorBoundary`** (2.12) when it starts fetching; until then the workspace layout's catches its errors (step 12).
 
-**Next:** step 4a of [`handoff-after-design.md`](handoff/handoff-after-design.md), the CI workflow, on its own branch once the scaffold merges.
+**Next:** the folder structure (below), then step 4a, the CI workflow.
+
+## App-zone folder structure ✅ built 2026-12-17
+
+Settled in one grilling session and recorded as [ADR-063](architecture/adr/adr-063-the-app-zone-folder-structure.md), which narrows ADR-011's folder line, ADR-012's single WebSocket handler and ADR-061's `routes/`. Built on `refactor/frontend-structure`, before any screen.
+
+- **Four layers, imports only go down:** `app/` (router, guard, shell, index redirect) → `pages/` (page files only, grouped by feature: `auth/`, `workspace/`, `board/`, `card/`, `errors/`, `dev/`) → `features/` (never import each other) → `components/`, `hooks/`, `lib/`. `routes/` and `shared/` are gone.
+- **Moved so features need nothing from each other:** the signed-in user to `lib/session.ts` and `hooks/use-current-user.ts`; moving a card belongs to `board`. Each feature handles its own WebSocket frames through `wsStore.subscribe`.
+- **`components/ui/` is shadcn's alone**; ours go in folders by purpose (`common/` today). A feature folder is `api.ts`, `types.ts`, `schemas.ts`, `hooks/`, `components/`, each created with its first file; no barrel files.
+- **Kebab-case names, named exports, `@/` imports with no extension**, enforced by ESLint's built-in rules (one block per feature, generated from `src/features/`) and `pnpm check:names`.
+- `pnpm check` and both builds pass: 20 test files, 117 tests (the route test split into `app/guard.test.ts` and `app/index-redirect.test.ts`).
+
+**Next:** step 4a of [`handoff-after-design.md`](handoff/handoff-after-design.md), the CI workflow, on its own branch once this merges.

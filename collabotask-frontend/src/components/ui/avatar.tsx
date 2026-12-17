@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cn } from "cn";
 import { Avatar as AvatarPrimitive } from "radix-ui";
-import type { IdentityHue } from "@/shared/identity-hues";
+import type { IdentityHue } from "@/lib/identity-hues";
 
 // A person has either a hue (whole IDENTITY_HUES entry) or the neutral look (Muted, Unknown),
 // never both (ADR-025, ADR-031, ADR-052).

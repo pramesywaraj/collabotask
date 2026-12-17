@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { IDENTITY_HUES } from "@/shared/identity-hues";
+import { IDENTITY_HUES } from "@/lib/identity-hues";
 import { Avatar } from "./avatar";
 
 describe("Avatar", () => {

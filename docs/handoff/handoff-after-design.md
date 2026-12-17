@@ -1,6 +1,6 @@
 # Handoff — after the design file: what comes next
 
-**Written:** 2026-12-10 · **Updated:** 2026-12-16 (step 4, the scaffold, done; step 4a next)
+**Written:** 2026-12-10 · **Updated:** 2026-12-17 (step 4′, the folder structure, built; step 4a next)
 **Repo:** `collabotask`
 **Branch:** `feat/app-zone-scaffold`, made from `main` at `20b2f4f` (the merge of PR #17). Steps 3 and 4
 both happen on this branch: the token export is its first commit (`7096cba`), and the scaffold follows.
@@ -18,12 +18,13 @@ screens yet. The backend is complete apart from the seven items in step 5.
 | 2 | Merge the design branch | **Done** 2026-12-11: PR #17, merged into `main` |
 | 3 | Export the design tokens into the repo | **Done** 2026-12-11: `docs/architecture/tokens/`, `7096cba` |
 | 4 | Scaffold the app zone | **Done** 2026-12-16: [`handoff-app-zone-scaffold.md`](handoff-app-zone-scaffold.md), ADR-061/062, the [build log](../build-log.md) entry |
-| 4a | CI: one GitHub Actions workflow for both halves | **Next**: own small branch, right after the scaffold merges |
+| 4′ | The app zone's folder structure | **Built** 2026-12-17 on `refactor/frontend-structure`: [ADR-063](../architecture/adr/adr-063-the-app-zone-folder-structure.md), the [build log](../build-log.md) entry; merge before 4a |
+| 4a | CI: one GitHub Actions workflow for both halves | **Next**: own small branch, right after step 4′ merges |
 | 4b | Playwright, the browser tests | With Login and Register, the first feature branch |
 | 5 | The seven backend items | Own branch, before the screens that need them |
 | 6 | `gofmt` on five backend files | Optional |
 
-The order was the user's call (2026-12-10): clean up, merge, export the tokens, scaffold. Step 4a is next.
+The order was the user's call (2026-12-10): clean up, merge, export the tokens, scaffold. The user added step 4′, the folder structure, on 2026-12-17. Step 4a is next.
 
 **Working rules that apply throughout** (from memory and `CLAUDE.md`): plan non-trivial work and wait
 for approval before coding; never commit without being asked, and leave changes staged; commit messages
