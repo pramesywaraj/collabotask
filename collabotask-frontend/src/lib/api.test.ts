@@ -1,9 +1,9 @@
 import type { AxiosError } from "axios";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { api } from "@/lib/api.ts";
-import { useUiStore } from "@/lib/uiStore.ts";
-import { answer, seen } from "@/test/adapter.ts";
+import { api } from "@/lib/api";
+import { useUiStore } from "@/lib/ui-store";
+import { answer, seen } from "@/test/adapter";
 
 beforeEach(() => {
   localStorage.clear();

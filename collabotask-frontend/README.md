@@ -48,12 +48,13 @@ There is no sign-in screen yet. To sign in, call `POST /auth/login` in the backe
 pnpm dev               # dev server on :3000
 pnpm build             # type-check, then the production build in dist/
 pnpm preview           # serve dist/ on :3000
-pnpm check             # all of: typecheck, lint, format:check, check:tokens, test
+pnpm check             # all of: typecheck, lint, format:check, check:tokens, check:names, test
 pnpm typecheck         # tsc, no output
 pnpm lint              # ESLint (typescript-eslint, react-hooks, jsx-a11y)
 pnpm format            # Prettier, writing
 pnpm format:check      # Prettier, checking only
 pnpm check:tokens      # the code's tokens against the design file's export (below)
+pnpm check:names       # fails on a capital letter in any file or folder name under src/
 pnpm test              # Vitest, once
 pnpm test:watch        # Vitest, watching
 pnpm build:gallery     # a production build that keeps the gallery; never deploy it
@@ -87,7 +88,7 @@ The code's copy is written by hand, not generated:
 - `src/styles/tokens.css`: only the values that change with theme or density become CSS variables
   (`:root` for Light and Fine, `.dark`, `:root[data-density="coarse"]`), plus the `@theme inline` block
   that hands them to Tailwind. Everything else uses Tailwind's own steps (ADR-051 §8).
-- `src/shared/identity-hues.ts`: the eight board and person hues.
+- `src/lib/identity-hues.ts`: the eight board and person hues.
 
 `pnpm check:tokens` (`scripts/check-tokens.ts`) proofreads that copy against the export. It prints one
 line per difference and exits 1; silence means they match. It also fails on a variable no token explains,
@@ -97,9 +98,20 @@ and on a deliberate difference the code no longer follows. Deliberate difference
 **When the design file changes:** export the tokens again over the JSON file, run `pnpm check:tokens`, and
 fix `tokens.css` or `identity-hues.ts` until it is silent.
 
+## Where code goes
+
+Four layers, and imports only go down: `app/` (the router, the guard, the shell) → `pages/` (one file per
+screen, grouped by feature) → `features/` (building blocks that never import each other) → shared code
+(`components/`, `hooks/`, `lib/`). `components/ui/` is shadcn's alone; our parts go in folders named for
+their purpose, such as `components/common/`. Names are kebab-case, exports are named, and imports start
+with `@/` (or `./` for a file in the same folder) with no extension. ESLint and `pnpm check:names` refuse
+anything else. The full tree is in
+[`frontend-architecture.md`](../docs/architecture/frontend-architecture.md) › *Folder structure*; the
+reasons are in [ADR-063](../docs/architecture/adr/adr-063-the-app-zone-folder-structure.md).
+
 ## The gallery
 
-`http://localhost:3000/dev/components`, in `pnpm dev` only (`src/routes/dev.components.tsx`). Every
+`http://localhost:3000/dev/components`, in `pnpm dev` only (`src/pages/dev/component-gallery.tsx`). Every
 restyled part in every variant and state, beside the colour swatches, with switches for Light / Dark and
 Fine / Coarse / Pointer at the top. It follows the order of the design file's _Components_ page, so the two
 can be compared side by side.

@@ -6,8 +6,8 @@ import {
   type CustomComponents,
   type DayButton,
 } from "react-day-picker";
-import IconButton from "@/shared/components/IconButton";
-import { CaretLeftIcon, CaretRightIcon } from "@/shared/icons";
+import { IconButton } from "@/components/common/icon-button";
+import { CaretLeftIcon, CaretRightIcon } from "@/components/common/icons";
 import { chromeTransition, edgeLadderQuiet, focusRing } from "@/lib/styles";
 import { weekStart } from "@/lib/week-start";
 

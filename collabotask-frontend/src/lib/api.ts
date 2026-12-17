@@ -1,6 +1,6 @@
 import axios from "axios";
 
-import { useUiStore } from "@/lib/uiStore.ts";
+import { useUiStore } from "@/lib/ui-store";
 
 // The backend's response envelope (http_response.go). data and error are omitempty there.
 export type ApiEnvelope<T> = {

@@ -1,8 +1,8 @@
 import * as React from "react";
 import { cn } from "cn";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import IconButton from "@/shared/components/IconButton";
-import { XIcon } from "@/shared/icons";
+import { IconButton } from "@/components/common/icon-button";
+import { XIcon } from "@/components/common/icons";
 import { dialogSurface, scrimOverlay } from "@/lib/styles";
 
 function Dialog({

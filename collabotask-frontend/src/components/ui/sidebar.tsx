@@ -2,9 +2,9 @@ import * as React from "react";
 import { cn } from "cn";
 import { Slot } from "radix-ui";
 
-import IconButton from "@/shared/components/IconButton";
-import useMediaQuery from "@/shared/hooks/useMediaQuery";
-import { SidebarSimpleIcon } from "@/shared/icons";
+import { IconButton } from "@/components/common/icon-button";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import { SidebarSimpleIcon } from "@/components/common/icons";
 import {
   chromeTransition,
   edgeLadderQuiet,

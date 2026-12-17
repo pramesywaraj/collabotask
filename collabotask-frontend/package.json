@@ -15,7 +15,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check:tokens": "node scripts/check-tokens.ts",
-    "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm check:tokens && pnpm test"
+    "check:names": "! find src -name '*[[:upper:]]*' -not -name .DS_Store | grep .",
+    "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm check:tokens && pnpm check:names && pnpm test"
   },
   "dependencies": {
     "@fontsource/poppins": "^5.3.1",
