@@ -1,6 +1,6 @@
 # ADR-061: The App-Zone Scaffold — Router Mode, Versions, Tokens, Digits, Density and the CSP
 
-- **Status:** Accepted (2026-12-11). Settled in a planning session before any frontend code was written. **§7's WebSocket address corrected on 2026-12-15:** the backend serves it at `/ws`, outside `/api/v1`; see the note in §7.
+- **Status:** Accepted (2026-12-11). Settled in a planning session before any frontend code was written. **§7's WebSocket address corrected on 2026-12-15:** the backend serves it at `/ws`, outside `/api/v1`; see the note in §7. **§1's `routes/` folder superseded by [ADR-063](adr-063-the-app-zone-folder-structure.md) §2** (2026-12-17): route modules become `app/` and `pages/`.
 - **Date:** 2026-12-11
 - **Scope:** how the app zone (`collabotask-frontend/`, a React + Vite SPA, [ADR-011](adr-011-frontend-framework.md)) is set up. It **supersedes or narrows** these, and nothing else in them:
   - [ADR-011](adr-011-frontend-framework.md)'s *Supporting decisions*, the router line: `clientLoader` becomes `loader`, in React Router's data mode (§1)

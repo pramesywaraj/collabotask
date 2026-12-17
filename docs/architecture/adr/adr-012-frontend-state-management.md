@@ -1,6 +1,6 @@
 # ADR-012: Frontend State Management — TanStack Query + Zustand
 
-- **Status:** Accepted
+- **Status:** Accepted. **Routing every frame in the WS store's one event handler superseded by [ADR-063](adr-063-the-app-zone-folder-structure.md) §5** (2026-12-17): the store delivers frames and each feature applies its own; the pure `applyEvent` functions stand.
 - **Date:** 2026-07-25
 - **Scope:** How client-side state is managed in the React + Vite SPA (app zone). Covers the three-category state split, tool selection, state ownership boundaries, the WS-patches-cache pattern, and the optimistic drag-and-drop flow. Full frontend architecture: `docs/architecture/frontend-architecture.md`. Depends on ADR-011 (Vite SPA decision), ADR-008 (httpOnly cookie — affects auth state model), ADR-009 (WebSocket design — defines the event contract the frontend must handle).
 

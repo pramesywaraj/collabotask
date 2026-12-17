@@ -38,37 +38,42 @@ No authenticated SSR in Phase 1 — the httpOnly `__Host-token` cookie is host-o
 
 ## Folder structure
 
+Settled in [ADR-063](adr/adr-063-the-app-zone-folder-structure.md) (2026-12-17). Four layers, and imports only go down: `app/` → `pages/` → `features/` → shared code (`components/`, `hooks/`, `lib/`). **Features never import each other**; a page puts two together. File and folder names are kebab-case, exports are named, import paths start with `@/` (or `./` for a file in the same folder) and carry no extension. ESLint and `pnpm check` enforce all of it.
+
 ```
 src/
-  features/
-    workspace/
-      components/        ← WorkspaceCard, MemberList, InviteForm
-      hooks/             ← useWorkspaces, useWorkspaceDetail
-      api.ts             ← fetchWorkspaces, inviteMember, ...
-    board/
-      components/        ← BoardCard, BoardSettings, KanbanView
-      hooks/             ← useBoards, useKanban
-      api.ts
-    card/
-      components/        ← CardDetail, CardForm (modal content)
-      hooks/             ← useCard, useMoveCard
-      api.ts
-    auth/
-      components/        ← redirect logic only (login/register live in routes/)
-      hooks/             ← useCurrentUser
-  shared/
-    components/          ← Button, Modal, Avatar, Toast, Spinner (shadcn/ui wrappers), Logo, IconButton, TabularNumber
-    identity-hues.ts     ← the eight hues × five tones × two themes (ADR-052, ADR-053)
-    hooks/               ← useDebounce, useClickOutside
-  routes/                ← one module per route, named as in the route tree below; each exports its component, and a loader where it has one
-  router.tsx             ← createBrowserRouter: the route tree, each route `lazy` (data mode, ADR-061 §1)
-  styles/
-    tokens.css           ← ADR-017 §9 and its extensions: :root, .dark, [data-density="coarse"] (ADR-061 §3, §5)
+  main.tsx               ← entry; sets data-density before the first render
+  app/
+    router.tsx           ← createBrowserRouter: the route tree, each route `lazy` (data mode, ADR-061 §1)
+    guard.tsx            ← layout: the sign-in check, the WS connect, the session-ended screen
+    shell.tsx            ← layout: the sidebar + <Outlet/>
+    index-redirect.tsx   ← / → the remembered workspace
+  pages/                 ← page files only, each exporting Component (and loader); grouped by the feature that owns most of it
+    auth/                ← login.tsx, register.tsx
+    workspace/           ← workspace-list.tsx (2.3), workspace-boards.tsx (2.4)
+    board/               ← board.tsx
+    card/                ← card-detail.tsx
+    errors/              ← not-found.tsx
+    dev/                 ← component-gallery.tsx
+  features/              ← each created with its first file; a file becomes a folder past ~150 lines
+    auth/                ← signing in and out: api.ts (login, register, logout), hooks/, components/ (the forms), schemas.ts
+    workspace/           ← api.ts, types.ts, hooks/ (useWorkspaces…), components/ (WorkspaceTile, MemberList, InviteForm)
+    board/               ← everything on the board's surface: columns, card tiles, dragging (useMoveCard), use-board-events.ts
+    card/                ← the card's detail: api.ts, hooks/ (useCard), components/ (CardDetail, CardForm)
+  components/
+    ui/                  ← shadcn's parts only (its CLI writes here)
+    common/              ← ours: icon-button, logo, board-mark, tabular-number, icons.ts
+                            (more folders by purpose as they arrive: forms/, …)
+  hooks/                 ← use-current-user.ts, use-media-query.ts
   lib/
     api.ts               ← axios instance (base URL, credentials, CSRF interceptor, 401 → session-ended flag)
-    queryClient.ts       ← TanStack Query client (stale times, retry config)
-    wsStore.ts           ← Zustand: WS connection + room management + presence
-    uiStore.ts           ← Zustand: modals, drag state, toasts
+    query-client.ts      ← TanStack Query client (stale times, retry config)
+    session.ts           ← User, fetchProfile, profileQuery: the signed-in user, app-wide
+    ws-store.ts          ← Zustand: WS connection + rooms + presence + subscribe(); features apply their own frames
+    ui-store.ts          ← Zustand: modals, drag state, toasts
+    identity-hues.ts     ← the eight hues × five tones × two themes (ADR-052, ADR-053)
+  styles/
+    tokens.css           ← ADR-017 §9 and its extensions: :root, .dark, [data-density="coarse"] (ADR-061 §3, §5)
 ```
 
 ---
@@ -98,7 +103,7 @@ Settled in [ADR-061](adr/adr-061-the-app-zone-scaffold.md) (2026-12-11), before 
 
 [ADR-049](adr/adr-049-the-logo.md) settles the logo. The source files are in `brand/` at the repository's root.
 
-- **`shared/components/Logo.tsx`** draws the mark as an **inline SVG**, not an `<img>`, so its fills can read `--logo-still` and `--logo-moving` and follow Dark. The mark is `aria-hidden`. **The name is real text**, Poppins 600 in `--logo-name`, so a screen reader reads *CollaboTask*. It takes a `size`:
+- **`components/common/logo.tsx`** draws the mark as an **inline SVG**, not an `<img>`, so its fills can read `--logo-still` and `--logo-moving` and follow Dark. The mark is `aria-hidden`. **The name is real text**, Poppins 600 in `--logo-name`, so a screen reader reads *CollaboTask*. It takes a `size`:
   - **32 with a 20px name**: 2.3's app bar, and above the Sign in and Register forms
   - **28 with a 17.5px name, at both densities**: the sidebar's top row, where it sits beside the toggle
   - the gap is 8 in both (`gap-2`, the design file's `spacing.icon-gap`)
@@ -111,15 +116,15 @@ Settled in [ADR-061](adr/adr-061-the-app-zone-scaffold.md) (2026-12-11), before 
   <link rel="manifest" href="/manifest.webmanifest">
   ```
   The manifest lists `icon-192.png` and `icon-512.png` (`"purpose": "any"`), and `icon-512.png` again with `"purpose": "maskable"`.
-- **`shared/components/BoardMark.tsx`** ([ADR-053](adr/adr-053-the-board-in-its-colour.md) §2) is the logo's straight mark, three `<rect>`s, in a board's `.mark` tone. It takes a hue and a size: 16 in the sidebar's rows and on 2.3's workspace tiles, 20 in the board's bar and on board tiles. It is `aria-hidden`. It replaces the sidebar's square, the tile's rail and the strip under the bar.
+- **`components/common/board-mark.tsx`** ([ADR-053](adr/adr-053-the-board-in-its-colour.md) §2) is the logo's straight mark, three `<rect>`s, in a board's `.mark` tone. It takes a hue and a size: 16 in the sidebar's rows and on 2.3's workspace tiles, 20 in the board's bar and on board tiles. It is `aria-hidden`. It replaces the sidebar's square, the tile's rail and the strip under the bar.
 - **The state drawings** ([ADR-055](adr/adr-055-the-state-drawings-and-their-shape.md)) are nine React components made from `brand/illustrations/states/*.svg` once `shapes.py --write` has added each one's shape. Each is an inline SVG, 288 × 192, with two paths: the shape in `var(--illustration-shape)`, then the drawing in `var(--illustration-drawing)` with `fill-rule="evenodd"`. `aria-hidden`, because the title under it says the same. They are not `<img>`s, because both colours follow the theme. The sign-in drawings stay `<img>`s, light in both themes (ADR-050).
-- **`logo.svg`, `logo-dark.svg` and `logo-mono.svg`** have the name outlined, so they need no font. They are for places outside the app: the README, emails, a link preview. The app itself uses `Logo.tsx`.
+- **`logo.svg`, `logo-dark.svg` and `logo-mono.svg`** have the name outlined, so they need no font. They are for places outside the app: the README, emails, a link preview. The app itself uses `logo.tsx`.
 
 ## The sign-in screens: a split from 1024 up
 
 [ADR-050](adr/adr-050-login-and-register-split-screen.md) splits Login and Register.
 
-- **`login.tsx` and `register.tsx` render one shared layout.**
+- **`pages/auth/login.tsx` and `pages/auth/register.tsx` render one shared layout.**
   - From `lg` (1024) up it is a grid, `grid-template-columns: var(--auth-column) 1fr`.
   - The first column holds the form, centred as it is today. The second is an `<aside>` filled `var(--scene-side)`. It comes after the form in the page's order, so the keyboard and a screen reader reach the form first.
   - Below `lg` the `<aside>` is `hidden`, and the screen is the form alone.
@@ -139,29 +144,28 @@ Settled in [ADR-061](adr/adr-061-the-app-zone-scaffold.md) (2026-12-11), before 
 ## Route tree
 
 ```
-routes/
-  login.tsx                      → /login
-  register.tsx                   → /register
-  _authenticated.tsx             ← layout: auth check + WS connect
-    _index.tsx                   → /  — redirects to the remembered workspace, else /workspaces
-    workspaces._index.tsx        → /workspaces  (2.3 — no sidebar)
-    workspaces.$wsId.tsx         ← layout: the sidebar + <Outlet/>; remembers this workspace
-      workspaces.$wsId._index.tsx                   → /workspaces/:wsId  (2.4)
-      workspaces.$wsId.boards.$boardId.tsx          → /workspaces/:wsId/boards/:boardId
-      workspaces.$wsId.boards.$boardId.cards.$cardId.tsx  → card detail modal over board
-  not-found.tsx                  → *  (the 404, signed in or not — ADR-057 §9)
-  dev.components.tsx             → /dev/components  (the gallery; development only, left out of a normal build — ADR-061; kept by `pnpm build:gallery`)
+pages/auth/login.tsx                  → /login
+pages/auth/register.tsx               → /register
+app/guard.tsx                         ← layout: auth check + WS connect
+  app/index-redirect.tsx              → /  — redirects to the remembered workspace, else /workspaces
+  pages/workspace/workspace-list.tsx  → /workspaces  (2.3 — no sidebar)
+  app/shell.tsx                       ← layout: the sidebar + <Outlet/>; remembers this workspace
+    pages/workspace/workspace-boards.tsx  → /workspaces/:wsId  (2.4)
+    pages/board/board.tsx             → /workspaces/:wsId/boards/:boardId
+      pages/card/card-detail.tsx      → …/cards/:cardId — card detail modal over board
+pages/errors/not-found.tsx            → *  (the 404, signed in or not — ADR-057 §9)
+pages/dev/component-gallery.tsx       → /dev/components  (the gallery; development only, left out of a normal build — ADR-061; kept by `pnpm build:gallery`)
 ```
 
-**The route tree is wired in data mode** ([ADR-061](adr/adr-061-the-app-zone-scaffold.md) §1). The names above are one module per route, not a file convention a tool reads: `router.tsx` builds the same tree with `createBrowserRouter`, each route `lazy`, and the guard's data function is `loader`. `useParams` and `useLoaderData` are typed by hand.
+**The route tree is wired in data mode** ([ADR-061](adr/adr-061-the-app-zone-scaffold.md) §1). The files above are where each route's module lives (ADR-063 §2), not a convention a tool reads: `app/router.tsx` builds the tree with `createBrowserRouter`, each route `lazy`, and the guard's data function is `loader`. `useParams` and `useLoaderData` are typed by hand.
 
-**Two screens replace silent redirects** ([ADR-057](adr/adr-057-the-other-ux-fixes.md) §9). An address the app doesn't have renders `not-found.tsx`, the catch-all, outside `_authenticated`, so a typo before sign-in doesn't send you to *Sign in* first; its *Go to your workspaces* does that if needed. A workspace whose detail is refused (403 or 404) renders *This workspace can’t be opened.* as the workspace layout route's error element, in 2.3's frame with no sidebar, instead of redirecting. Both use the state stack and ADR-055's drawings. **2.4's tab is in the URL**: `?view=archived` selects *Archived*, so 2.12's *See archived boards* can link to it (ADR-057 §8).
+**Two screens replace silent redirects** ([ADR-057](adr/adr-057-the-other-ux-fixes.md) §9). An address the app doesn't have renders `not-found.tsx`, the catch-all, outside the guard, so a typo before sign-in doesn't send you to *Sign in* first; its *Go to your workspaces* does that if needed. A workspace whose detail is refused (403 or 404) renders *This workspace can’t be opened.* as the workspace layout route's error element, in 2.3's frame with no sidebar, instead of redirecting. Both use the state stack and ADR-055's drawings. **2.4's tab is in the URL**: `?view=archived` selects *Archived*, so 2.12's *See archived boards* can link to it (ADR-057 §8).
 
-**The sidebar's layout route** (`workspaces.$wsId.tsx`, [ADR-034](adr/adr-034-side-menu.md)) wraps 2.4 and the board, so the sidebar stays mounted as you move between them. When it opens, it writes the remembered workspace to `localStorage`, keyed by user id. 2.3 is `workspaces._index.tsx`, so it sits outside that layout and has no sidebar.
+**The sidebar's layout route** (`app/shell.tsx`, [ADR-034](adr/adr-034-side-menu.md)) wraps 2.4 and the board, so the sidebar stays mounted as you move between them. When it opens, it writes the remembered workspace to `localStorage`, keyed by user id. 2.3 is `pages/workspace/workspace-list.tsx`, so it sits outside that layout and has no sidebar.
 
-**The entry route** (`_index.tsx`, `/`) reads the remembered workspace and redirects there, or to `/workspaces` if there is none. Sign-in lands on `/`, unless it carries a `next` path from 2.13 (*axios instance*, below). `/workspaces` itself never redirects, so *All workspaces* always reaches 2.3. If the remembered workspace's detail is refused (403 or 404), the value is cleared and the app goes to `/workspaces`. After `removed_from_workspace` it is cleared too, if it names that workspace.
+**The entry route** (`app/index-redirect.tsx`, `/`) reads the remembered workspace and redirects there, or to `/workspaces` if there is none. Sign-in lands on `/`, unless it carries a `next` path from 2.13 (*axios instance*, below). `/workspaces` itself never redirects, so *All workspaces* always reaches 2.3. If the remembered workspace's detail is refused (403 or 404), the value is cleared and the app goes to `/workspaces`. After `removed_from_workspace` it is cleared too, if it names that workspace.
 
-The `_authenticated.tsx` layout route:
+The guard layout route (`app/guard.tsx`):
 1. Runs its `loader` on every navigation into the authenticated subtree.
 2. Calls `queryClient.ensureQueryData(['profile'])` — cache hit is instant; network only on a miss (`profileQuery` has `staleTime: Infinity`: no profile edit in Phase 1, and sign-in and logout clear the cache).
 3. On 401 → `throw redirect('/login')` (same-origin; login lives in the app zone).
@@ -215,7 +219,7 @@ client.interceptors.request.use(config => {
 })
 
 // Global 401 handler — mid-session expiry only.
-// Profile calls are excluded: _authenticated.tsx's loader owns first-load 401s
+// Profile calls are excluded: the guard's loader owns first-load 401s
 // so they go through React Router's redirect, not a hard navigation.
 // /auth/ calls are excluded too: a wrong password is a 401, and Login shows it itself.
 // It does not navigate: it raises a flag, and the authenticated layout shows 2.13 (ADR-038 §13).
@@ -233,9 +237,9 @@ client.interceptors.response.use(
 ```
 
 **Session expired, 2.13 ([ADR-038](adr/adr-038-board-states-group-d.md) §13).** Replaced 2026-11-23: the handler used to assign `window.location.href = '/login'`, which looked like a crash and lost the page you were on.
-- While `uiStore.sessionEnded` is set, `_authenticated.tsx` renders the 2.13 page in place of its outlet and closes the WebSocket. Nothing moves until the person presses *Sign in*.
+- While `uiStore.sessionEnded` is set, the guard renders the 2.13 page in place of its outlet and closes the WebSocket. Nothing moves until the person presses *Sign in*.
 - *Sign in* goes to `/login?next=<path>`, where `<path>` is the current `location.pathname + location.search`, URL-encoded.
-- After a successful sign-in, Login navigates to `next` **only if it is a same-site path**, through `safeNext` (`lib/safeNext.ts`): the value must start with `/`, and resolved with `new URL` against the page's origin it must keep that origin (2026-12-15: a text rule alone lets `/<tab>/evil.com` through, because browsers drop the tab). Anything else, including a value `new URL` can't parse, is ignored, and sign-in lands on `/` as before. This check stops an open redirect.
+- After a successful sign-in, Login navigates to `next` **only if it is a same-site path**, through `safeNext` (`lib/safe-next.ts`): the value must start with `/`, and resolved with `new URL` against the page's origin it must keep that origin (2026-12-15: a text rule alone lets `/<tab>/evil.com` through, because browsers drop the tab). Anything else, including a value `new URL` can't parse, is ignored, and sign-in lands on `/` as before. This check stops an open redirect.
 - First-load 401s are unchanged: the `loader` still throws `redirect('/login')`.
 - **A wrong password does not set the flag** (2026-12-15). The backend answers it with 401, so the handler skips `/auth/` calls; otherwise one typo on Login would open the app onto 2.13 after the right password.
 - **A successful sign-in clears the flag and the cache** (2026-12-15). Login calls `useUiStore.getState().setSessionEnded(false)` and `queryClient.clear()` before it navigates.
@@ -300,7 +304,7 @@ On a failure the dialog stays open with its button back at rest, and the error i
 
 ## WS event routing
 
-Every event arriving on the socket is routed in the Zustand WS store's event handler:
+**The WS store delivers; each feature applies** ([ADR-063](adr/adr-063-the-app-zone-folder-structure.md) §5). `lib/ws-store.ts` owns the socket, the rooms and presence, and offers `subscribe(fn)`, which returns an unsubscribe. A feature subscribes while its view is open, **before** joining the room, so no frame goes unheard: `features/board/hooks/use-board-events.ts` handles the frames below for the board, and `features/card` adds its own listener if the card dialog needs live updates. The store never imports a feature. Who handles what:
 
 ```
 CARD_CREATED / CARD_UPDATED / CARD_MOVED / CARD_DELETED
@@ -314,9 +318,9 @@ MEMBER_ADDED / MEMBER_REMOVED / OWNERSHIP_TRANSFERRED
       a socket that reconnects meanwhile is refused the archived room.)
 
 USER_JOINED / USER_LEFT / ACTIVE_USERS
-  → wsStore.presence update (Zustand only — no REST equivalent)
+  → wsStore.presence update, in the store itself (Zustand only — no REST equivalent)
 
-ACCESS_REVOKED
+ACCESS_REVOKED  (the board's listener)
   → queryClient.removeQueries(['kanban', boardId])
   → navigate to /workspaces/:wsId  (leave the board view)
      — or to /workspaces when reason is removed_from_workspace (ADR-030 §6)
@@ -338,10 +342,10 @@ Event applier functions (`applyCardMove`, `applyCardUpdate`, etc.) are **pure fu
 ## WebSocket lifecycle
 
 ```
-_authenticated mounts    → wsStore.connect()  → VITE_WS_URL (production: wss://api.collabotask.com/ws)
+Guard mounts             → wsStore.connect()  → VITE_WS_URL (production: wss://api.collabotask.com/ws)
                                                   (httpOnly cookie sent automatically)
-Board view mounts        → wsStore.joinBoard(boardId)   → server: JOIN_BOARD
-Board view unmounts      → wsStore.leaveBoard(boardId)  → server: LEAVE_BOARD
+Board view mounts        → subscribe(), then wsStore.joinBoard(boardId) → server: JOIN_BOARD
+Board view unmounts      → wsStore.leaveBoard(boardId), then unsubscribe → server: LEAVE_BOARD
 Connection drops         → wsStore reconnect: 0ms → 1s → 2s → 4s … max 30s
                            on reconnect: re-send JOIN_BOARD for all joinedRooms
                            board view: refetch ['kanban', boardId] to reconcile missed events
@@ -372,8 +376,8 @@ Work **outside-in**:
 1. `features/<name>/api.ts` — add the axios call(s)
 2. `features/<name>/hooks/` — add `useQuery` / `useMutation` with `queryKey`, optimistic `onMutate`, and rollback `onError`
 3. `features/<name>/components/` — build the UI, consuming the hook
-4. `routes/` — add or update the route module
-5. If the feature involves WS events: add the event case to `wsStore` event handler + the `applyEvent` pure function
+4. `pages/<feature>/` — add or update the page (`Component`, and `loader` where it has one), wire it `lazy` in `app/router.tsx`. A page puts features together; a feature never imports another
+5. If the feature involves WS events: write the `applyEvent` pure function in the feature, and handle the frame in the feature's own listener (`hooks/use-<feature>-events.ts`, subscribed through `wsStore.subscribe`)
 
 No new state primitives needed unless the data has no REST equivalent (presence-style push-only data).
 
