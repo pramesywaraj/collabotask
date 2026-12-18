@@ -492,4 +492,6 @@ Plan and decisions: [`handoff/handoff-ci-workflow.md`](handoff/handoff-ci-workfl
 
 **On GitHub (the user):** PR #20 green on both jobs; a ruleset on `main` (active, no bypass) requires `backend` and `frontend`, and blocks deletions and force pushes; the first run on `main` after the merge is green (backend about 3 minutes, frontend under 1).
 
+**Then, on `ci/path-filter` (2026-12-18):** decision 4 revisited. A first job, `changes` (`dorny/paths-filter@v4`), lets each part run on a PR only when its files change: `backend` on `collabotask-backend/**`, `frontend` on `collabotask-frontend/**` and `docs/architecture/tokens/**`, both on `.github/workflows/**`; a job with nothing to check reports *Skipped*, which counts as passing. Pushes to `main` always run both. The ruleset gains `changes` as a third required check. See the handoff's *Decision 4 revisited*.
+
 **Next:** step 4b, Playwright, with Login and Register.

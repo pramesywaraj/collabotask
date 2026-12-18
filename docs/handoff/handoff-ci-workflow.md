@@ -2,7 +2,8 @@
 
 **Written:** 2026-12-17 · **Updated:** 2026-12-18 · **Status:** **done.** Steps 1–6 built; steps 7–9 done
 by the user: PR #20 merged into `main` (`db06c64`), the ruleset on `main` requires `backend` and
-`frontend`, and the first run on `main` is green.
+`frontend`, and the first run on `main` is green. Decision 4 revisited on `ci/path-filter`: each part runs only when
+its files change (see *Decision 4 revisited*).
 **Branch:** `ci/github-actions`, off `main` (first commit `859251b`, *docs: mark step 4′ merged, step 4a next*)
 **Where it comes from:** [`handoff-after-design.md`](handoff-after-design.md) › step 4a, decided on
 2026-12-11: one GitHub Actions workflow for both halves, two jobs, no monorepo tool. Playwright joins it
@@ -374,8 +375,47 @@ Go's guidance is that `go generate` output is checked in, and the repo already c
 **Checked** on a throwaway clone with everything committed: the step passes; `go vet` and `go build`
 pass from git alone; after a `@Summary` edit the step fails, lists the three files and prints the fix.
 
+## Decision 4 revisited: each part runs only when its files change (2026-12-18)
+
+Built on `ci/path-filter`, after PR #21. Docs-only PRs were waiting about 3 minutes for Go tests on code
+they didn't touch. Decision 4 had ruled out path filters because a required check that never starts
+leaves the PR stuck on *Expected — waiting for status*. The way around it: the check does start, finds
+nothing to do and reports **Skipped**, which GitHub counts as passing
+([troubleshooting required status checks](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)).
+
+**Decided (the user, one question at a time):**
+
+| # | Question | Answer | Why |
+|---|---|---|---|
+| 4.1 | How to filter? | **A first job, `changes`, using `dorny/paths-filter@v4`; `changes` is a third required check.** | What most projects use; on a PR it reads the file list from GitHub, with no checkout and no git history. Required, because if `changes` fails, both jobs that wait on it are *skipped*, and skipped counts as passing. |
+| 4.2 | And on pushes to `main`? | **Both jobs always run; the filter is for PRs only.** | The run on `main` is the safety net, for two PRs that break each other and for a path the filter misses. Nobody waits for it, and it's free on a public repo. |
+| 4.3 | Which paths start each job? | **`backend`:** `collabotask-backend/**`, `.github/workflows/**`. **`frontend`:** `collabotask-frontend/**`, `docs/architecture/tokens/**`, `.github/workflows/**`. | Each job's own folder; `pnpm check:tokens` reads the tokens JSON (`scripts/check-tokens.ts`), the only file either side reads from outside its folder; a CI change must prove both jobs still work. |
+
+**What the new lines do:**
+
+- `changes:` — the new first job. It builds and tests nothing; it answers two yes/no questions:
+  did the backend change, did the frontend change.
+- `permissions: pull-requests: read` — the one thing `changes` may do: read the PR's list of changed
+  files. Set on the job, so it replaces the workflow's `contents: read` for this job only (it checks out
+  no code).
+- `outputs:` — hands the filter's two answers (`'true'` or `'false'`) to the other jobs.
+- `if: github.event_name == 'pull_request'` on the filter step — on a push to `main` the step is skipped,
+  so `changes` passes with empty answers.
+- `filters:` — the two path lists of 4.3. `**` means "anything below this folder". The comment on the
+  tokens line is the upkeep: when the frontend comes to read another file from outside its folder, add
+  that path here.
+- `needs: changes` on `backend` and `frontend` — wait for the answers before starting.
+- `if: github.event_name == 'push' || needs.changes.outputs.backend == 'true'` — run after a merge to
+  `main`, or when this part changed; otherwise **Skipped**. If `changes` failed, the job is skipped too,
+  and the red `changes` blocks the merge.
+
+**The user's steps:** open the PR (it edits `ci.yml`, so all three jobs run); once `changes` has run
+once, add it to the ruleset's required checks beside `backend` and `frontend`; merge. The next docs-only
+PR is the real test: both jobs **Skipped**, mergeable in about 10 seconds.
+
 ## Left out on purpose
 
-`workflow_dispatch` (decision 4), path filters (decision 4), Dependabot, a status badge in the README, a
+`workflow_dispatch` (decision 4), path filters at the workflow level (decision 4; see *Decision 4
+revisited* for the job-level ones), Dependabot, a status badge in the README, a
 `go mod tidy` drift check.
 Playwright joins this workflow in 4b.
