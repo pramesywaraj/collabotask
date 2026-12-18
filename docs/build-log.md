@@ -487,6 +487,7 @@ Plan and decisions: [`handoff/handoff-ci-workflow.md`](handoff/handoff-ci-workfl
 - **When it runs:** pull requests into `main`, and pushes to `main`. No path filters; a new push to a PR cancels its older run.
 - **The 64 `errcheck` findings:** `config_test.go` now uses `t.Setenv` (16 tests passing before and after). `.golangci.yml` gains the `std-error-handling` preset, `CloseNow` excluded by name, and `usetesting`. `golangci-lint` reports 0 issues.
 - **Also fixed:** Prettier on the app README (`pnpm check` was failing on it since PR #19).
+- **Found by the first CI run:** a fresh clone of the backend didn't build, because the generated Swagger package `docs/` was git-ignored. It is now committed (regenerated with swag v1.16.6, which adds the missing `/ws`), and a `backend` step fails when it's stale. See the handoff's *Found on the first CI run*.
 - **`gofmt` step 6** of the after-design handoff was already done in `8e14ff0`.
 
 **Not done yet, the user's:** push and open the PR (step 7), the ruleset on `main` requiring `backend` and `frontend` (step 8), merge (step 9).

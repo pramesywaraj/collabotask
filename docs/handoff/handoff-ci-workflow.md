@@ -349,6 +349,30 @@ This also refuses direct pushes to `main`, because a pushed commit hasn't passed
 
 Merge the CI PR. It's the first PR the rule applies to.
 
+## Found on the first CI run (2026-12-18)
+
+The PR's first run: `frontend` green; `backend` red at `go vet`:
+`cmd/api/main.go:22:2: package collabotask/docs is not in std`. **A fresh clone of the backend didn't
+build.** `cmd/api/main.go` imports the Swagger package that swaggo generates (`docs/docs.go`,
+`swagger.json`, `swagger.yaml`), and `collabotask-backend/.gitignore` ignored `docs/`, so it existed only
+on the Mac. The local checks above all ran in that folder, which is why they missed it. The local copy
+was also stale: it lacked the `/ws` endpoint.
+
+**Decided (the user, option A+):** commit the generated files, and have CI fail when they're stale.
+Go's guidance is that `go generate` output is checked in, and the repo already commits
+`internal/injection/wire_gen.go`.
+- `docs/` regenerated with `go run github.com/swaggo/swag/cmd/swag@v1.16.6 init -g cmd/api/main.go`
+  (the version in `go.mod`; the Mac's installed `swag` is v1.16.4), and un-ignored. The output is the
+  same on a second run.
+- A `backend` step, *Swagger docs are up to date*, after `gofmt`: regenerate, then fail if
+  `git status --porcelain -- docs/` shows any change, with the command to run.
+  `go run …/cmd/swag` without `@v1.16.6` fails (the CLI's own dependencies aren't in `go.sum`), so the
+  version is pinned in the workflow and the README, with a comment to keep it in step with `go.mod`.
+- The backend README's *Development* block gains the `swag init` line.
+
+**Checked** on a throwaway clone with everything committed: the step passes; `go vet` and `go build`
+pass from git alone; after a `@Summary` edit the step fails, lists the three files and prints the fix.
+
 ## Left out on purpose
 
 `workflow_dispatch` (decision 4), path filters (decision 4), Dependabot, a status badge in the README, a
