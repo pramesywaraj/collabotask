@@ -14,8 +14,31 @@ permissions:
   contents: read
 
 jobs:
-  # The ruleset on main requires these two job names: rename one and update the ruleset too.
+  # The ruleset on main requires these three job names: rename one and update the ruleset too.
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read # dorny/paths-filter reads the PR's list of changed files
+    outputs:
+      backend: ${{ steps.filter.outputs.backend }}
+      frontend: ${{ steps.filter.outputs.frontend }}
+    steps:
+      - id: filter
+        if: github.event_name == 'pull_request' # after a merge: no filtering, both jobs run
+        uses: dorny/paths-filter@v4
+        with:
+          filters: |
+            backend:
+              - 'collabotask-backend/**'
+              - '.github/workflows/**'
+            frontend:
+              - 'collabotask-frontend/**'
+              - 'docs/architecture/tokens/**' # pnpm check:tokens reads this; add any other outside path the frontend comes to read
+              - '.github/workflows/**'
+
   backend:
+    needs: changes
+    if: github.event_name == 'push' || needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -47,6 +70,8 @@ jobs:
         run: go test -race ./...
 
   frontend:
+    needs: changes
+    if: github.event_name == 'push' || needs.changes.outputs.frontend == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
