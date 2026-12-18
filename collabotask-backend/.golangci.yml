@@ -3,12 +3,19 @@ version: "2"
 linters:
   enable:
     - forbidigo
+    - usetesting
   settings:
+    errcheck:
+      exclude-functions:
+        # coder/websocket's best-effort close; its error is never actionable.
+        - (*github.com/coder/websocket.Conn).CloseNow
     forbidigo:
       forbid:
         - pattern: '\.pool\.(Query|QueryRow|Exec|Begin)'
           msg: "access pool directly only via base.exec(ctx) or base.tx(ctx, fn); see ADR-016"
   exclusions:
+    presets:
+      - std-error-handling
     rules:
       - path: internal/repository/postgres/base\.go
         linters:
