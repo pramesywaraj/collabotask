@@ -19,7 +19,7 @@ screens yet. The backend is complete apart from the seven items in step 5.
 | 3 | Export the design tokens into the repo | **Done** 2026-12-11: `docs/architecture/tokens/`, `7096cba` |
 | 4 | Scaffold the app zone | **Done** 2026-12-16: [`handoff-app-zone-scaffold.md`](handoff-app-zone-scaffold.md), ADR-061/062, the [build log](../build-log.md) entry |
 | 4′ | The app zone's folder structure | **Done** 2026-12-17: PR #19, merged into `main`; [ADR-063](../architecture/adr/adr-063-the-app-zone-folder-structure.md), the [build log](../build-log.md) entry |
-| 4a | CI: one GitHub Actions workflow for both halves | **Next**: own small branch off `main` |
+| 4a | CI: one GitHub Actions workflow for both halves | **Next**: plan in [`handoff-ci-workflow.md`](handoff-ci-workflow.md), branch `ci/github-actions` |
 | 4b | Playwright, the browser tests | With Login and Register, the first feature branch |
 | 5 | The seven backend items | Own branch, before the screens that need them |
 | 6 | `gofmt` on five backend files | Optional |
