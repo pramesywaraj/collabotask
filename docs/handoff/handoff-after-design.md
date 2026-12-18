@@ -1,6 +1,6 @@
 # Handoff — after the design file: what comes next
 
-**Written:** 2026-12-10 · **Updated:** 2026-12-18 (step 4a, the CI workflow, built; 4b next)
+**Written:** 2026-12-10 · **Updated:** 2026-12-18 (step 4a, the CI workflow, merged in PR #20; 4b next)
 **Repo:** `collabotask`
 **Branch:** `feat/app-zone-scaffold`, made from `main` at `20b2f4f` (the merge of PR #17). Steps 3 and 4
 both happen on this branch: the token export is its first commit (`7096cba`), and the scaffold follows.
@@ -19,7 +19,7 @@ screens yet. The backend is complete apart from the seven items in step 5.
 | 3 | Export the design tokens into the repo | **Done** 2026-12-11: `docs/architecture/tokens/`, `7096cba` |
 | 4 | Scaffold the app zone | **Done** 2026-12-16: [`handoff-app-zone-scaffold.md`](handoff-app-zone-scaffold.md), ADR-061/062, the [build log](../build-log.md) entry |
 | 4′ | The app zone's folder structure | **Done** 2026-12-17: PR #19, merged into `main`; [ADR-063](../architecture/adr/adr-063-the-app-zone-folder-structure.md), the [build log](../build-log.md) entry |
-| 4a | CI: one GitHub Actions workflow for both halves | **Done** 2026-12-18 on `ci/github-actions`, awaiting push, PR and ruleset: [`handoff-ci-workflow.md`](handoff-ci-workflow.md), the [build log](../build-log.md) entry |
+| 4a | CI: one GitHub Actions workflow for both halves | **Done** 2026-12-18: PR #20, merged into `main`, with the ruleset requiring both checks; [`handoff-ci-workflow.md`](handoff-ci-workflow.md), the [build log](../build-log.md) entry |
 | 4b | Playwright, the browser tests | With Login and Register, the first feature branch |
 | 5 | The seven backend items | Own branch, before the screens that need them |
 | 6 | `gofmt` on five backend files | **Done** (`8e14ff0`) |

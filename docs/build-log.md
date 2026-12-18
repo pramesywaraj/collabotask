@@ -478,9 +478,9 @@ Settled in one grilling session and recorded as [ADR-063](architecture/adr/adr-0
 
 **Next:** step 4a of [`handoff-after-design.md`](handoff/handoff-after-design.md), the CI workflow, on its own branch once this merges.
 
-## CI workflow (step 4a) ✅ built 2026-12-18, awaiting push
+## CI workflow (step 4a) ✅ merged 2026-12-18 (PR #20)
 
-Plan and decisions: [`handoff/handoff-ci-workflow.md`](handoff/handoff-ci-workflow.md). Built on `ci/github-actions`. One workflow, `.github/workflows/ci.yml`, two jobs that run at the same time, no monorepo tool.
+Plan and decisions: [`handoff/handoff-ci-workflow.md`](handoff/handoff-ci-workflow.md). Built on `ci/github-actions`, merged as `db06c64`. One workflow, `.github/workflows/ci.yml`, two jobs that run at the same time, no monorepo tool.
 
 - **`backend`:** `gofmt`, `go vet`, `golangci-lint` v2.12.2 pinned, then `go test -race ./...` (the integration tests included: Docker is already on GitHub's machines). Go's version comes from `go.mod`.
 - **`frontend`:** `pnpm install --frozen-lockfile`, then `pnpm check`. Node comes from `.nvmrc`, pnpm from `packageManager`.
@@ -490,6 +490,6 @@ Plan and decisions: [`handoff/handoff-ci-workflow.md`](handoff/handoff-ci-workfl
 - **Found by the first CI run:** a fresh clone of the backend didn't build, because the generated Swagger package `docs/` was git-ignored. It is now committed (regenerated with swag v1.16.6, which adds the missing `/ws`), and a `backend` step fails when it's stale. See the handoff's *Found on the first CI run*.
 - **`gofmt` step 6** of the after-design handoff was already done in `8e14ff0`.
 
-**Not done yet, the user's:** push and open the PR (step 7), the ruleset on `main` requiring `backend` and `frontend` (step 8), merge (step 9).
+**On GitHub (the user):** PR #20 green on both jobs; a ruleset on `main` (active, no bypass) requires `backend` and `frontend`, and blocks deletions and force pushes; the first run on `main` after the merge is green (backend about 3 minutes, frontend under 1).
 
 **Next:** step 4b, Playwright, with Login and Register.
