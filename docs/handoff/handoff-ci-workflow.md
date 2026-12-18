@@ -1,7 +1,7 @@
 # Handoff — step 4a: the CI workflow
 
-**Written:** 2026-12-17 · **Updated:** 2026-12-18 (decision 3 settled) · **Status:** plan written, all
-five decisions settled, **waiting for the user's approval to start step 1**.
+**Written:** 2026-12-17 · **Updated:** 2026-12-18 (steps 1–6 built) · **Status:** **done** on the branch, all
+five decisions settled; steps 7–9 (push, PR, ruleset, merge) are the user's.
 **Branch:** `ci/github-actions`, off `main` (first commit `859251b`, *docs: mark step 4′ merged, step 4a next*)
 **Where it comes from:** [`handoff-after-design.md`](handoff-after-design.md) › step 4a, decided on
 2026-12-11: one GitHub Actions workflow for both halves, two jobs, no monorepo tool. Playwright joins it

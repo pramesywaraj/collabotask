@@ -1,6 +1,6 @@
 # Handoff — after the design file: what comes next
 
-**Written:** 2026-12-10 · **Updated:** 2026-12-17 (step 4′, the folder structure, merged in PR #19; step 4a next)
+**Written:** 2026-12-10 · **Updated:** 2026-12-18 (step 4a, the CI workflow, built; 4b next)
 **Repo:** `collabotask`
 **Branch:** `feat/app-zone-scaffold`, made from `main` at `20b2f4f` (the merge of PR #17). Steps 3 and 4
 both happen on this branch: the token export is its first commit (`7096cba`), and the scaffold follows.
@@ -19,12 +19,12 @@ screens yet. The backend is complete apart from the seven items in step 5.
 | 3 | Export the design tokens into the repo | **Done** 2026-12-11: `docs/architecture/tokens/`, `7096cba` |
 | 4 | Scaffold the app zone | **Done** 2026-12-16: [`handoff-app-zone-scaffold.md`](handoff-app-zone-scaffold.md), ADR-061/062, the [build log](../build-log.md) entry |
 | 4′ | The app zone's folder structure | **Done** 2026-12-17: PR #19, merged into `main`; [ADR-063](../architecture/adr/adr-063-the-app-zone-folder-structure.md), the [build log](../build-log.md) entry |
-| 4a | CI: one GitHub Actions workflow for both halves | **Next**: plan in [`handoff-ci-workflow.md`](handoff-ci-workflow.md), branch `ci/github-actions` |
+| 4a | CI: one GitHub Actions workflow for both halves | **Done** 2026-12-18 on `ci/github-actions`, awaiting push, PR and ruleset: [`handoff-ci-workflow.md`](handoff-ci-workflow.md), the [build log](../build-log.md) entry |
 | 4b | Playwright, the browser tests | With Login and Register, the first feature branch |
 | 5 | The seven backend items | Own branch, before the screens that need them |
-| 6 | `gofmt` on five backend files | Optional |
+| 6 | `gofmt` on five backend files | **Done** (`8e14ff0`) |
 
-The order was the user's call (2026-12-10): clean up, merge, export the tokens, scaffold. The user added step 4′, the folder structure, on 2026-12-17. Step 4a is next.
+The order was the user's call (2026-12-10): clean up, merge, export the tokens, scaffold. The user added step 4′, the folder structure, on 2026-12-17. Step 4a is done; 4b is next.
 
 **Working rules that apply throughout** (from memory and `CLAUDE.md`): plan non-trivial work and wait
 for approval before coding; never commit without being asked, and leave changes staged; commit messages
@@ -190,7 +190,7 @@ From ADR-018's item 6 and the later ADRs:
 - ~~Decide about `.impeccable/`~~: kept, git-ignored (2026-12-11).
 - Poppins's `tnum`: checked 2026-12-11, absent in every build, hence `TabularNumber` (ADR-061 §4).
 
-## 4a. CI, right after the scaffold merges · next
+## 4a. CI, right after the scaffold merges · done
 
 Decided 2026-12-11, while settling step 4. The repo has no CI (no `.github/`). Add one GitHub Actions
 workflow on its own small branch once the scaffold is on `main`:
@@ -229,9 +229,9 @@ table shows which ADR opened each.
 
 After item 3, add 2.12's third wording, *This board's workspace was deleted.*, to the design file.
 
-## 6. Optional, no rush
+## 6. `gofmt` on five backend files · done
 
-Five backend files fail `gofmt`. Use their own branch; nothing enforces formatting. See
+Fixed in `8e14ff0 chore: gofmt`; CI now enforces formatting. See
 `handoff-integrity-pass-findings.md` › #3.
 
 ---
