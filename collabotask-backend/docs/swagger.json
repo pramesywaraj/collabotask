@@ -1,0 +1,4114 @@
+{
+    "schemes": [
+        "http"
+    ],
+    "swagger": "2.0",
+    "info": {
+        "description": "HTTP API for Collabotask",
+        "title": "Collabotask API",
+        "contact": {},
+        "version": "0.1.0"
+    },
+    "host": "localhost:8080",
+    "basePath": "/api/v1",
+    "paths": {
+        "/auth/login": {
+            "post": {
+                "security": [
+                    {
+                        "CSRF": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Log in a user",
+                "parameters": [
+                    {
+                        "description": "Login credentials",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.LoginRequest"
+                        }
+                    },
+                    {
+                        "type": "string",
+                        "description": "CSRF protection header (any non-empty value)",
+                        "name": "X-CSRF-Protection",
+                        "in": "header",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.AuthLoginSuccessDoc"
+                        }
+                    },
+                    "400": {
+                        "description": "Validation error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure400ValidationDoc"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure401LoginDoc"
+                        }
+                    },
+                    "403": {
+                        "description": "Missing CSRF header",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure403ForbiddenDoc"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/logout": {
+            "post": {
+                "security": [
+                    {
+                        "CSRF": []
+                    }
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Log out the current user",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "CSRF protection header (any non-empty value)",
+                        "name": "X-CSRF-Protection",
+                        "in": "header",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.SuccessDoc"
+                        }
+                    },
+                    "403": {
+                        "description": "Missing CSRF header",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure403ForbiddenDoc"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/register": {
+            "post": {
+                "security": [
+                    {
+                        "CSRF": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Register a new user",
+                "parameters": [
+                    {
+                        "description": "Registration payload",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.RegisterRequest"
+                        }
+                    },
+                    {
+                        "type": "string",
+                        "description": "CSRF protection header (any non-empty value)",
+                        "name": "X-CSRF-Protection",
+                        "in": "header",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/response.AuthRegisterSuccessDoc"
+                        }
+                    },
+                    "400": {
+                        "description": "Validation error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure400BadRequestDoc"
+                        }
+                    },
+                    "403": {
+                        "description": "Missing CSRF header",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure403ForbiddenDoc"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure409ConflictDoc"
+                        }
+                    }
+                }
+            }
+        },
+        "/user/profile": {
+            "get": {
+                "security": [
+                    {
+                        "CSRF": []
+                    }
+                ],
+                "description": "Returns the authenticated user's profile. Requires a valid authentication cookie.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "user"
+                ],
+                "summary": "Get current user profile",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.UserProfileSuccessDoc"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized (missing/invalid token or user context)",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure401UnauthorizedDoc"
+                        }
+                    },
+                    "404": {
+                        "description": "User not found",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure404NotFoundDoc"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure500InternalDoc"
+                        }
+                    }
+                }
+            }
+        },
+        "/workspace": {
+            "get": {
+                "security": [
+                    {
+                        "CSRF": []
+                    }
+                ],
+                "description": "Returns all workspaces the user belongs to.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workspace"
+                ],
+                "summary": "Get workspace list for authenticated user",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.WorkspaceListSuccessDoc"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid authentication cookie",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure401UnauthorizedDoc"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure500InternalDoc"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "CSRF": []
+                    }
+                ],
+                "description": "Creates a workspace; returns 201 with workspace payload on success.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workspace"
+                ],
+                "summary": "Create a new workspace for the authenticated user",
+                "parameters": [
+                    {
+                        "description": "Create workspace payload",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.CreateWorkspaceRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/response.WorkspaceCreateSuccessDoc"
+                        }
+                    },
+                    "400": {
+                        "description": "Validation error (body or use case validation)",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure400ValidationDoc"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid authentication cookie",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure401UnauthorizedDoc"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure500InternalDoc"
+                        }
+                    }
+                }
+            }
+        },
+        "/workspace/{workspace_id}": {
+            "get": {
+                "security": [
+                    {
+                        "CSRF": []
+                    }
+                ],
+                "description": "Returns workspace metadata, current user role, and member list.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workspace"
+                ],
+                "summary": "Get workspace detail including members",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace UUID",
+                        "name": "workspace_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.WorkspaceDetailSuccessDoc"
+                        }
+                    },
+                    "400": {
+                        "description": "Validation error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure400ValidationDoc"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid authentication cookie",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure401UnauthorizedDoc"
+                        }
+                    },
+                    "403": {
+                        "description": "User not in workspace",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure403ForbiddenDoc"
+                        }
+                    },
+                    "404": {
+                        "description": "Workspace or user not found",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure404NotFoundDoc"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure500InternalDoc"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "CSRF": []
+                    }
+                ],
+                "description": "Hard delete; only the workspace owner may call this. DB cascades boards/columns/cards/members.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workspace"
+                ],
+                "summary": "Delete a workspace",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace UUID",
+                        "name": "workspace_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.SuccessNullDataDoc"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid workspace id",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure400BadRequestDoc"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid authentication cookie",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure401UnauthorizedDoc"
+                        }
+                    },
+                    "403": {
+                        "description": "Not the workspace owner",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure403ForbiddenDoc"
+                        }
+                    },
+                    "404": {
+                        "description": "Workspace not found",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure404NotFoundDoc"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure500InternalDoc"
+                        }
+                    }
+                }
+            }
+        },
+        "/workspace/{workspace_id}/board": {
+            "get": {
+                "security": [
+                    {
+                        "CSRF": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "board"
+                ],
+                "summary": "List boards in a workspace",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace UUID",
+                        "name": "workspace_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.BoardListInWorkspaceSuccessDoc"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid workspace id",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure400BadRequestDoc"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure401UnauthorizedDoc"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure403ForbiddenDoc"
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure404NotFoundDoc"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure500InternalDoc"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "CSRF": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "board"
+                ],
+                "summary": "Create a board in a workspace",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace UUID",
+                        "name": "workspace_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Board payload",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.CreateBoardRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/response.BoardCreateSuccessDoc"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid workspace id or validation error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure400ValidationDoc"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure401UnauthorizedDoc"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure403ForbiddenDoc"
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure404NotFoundDoc"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure409ConflictDoc"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure500InternalDoc"
+                        }
+                    }
+                }
+            }
+        },
+        "/workspace/{workspace_id}/board/{board_id}": {
+            "get": {
+                "security": [
+                    {
+                        "CSRF": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "board"
+                ],
+                "summary": "Get board detail",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace UUID",
+                        "name": "workspace_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Board UUID",
+                        "name": "board_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.BoardDetailSuccessDoc"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid or missing workspace/board id",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure400BadRequestDoc"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure401UnauthorizedDoc"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure403ForbiddenDoc"
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure404NotFoundDoc"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure500InternalDoc"
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "security": [
+                    {
+                        "CSRF": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "board"
+                ],
+                "summary": "Update board fields",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace UUID",
+                        "name": "workspace_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Board UUID",
+                        "name": "board_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Partial update",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.UpdateBoardRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.BoardUpdateSuccessDoc"
+                        }
+                    },
+                    "400": {
+                        "description": "Validation error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure400ValidationDoc"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure401UnauthorizedDoc"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure403ForbiddenDoc"
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure404NotFoundDoc"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure500InternalDoc"
+                        }
+                    }
+                }
+            }
+        },
+        "/workspace/{workspace_id}/board/{board_id}/archive": {
+            "post": {
+                "security": [
+                    {
+                        "CSRF": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "board"
+                ],
+                "summary": "Set board archived flag",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace UUID",
+                        "name": "workspace_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Board UUID",
+                        "name": "board_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Archived flag",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.SetArchivedBoardRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.BoardArchiveSuccessDoc"
+                        }
+                    },
+                    "400": {
+                        "description": "Validation error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure400ValidationDoc"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure401UnauthorizedDoc"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure403ForbiddenDoc"
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure404NotFoundDoc"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure500InternalDoc"
+                        }
+                    }
+                }
+            }
+        },
+        "/workspace/{workspace_id}/board/{board_id}/columns": {
+            "post": {
+                "security": [
+                    {
+                        "CSRF": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "column"
+                ],
+                "summary": "Create a column on a board",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace UUID",
+                        "name": "workspace_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Board UUID",
+                        "name": "board_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Column payload",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.CreateColumnRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/response.ColumnCreateSuccessDoc"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid board id or validation error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure400ValidationDoc"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure401UnauthorizedDoc"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure403ForbiddenDoc"
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure404NotFoundDoc"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure409ConflictDoc"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure500InternalDoc"
+                        }
+                    }
+                }
+            }
+        },
+        "/workspace/{workspace_id}/board/{board_id}/columns/{column_id}": {
+            "delete": {
+                "security": [
+                    {
+                        "CSRF": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "column"
+                ],
+                "summary": "Delete a column",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace UUID",
+                        "name": "workspace_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Board UUID",
+                        "name": "board_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Column UUID",
+                        "name": "column_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.ColumnDeleteSuccessDoc"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid board/column id",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure400BadRequestDoc"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure401UnauthorizedDoc"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure403ForbiddenDoc"
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure404NotFoundDoc"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure409ConflictDoc"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure500InternalDoc"
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "security": [
+                    {
+                        "CSRF": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "column"
+                ],
+                "summary": "Update a column",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace UUID",
+                        "name": "workspace_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Board UUID",
+                        "name": "board_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Column UUID",
+                        "name": "column_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Column payload",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.UpdateColumnRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.ColumnUpdateSuccessDoc"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid ids or validation error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure400ValidationDoc"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure401UnauthorizedDoc"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure403ForbiddenDoc"
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure404NotFoundDoc"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure409ConflictDoc"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure500InternalDoc"
+                        }
+                    }
+                }
+            }
+        },
+        "/workspace/{workspace_id}/board/{board_id}/columns/{column_id}/cards": {
+            "post": {
+                "security": [
+                    {
+                        "CSRF": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "card"
+                ],
+                "summary": "Create a card in a column",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace UUID",
+                        "name": "workspace_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Board UUID",
+                        "name": "board_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Column UUID",
+                        "name": "column_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Card payload",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.CreateCardRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/response.CardCreateSuccessDoc"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid board/column id or validation error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure400ValidationDoc"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure401UnauthorizedDoc"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure403ForbiddenDoc"
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure404NotFoundDoc"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure409ConflictDoc"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure500InternalDoc"
+                        }
+                    }
+                }
+            }
+        },
+        "/workspace/{workspace_id}/board/{board_id}/columns/{column_id}/cards/{card_id}": {
+            "delete": {
+                "security": [
+                    {
+                        "CSRF": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "card"
+                ],
+                "summary": "Delete a card",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace UUID",
+                        "name": "workspace_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Board UUID",
+                        "name": "board_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Column UUID",
+                        "name": "column_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Card UUID",
+                        "name": "card_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.CardDeleteSuccessDoc"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid board/column/card id",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure400BadRequestDoc"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure401UnauthorizedDoc"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure403ForbiddenDoc"
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure404NotFoundDoc"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure409ConflictDoc"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure500InternalDoc"
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "security": [
+                    {
+                        "CSRF": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "card"
+                ],
+                "summary": "Update a card",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace UUID",
+                        "name": "workspace_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Board UUID",
+                        "name": "board_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Column UUID",
+                        "name": "column_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Card UUID",
+                        "name": "card_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Partial update",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.UpdateCardRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.CardUpdateSuccessDoc"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid ids or validation error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure400ValidationDoc"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure401UnauthorizedDoc"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure403ForbiddenDoc"
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure404NotFoundDoc"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure409ConflictDoc"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure500InternalDoc"
+                        }
+                    }
+                }
+            }
+        },
+        "/workspace/{workspace_id}/board/{board_id}/columns/{column_id}/cards/{card_id}/move": {
+            "post": {
+                "security": [
+                    {
+                        "CSRF": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "card"
+                ],
+                "summary": "Move a card (column and/or position)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace UUID",
+                        "name": "workspace_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Board UUID",
+                        "name": "board_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Source column UUID",
+                        "name": "column_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Card UUID",
+                        "name": "card_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Target column and position",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.MoveCardRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.CardMoveSuccessDoc"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid ids or validation error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure400ValidationDoc"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure401UnauthorizedDoc"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure403ForbiddenDoc"
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure404NotFoundDoc"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure409ConflictDoc"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure500InternalDoc"
+                        }
+                    }
+                }
+            }
+        },
+        "/workspace/{workspace_id}/board/{board_id}/columns/{column_id}/position": {
+            "patch": {
+                "security": [
+                    {
+                        "CSRF": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "column"
+                ],
+                "summary": "Update column order/position",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace UUID",
+                        "name": "workspace_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Board UUID",
+                        "name": "board_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Column UUID",
+                        "name": "column_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "New position",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.UpdateColumnPosition"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.ColumnPositionSuccessDoc"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid ids or validation error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure400ValidationDoc"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure401UnauthorizedDoc"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure403ForbiddenDoc"
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure404NotFoundDoc"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure409ConflictDoc"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure500InternalDoc"
+                        }
+                    }
+                }
+            }
+        },
+        "/workspace/{workspace_id}/board/{board_id}/invite": {
+            "post": {
+                "security": [
+                    {
+                        "CSRF": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "board"
+                ],
+                "summary": "Invite workspace members to the board by user id",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace UUID",
+                        "name": "workspace_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Board UUID",
+                        "name": "board_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "User IDs to invite",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.InviteMemberBoardRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.BoardInviteMembersSuccessDoc"
+                        }
+                    },
+                    "400": {
+                        "description": "Validation error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure400ValidationDoc"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure401UnauthorizedDoc"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure403ForbiddenDoc"
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure404NotFoundDoc"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure409ConflictDoc"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure500InternalDoc"
+                        }
+                    }
+                }
+            }
+        },
+        "/workspace/{workspace_id}/board/{board_id}/invitees": {
+            "get": {
+                "security": [
+                    {
+                        "CSRF": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "board"
+                ],
+                "summary": "List workspace members eligible as board invitees",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace UUID",
+                        "name": "workspace_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Board UUID",
+                        "name": "board_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.BoardInviteesListSuccessDoc"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid or missing workspace/board id",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure400BadRequestDoc"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure401UnauthorizedDoc"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure403ForbiddenDoc"
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure404NotFoundDoc"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure500InternalDoc"
+                        }
+                    }
+                }
+            }
+        },
+        "/workspace/{workspace_id}/board/{board_id}/join": {
+            "post": {
+                "security": [
+                    {
+                        "CSRF": []
+                    }
+                ],
+                "description": "Admins may join any board; plain members may join WORKSPACE-visible boards only. Idempotent: re-joining returns 200 with joined=false.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "board"
+                ],
+                "summary": "Join the board (self-service)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace UUID",
+                        "name": "workspace_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Board UUID",
+                        "name": "board_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK (joined=true when newly added, false when already a member)",
+                        "schema": {
+                            "$ref": "#/definitions/response.BoardSelfJoinSuccessDoc"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid ids",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure400BadRequestDoc"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure401UnauthorizedDoc"
+                        }
+                    },
+                    "403": {
+                        "description": "Ineligible to join",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure403ForbiddenDoc"
+                        }
+                    },
+                    "404": {
+                        "description": "Board not found or hidden",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure404NotFoundDoc"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure500InternalDoc"
+                        }
+                    }
+                }
+            }
+        },
+        "/workspace/{workspace_id}/board/{board_id}/kanban": {
+            "get": {
+                "security": [
+                    {
+                        "CSRF": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "board"
+                ],
+                "summary": "Get board kanban (columns and cards)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace UUID",
+                        "name": "workspace_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Board UUID",
+                        "name": "board_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.BoardKanbanSuccessDoc"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid or missing workspace/board id",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure400BadRequestDoc"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure401UnauthorizedDoc"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure403ForbiddenDoc"
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure404NotFoundDoc"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure500InternalDoc"
+                        }
+                    }
+                }
+            }
+        },
+        "/workspace/{workspace_id}/board/{board_id}/leave": {
+            "post": {
+                "security": [
+                    {
+                        "CSRF": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "board"
+                ],
+                "summary": "Leave the board",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace UUID",
+                        "name": "workspace_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Board UUID",
+                        "name": "board_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.BoardLeaveSuccessDoc"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid ids",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure400BadRequestDoc"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure401UnauthorizedDoc"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden (e.g. owner cannot leave)",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure403ForbiddenDoc"
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure404NotFoundDoc"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure500InternalDoc"
+                        }
+                    }
+                }
+            }
+        },
+        "/workspace/{workspace_id}/board/{board_id}/member": {
+            "delete": {
+                "security": [
+                    {
+                        "CSRF": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "board"
+                ],
+                "summary": "Remove a member from the board",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace UUID",
+                        "name": "workspace_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Board UUID",
+                        "name": "board_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Member user id",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.RemoveMemberBoardRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.BoardRemoveMemberSuccessDoc"
+                        }
+                    },
+                    "400": {
+                        "description": "Validation error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure400ValidationDoc"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure401UnauthorizedDoc"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure403ForbiddenDoc"
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure404NotFoundDoc"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure500InternalDoc"
+                        }
+                    }
+                }
+            }
+        },
+        "/workspace/{workspace_id}/board/{board_id}/transfer-ownership": {
+            "post": {
+                "security": [
+                    {
+                        "CSRF": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "board"
+                ],
+                "summary": "Transfer board ownership to another board member",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace UUID",
+                        "name": "workspace_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Board UUID",
+                        "name": "board_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Target user id",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.TransferOwnershipRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.BoardTransferOwnershipSuccessDoc"
+                        }
+                    },
+                    "400": {
+                        "description": "Validation error or target not a board member",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure400ValidationDoc"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure401UnauthorizedDoc"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure403ForbiddenDoc"
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure404NotFoundDoc"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure500InternalDoc"
+                        }
+                    }
+                }
+            }
+        },
+        "/workspace/{workspace_id}/leave": {
+            "post": {
+                "security": [
+                    {
+                        "CSRF": []
+                    }
+                ],
+                "description": "Authenticated user leaves the workspace. Owner cannot leave; last admin cannot leave.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workspace"
+                ],
+                "summary": "Leave a workspace",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace UUID",
+                        "name": "workspace_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.SuccessNullDataDoc"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid workspace id",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure400BadRequestDoc"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid authentication cookie",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure401UnauthorizedDoc"
+                        }
+                    },
+                    "403": {
+                        "description": "Owner cannot leave",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure403ForbiddenDoc"
+                        }
+                    },
+                    "404": {
+                        "description": "Not a member",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure404NotFoundDoc"
+                        }
+                    },
+                    "409": {
+                        "description": "Last admin guard",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure409ConflictDoc"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure500InternalDoc"
+                        }
+                    }
+                }
+            }
+        },
+        "/workspace/{workspace_id}/member/invite": {
+            "post": {
+                "security": [
+                    {
+                        "CSRF": []
+                    }
+                ],
+                "description": "Requires workspace admin. Each email is processed independently; domain errors (NOT_FOUND, CONFLICT) are reported per-email in the results array, not as HTTP error codes. HTTP 200 is returned as long as the batch runs. Infrastructure errors or a non-admin requester still return 4xx/5xx.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workspace"
+                ],
+                "summary": "Invite users to a workspace by email",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace UUID",
+                        "name": "workspace_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Email list",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.InviteMemberRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK — per-email results in data array",
+                        "schema": {
+                            "$ref": "#/definitions/response.WorkspaceInviteSuccessDoc"
+                        }
+                    },
+                    "400": {
+                        "description": "Validation failed or invalid workspace id",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure400ValidationDoc"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid authentication cookie",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure401UnauthorizedDoc"
+                        }
+                    },
+                    "403": {
+                        "description": "Requester is not workspace admin",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure403ForbiddenDoc"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error (infra failure mid-batch)",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure500InternalDoc"
+                        }
+                    }
+                }
+            }
+        },
+        "/workspace/{workspace_id}/member/remove/{user_id}": {
+            "delete": {
+                "security": [
+                    {
+                        "CSRF": []
+                    }
+                ],
+                "description": "Requires admin or appropriate permission; cannot remove yourself (400).",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workspace"
+                ],
+                "summary": "Remove a member from a workspace",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace UUID",
+                        "name": "workspace_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Member user UUID to remove",
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.WorkspaceRemoveMemberSuccessDoc"
+                        }
+                    },
+                    "400": {
+                        "description": "Cannot remove yourself or validation error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure400ValidationDoc"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid authentication cookie",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure401UnauthorizedDoc"
+                        }
+                    },
+                    "403": {
+                        "description": "Not admin or user not in workspace",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure403ForbiddenDoc"
+                        }
+                    },
+                    "404": {
+                        "description": "Member not found",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure404NotFoundDoc"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure500InternalDoc"
+                        }
+                    }
+                }
+            }
+        },
+        "/workspace/{workspace_id}/member/{user_id}/role": {
+            "patch": {
+                "security": [
+                    {
+                        "CSRF": []
+                    }
+                ],
+                "description": "Requires workspace ADMIN. Idempotent: setting the existing role returns 200. Cannot demote owner or last admin.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workspace"
+                ],
+                "summary": "Promote or demote a workspace member's role",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace UUID",
+                        "name": "workspace_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Target member user UUID",
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "New role",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.SetMemberRoleRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK — updated member",
+                        "schema": {
+                            "$ref": "#/definitions/response.WorkspaceSetMemberRoleSuccessDoc"
+                        }
+                    },
+                    "400": {
+                        "description": "Validation error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure400ValidationDoc"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid authentication cookie",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure401UnauthorizedDoc"
+                        }
+                    },
+                    "403": {
+                        "description": "Not admin, demoting owner, or insufficient authority",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure403ForbiddenDoc"
+                        }
+                    },
+                    "404": {
+                        "description": "Target member not found",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure404NotFoundDoc"
+                        }
+                    },
+                    "409": {
+                        "description": "Last admin guard triggered",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure409ConflictDoc"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Failure500InternalDoc"
+                        }
+                    }
+                }
+            }
+        },
+        "/ws": {
+            "get": {
+                "description": "Upgrades the HTTP connection to WebSocket. Requires an authenticated httpOnly cookie. Origin is validated against the CORS allowlist (OriginPatterns). The CSRF header is not required for this GET — CSWSH defense is provided by OriginPatterns + SameSite=Lax.",
+                "tags": [
+                    "realtime"
+                ],
+                "summary": "Open a WebSocket connection",
+                "responses": {
+                    "101": {
+                        "description": "Switching Protocols",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "entity.BoardAccessStatus": {
+            "type": "string",
+            "enum": [
+                "JOINED",
+                "CAN_JOIN"
+            ],
+            "x-enum-varnames": [
+                "BoardJoined",
+                "BoardCanJoin"
+            ]
+        },
+        "entity.BoardRole": {
+            "type": "string",
+            "enum": [
+                "BOARD_OWNER",
+                "BOARD_MEMBER"
+            ],
+            "x-enum-varnames": [
+                "BoardRoleOwner",
+                "BoardRoleMember"
+            ]
+        },
+        "entity.BoardVisibility": {
+            "type": "string",
+            "enum": [
+                "WORKSPACE",
+                "PRIVATE"
+            ],
+            "x-enum-varnames": [
+                "BoardVisibilityWorkspace",
+                "BoardVisibilityPrivate"
+            ]
+        },
+        "entity.WorkspaceRole": {
+            "type": "string",
+            "enum": [
+                "ADMIN",
+                "MEMBER"
+            ],
+            "x-enum-varnames": [
+                "WorkspaceRoleAdmin",
+                "WorkspaceRoleMember"
+            ]
+        },
+        "request.CreateBoardRequest": {
+            "type": "object",
+            "required": [
+                "title"
+            ],
+            "properties": {
+                "background_color": {
+                    "type": "string",
+                    "maxLength": 8,
+                    "minLength": 4
+                },
+                "description": {
+                    "type": "string",
+                    "maxLength": 1000
+                },
+                "title": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "minLength": 3
+                },
+                "visibility": {
+                    "type": "string",
+                    "enum": [
+                        "PRIVATE",
+                        "WORKSPACE"
+                    ]
+                }
+            }
+        },
+        "request.CreateCardRequest": {
+            "type": "object",
+            "required": [
+                "title"
+            ],
+            "properties": {
+                "assigned_to": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "due_date": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "minLength": 1
+                }
+            }
+        },
+        "request.CreateColumnRequest": {
+            "type": "object",
+            "required": [
+                "title"
+            ],
+            "properties": {
+                "title": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "minLength": 1
+                }
+            }
+        },
+        "request.CreateWorkspaceRequest": {
+            "type": "object",
+            "required": [
+                "name"
+            ],
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "minLength": 2
+                }
+            }
+        },
+        "request.InviteMemberBoardRequest": {
+            "type": "object",
+            "required": [
+                "user_ids"
+            ],
+            "properties": {
+                "user_ids": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "request.InviteMemberRequest": {
+            "type": "object",
+            "required": [
+                "emails"
+            ],
+            "properties": {
+                "emails": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "request.LoginRequest": {
+            "type": "object",
+            "required": [
+                "email",
+                "password"
+            ],
+            "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "password": {
+                    "type": "string"
+                }
+            }
+        },
+        "request.MoveCardRequest": {
+            "type": "object",
+            "required": [
+                "to_column_id",
+                "to_position"
+            ],
+            "properties": {
+                "to_column_id": {
+                    "type": "string"
+                },
+                "to_position": {
+                    "description": "Pointer enforces presence (omitted or null → 400). Any finite float64 value\nis valid; the JSON decoder rejects NaN/±Inf before binding runs.",
+                    "type": "number"
+                }
+            }
+        },
+        "request.OptionalPatch-string": {
+            "type": "object",
+            "properties": {
+                "present": {
+                    "type": "boolean"
+                },
+                "value": {
+                    "type": "string"
+                }
+            }
+        },
+        "request.OptionalPatch-time_Time": {
+            "type": "object",
+            "properties": {
+                "present": {
+                    "type": "boolean"
+                },
+                "value": {
+                    "type": "string"
+                }
+            }
+        },
+        "request.OptionalPatch-uuid_UUID": {
+            "type": "object",
+            "properties": {
+                "present": {
+                    "type": "boolean"
+                },
+                "value": {
+                    "type": "string"
+                }
+            }
+        },
+        "request.RegisterRequest": {
+            "type": "object",
+            "required": [
+                "email",
+                "name",
+                "password"
+            ],
+            "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "minLength": 1
+                },
+                "password": {
+                    "type": "string",
+                    "minLength": 8
+                }
+            }
+        },
+        "request.RemoveMemberBoardRequest": {
+            "type": "object",
+            "required": [
+                "user_id"
+            ],
+            "properties": {
+                "user_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "request.SetArchivedBoardRequest": {
+            "type": "object",
+            "required": [
+                "is_archived"
+            ],
+            "properties": {
+                "is_archived": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "request.SetMemberRoleRequest": {
+            "type": "object",
+            "required": [
+                "role"
+            ],
+            "properties": {
+                "role": {
+                    "type": "string",
+                    "enum": [
+                        "ADMIN",
+                        "MEMBER"
+                    ]
+                }
+            }
+        },
+        "request.TransferOwnershipRequest": {
+            "type": "object",
+            "required": [
+                "to_user_id"
+            ],
+            "properties": {
+                "to_user_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "request.UpdateBoardRequest": {
+            "type": "object",
+            "properties": {
+                "background_color": {
+                    "type": "string",
+                    "maxLength": 8,
+                    "minLength": 4
+                },
+                "description": {
+                    "$ref": "#/definitions/request.OptionalPatch-string"
+                },
+                "title": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "minLength": 3
+                },
+                "visibility": {
+                    "type": "string",
+                    "enum": [
+                        "PRIVATE",
+                        "WORKSPACE"
+                    ]
+                }
+            }
+        },
+        "request.UpdateCardRequest": {
+            "type": "object",
+            "properties": {
+                "assigned_to": {
+                    "$ref": "#/definitions/request.OptionalPatch-uuid_UUID"
+                },
+                "description": {
+                    "$ref": "#/definitions/request.OptionalPatch-string"
+                },
+                "due_date": {
+                    "$ref": "#/definitions/request.OptionalPatch-time_Time"
+                },
+                "title": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "minLength": 1
+                }
+            }
+        },
+        "request.UpdateColumnPosition": {
+            "type": "object",
+            "required": [
+                "position"
+            ],
+            "properties": {
+                "position": {
+                    "description": "Pointer enforces presence (omitted or null → 400). Any finite float64 value\nis valid; the JSON decoder rejects NaN/±Inf before binding runs.",
+                    "type": "number"
+                }
+            }
+        },
+        "request.UpdateColumnRequest": {
+            "type": "object",
+            "required": [
+                "title"
+            ],
+            "properties": {
+                "title": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "minLength": 1
+                }
+            }
+        },
+        "response.AssignedToResponse": {
+            "type": "object",
+            "properties": {
+                "avatar_url": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "response.AuthLoginSuccessDoc": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/response.AuthResponse"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Successfully logged in"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 200
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "response.AuthRegisterSuccessDoc": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/response.AuthResponse"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "User registered successfully"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 201
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "response.AuthResponse": {
+            "type": "object",
+            "properties": {
+                "user": {
+                    "$ref": "#/definitions/response.UserResponse"
+                }
+            }
+        },
+        "response.BoardArchiveSuccessDoc": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/response.BoardResponse"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Board archived status changed"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 200
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "response.BoardCreateSuccessDoc": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/response.BoardResponse"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Board created successfully"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 201
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "response.BoardDetailResponse": {
+            "type": "object",
+            "properties": {
+                "access_status": {
+                    "$ref": "#/definitions/entity.BoardAccessStatus"
+                },
+                "background_color": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "created_by": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "is_archived": {
+                    "type": "boolean"
+                },
+                "members": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/response.BoardMemberResponse"
+                    }
+                },
+                "title": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "user_role": {
+                    "$ref": "#/definitions/entity.BoardRole"
+                },
+                "visibility": {
+                    "$ref": "#/definitions/entity.BoardVisibility"
+                },
+                "workspace_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "response.BoardDetailSuccessDoc": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/response.BoardDetailResponse"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Board detail fetched successfully"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 200
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "response.BoardInviteMembersSuccessDoc": {
+            "type": "object",
+            "properties": {
+                "data": {},
+                "message": {
+                    "type": "string",
+                    "example": "Members have been invited to the board"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 200
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "response.BoardInviteeResponse": {
+            "type": "object",
+            "properties": {
+                "avatar_url": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "is_board_member": {
+                    "type": "boolean"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "string"
+                },
+                "workspace_role": {
+                    "$ref": "#/definitions/entity.WorkspaceRole"
+                }
+            }
+        },
+        "response.BoardInviteesListSuccessDoc": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/response.BoardInviteeResponse"
+                    }
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Workspace invitees for board fetched successfully"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 200
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "response.BoardKanbanResponse": {
+            "type": "object",
+            "properties": {
+                "columns": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/response.ColumnWithCardsResponse"
+                    }
+                }
+            }
+        },
+        "response.BoardKanbanSuccessDoc": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/response.BoardKanbanResponse"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Board kanban fetched successfully"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 200
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "response.BoardLeaveSuccessDoc": {
+            "type": "object",
+            "properties": {
+                "data": {},
+                "message": {
+                    "type": "string",
+                    "example": "Successfully left the board"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 200
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "response.BoardListInWorkspaceSuccessDoc": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/response.BoardWithMetaResponse"
+                    }
+                },
+                "message": {
+                    "type": "string",
+                    "example": "List boards in workspace fetched successfully"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 200
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "response.BoardMemberResponse": {
+            "type": "object",
+            "properties": {
+                "avatar_url": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "joined_at": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "role": {
+                    "$ref": "#/definitions/entity.BoardRole"
+                }
+            }
+        },
+        "response.BoardRemoveMemberSuccessDoc": {
+            "type": "object",
+            "properties": {
+                "data": {},
+                "message": {
+                    "type": "string",
+                    "example": "Member has been removed from the board"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 200
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "response.BoardResponse": {
+            "type": "object",
+            "properties": {
+                "background_color": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "created_by": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "is_archived": {
+                    "type": "boolean"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "visibility": {
+                    "$ref": "#/definitions/entity.BoardVisibility"
+                },
+                "workspace_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "response.BoardSelfJoinResponse": {
+            "type": "object",
+            "properties": {
+                "joined": {
+                    "type": "boolean"
+                },
+                "message": {
+                    "type": "string"
+                }
+            }
+        },
+        "response.BoardSelfJoinSuccessDoc": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/response.BoardSelfJoinResponse"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Successfully joined the board"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 200
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "response.BoardTransferOwnershipSuccessDoc": {
+            "type": "object",
+            "properties": {
+                "data": {},
+                "message": {
+                    "type": "string",
+                    "example": "Board ownership transferred"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 200
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "response.BoardUpdateSuccessDoc": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/response.BoardResponse"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Board successfully updated"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 200
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "response.BoardWithMetaResponse": {
+            "type": "object",
+            "properties": {
+                "access_status": {
+                    "$ref": "#/definitions/entity.BoardAccessStatus"
+                },
+                "background_color": {
+                    "type": "string"
+                },
+                "card_count": {
+                    "type": "integer"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "created_by": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "is_archived": {
+                    "type": "boolean"
+                },
+                "member_count": {
+                    "type": "integer"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "user_role": {
+                    "$ref": "#/definitions/entity.BoardRole"
+                },
+                "visibility": {
+                    "$ref": "#/definitions/entity.BoardVisibility"
+                },
+                "workspace_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "response.CardCreateSuccessDoc": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/response.CardResponse"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Card created successfully"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 201
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "response.CardDeleteSuccessDoc": {
+            "type": "object",
+            "properties": {
+                "data": {},
+                "message": {
+                    "type": "string",
+                    "example": "Card deleted successfully"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 200
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "response.CardMoveSuccessDoc": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/response.CardResponse"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Card position updated successfully"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 200
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "response.CardResponse": {
+            "type": "object",
+            "properties": {
+                "assigned_to": {
+                    "$ref": "#/definitions/response.AssignedToResponse"
+                },
+                "column_id": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "created_by": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "due_date": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "position": {
+                    "type": "number"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                }
+            }
+        },
+        "response.CardUpdateSuccessDoc": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/response.CardResponse"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Card updated successfully"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 200
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "response.ColumnCreateSuccessDoc": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/response.ColumnResponse"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Column created successfully"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 201
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "response.ColumnDeleteSuccessDoc": {
+            "type": "object",
+            "properties": {
+                "data": {},
+                "message": {
+                    "type": "string",
+                    "example": "Column deleted successfully"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 200
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "response.ColumnPositionSuccessDoc": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/response.ColumnResponse"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Column position updated successfully"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 200
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "response.ColumnResponse": {
+            "type": "object",
+            "properties": {
+                "board_id": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "position": {
+                    "type": "number"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                }
+            }
+        },
+        "response.ColumnUpdateSuccessDoc": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/response.ColumnResponse"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Column updated successfully"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 200
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "response.ColumnWithCardsResponse": {
+            "type": "object",
+            "properties": {
+                "board_id": {
+                    "type": "string"
+                },
+                "cards": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/response.CardResponse"
+                    }
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "position": {
+                    "type": "number"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                }
+            }
+        },
+        "response.Failure400BadRequestDoc": {
+            "type": "object",
+            "properties": {
+                "error": {
+                    "type": "object",
+                    "properties": {
+                        "code": {
+                            "type": "string",
+                            "example": "VALIDATION_ERROR"
+                        },
+                        "message": {
+                            "type": "string",
+                            "example": "Invalid something id"
+                        }
+                    }
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Invalid something id"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 400
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": false
+                }
+            }
+        },
+        "response.Failure400ValidationDoc": {
+            "type": "object",
+            "properties": {
+                "error": {
+                    "type": "object",
+                    "properties": {
+                        "code": {
+                            "type": "string",
+                            "example": "VALIDATION_ERROR"
+                        },
+                        "details": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "example": [
+                                "email must be a valid email address",
+                                "password must be at least 8 characters"
+                            ]
+                        },
+                        "message": {
+                            "type": "string",
+                            "example": "Request validation failed"
+                        }
+                    }
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Validation failed"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 400
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": false
+                }
+            }
+        },
+        "response.Failure401LoginDoc": {
+            "type": "object",
+            "properties": {
+                "error": {
+                    "type": "object",
+                    "properties": {
+                        "code": {
+                            "type": "string",
+                            "example": "UNAUTHORIZED"
+                        },
+                        "message": {
+                            "type": "string",
+                            "example": "invalid email or password"
+                        }
+                    }
+                },
+                "message": {
+                    "type": "string",
+                    "example": "invalid email or password"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 401
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": false
+                }
+            }
+        },
+        "response.Failure401UnauthorizedDoc": {
+            "type": "object",
+            "properties": {
+                "error": {
+                    "type": "object",
+                    "properties": {
+                        "code": {
+                            "type": "string",
+                            "example": "UNAUTHORIZED"
+                        },
+                        "message": {
+                            "type": "string",
+                            "example": "Invalid or expired token"
+                        }
+                    }
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Invalid or expired token"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 401
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": false
+                }
+            }
+        },
+        "response.Failure403ForbiddenDoc": {
+            "type": "object",
+            "properties": {
+                "error": {
+                    "type": "object",
+                    "properties": {
+                        "code": {
+                            "type": "string",
+                            "example": "FORBIDDEN"
+                        },
+                        "message": {
+                            "type": "string",
+                            "example": "user not in something"
+                        }
+                    }
+                },
+                "message": {
+                    "type": "string",
+                    "example": "user not in something"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 403
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": false
+                }
+            }
+        },
+        "response.Failure404NotFoundDoc": {
+            "type": "object",
+            "properties": {
+                "error": {
+                    "type": "object",
+                    "properties": {
+                        "code": {
+                            "type": "string",
+                            "example": "NOT_FOUND"
+                        },
+                        "message": {
+                            "type": "string",
+                            "example": "something not found"
+                        }
+                    }
+                },
+                "message": {
+                    "type": "string",
+                    "example": "something not found"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 404
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": false
+                }
+            }
+        },
+        "response.Failure409ConflictDoc": {
+            "type": "object",
+            "properties": {
+                "error": {
+                    "type": "object",
+                    "properties": {
+                        "code": {
+                            "type": "string",
+                            "example": "CONFLICT"
+                        },
+                        "message": {
+                            "type": "string",
+                            "example": "user already in something"
+                        }
+                    }
+                },
+                "message": {
+                    "type": "string",
+                    "example": "user already in something"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 409
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": false
+                }
+            }
+        },
+        "response.Failure500InternalDoc": {
+            "type": "object",
+            "properties": {
+                "error": {
+                    "type": "object",
+                    "properties": {
+                        "code": {
+                            "type": "string",
+                            "example": "INTERNAL_ERROR"
+                        },
+                        "message": {
+                            "type": "string",
+                            "example": "Internal server error"
+                        }
+                    }
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Internal server error"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 500
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": false
+                }
+            }
+        },
+        "response.SuccessDoc": {
+            "type": "object",
+            "properties": {
+                "data": {},
+                "message": {
+                    "type": "string",
+                    "example": "OK"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 200
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "response.SuccessNullDataDoc": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "description": "*struct{} makes swag render data:null (an empty struct renders {})",
+                    "type": "object"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "OK"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 200
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "response.UserProfileSuccessDoc": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/response.UserResponse"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Profile retrieved successfully"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 200
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "response.UserResponse": {
+            "type": "object",
+            "properties": {
+                "avatar_url": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "system_role": {
+                    "type": "string"
+                }
+            }
+        },
+        "response.WorkspaceCreateSuccessDoc": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/response.WorkspaceResponse"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Workspace created successfully"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 201
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "response.WorkspaceDetailResponse": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "members": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/response.WorkspaceMemberResponse"
+                    }
+                },
+                "name": {
+                    "type": "string"
+                },
+                "owner_id": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "user_role": {
+                    "$ref": "#/definitions/entity.WorkspaceRole"
+                }
+            }
+        },
+        "response.WorkspaceDetailSuccessDoc": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/response.WorkspaceDetailResponse"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Workspace detail successfully fetched"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 200
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "response.WorkspaceInviteSuccessDoc": {
+            "type": "object",
+            "properties": {
+                "data": {},
+                "message": {
+                    "type": "string",
+                    "example": "Invitations sent"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 200
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "response.WorkspaceListSuccessDoc": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/response.WorkspaceWithMetaResponse"
+                    }
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Workspace retrieved successfully"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 200
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "response.WorkspaceMemberResponse": {
+            "type": "object",
+            "properties": {
+                "avatar_url": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "joined_at": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "role": {
+                    "$ref": "#/definitions/entity.WorkspaceRole"
+                }
+            }
+        },
+        "response.WorkspaceRemoveMemberSuccessDoc": {
+            "type": "object",
+            "properties": {
+                "data": {},
+                "message": {
+                    "type": "string",
+                    "example": "Member removed successfully"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 200
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "response.WorkspaceResponse": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "owner_id": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                }
+            }
+        },
+        "response.WorkspaceSetMemberRoleSuccessDoc": {
+            "type": "object",
+            "properties": {
+                "data": {},
+                "message": {
+                    "type": "string",
+                    "example": "Member role updated successfully"
+                },
+                "status_code": {
+                    "type": "integer",
+                    "example": 200
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "response.WorkspaceWithMetaResponse": {
+            "type": "object",
+            "properties": {
+                "board_count": {
+                    "type": "integer"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "member_count": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "owner_id": {
+                    "type": "string"
+                },
+                "role": {
+                    "$ref": "#/definitions/entity.WorkspaceRole"
+                },
+                "updated_at": {
+                    "type": "string"
+                }
+            }
+        }
+    },
+    "securityDefinitions": {
+        "CSRF": {
+            "description": "Required on all state-changing requests (POST/PUT/PATCH/DELETE). Set to any non-empty value (e.g. \"1\"). Authentication is via httpOnly cookie set by POST /auth/login.",
+            "type": "apiKey",
+            "name": "X-CSRF-Protection",
+            "in": "header"
+        }
+    }
+}

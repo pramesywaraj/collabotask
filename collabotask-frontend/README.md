@@ -106,7 +106,7 @@ screen, grouped by feature) → `features/` (building blocks that never import e
 their purpose, such as `components/common/`. Names are kebab-case, exports are named, and imports start
 with `@/` (or `./` for a file in the same folder) with no extension. ESLint and `pnpm check:names` refuse
 anything else. The full tree is in
-[`frontend-architecture.md`](../docs/architecture/frontend-architecture.md) › *Folder structure*; the
+[`frontend-architecture.md`](../docs/architecture/frontend-architecture.md) › _Folder structure_; the
 reasons are in [ADR-063](../docs/architecture/adr/adr-063-the-app-zone-folder-structure.md).
 
 ## The gallery

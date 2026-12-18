@@ -1,0 +1,2747 @@
+basePath: /api/v1
+definitions:
+  entity.BoardAccessStatus:
+    enum:
+    - JOINED
+    - CAN_JOIN
+    type: string
+    x-enum-varnames:
+    - BoardJoined
+    - BoardCanJoin
+  entity.BoardRole:
+    enum:
+    - BOARD_OWNER
+    - BOARD_MEMBER
+    type: string
+    x-enum-varnames:
+    - BoardRoleOwner
+    - BoardRoleMember
+  entity.BoardVisibility:
+    enum:
+    - WORKSPACE
+    - PRIVATE
+    type: string
+    x-enum-varnames:
+    - BoardVisibilityWorkspace
+    - BoardVisibilityPrivate
+  entity.WorkspaceRole:
+    enum:
+    - ADMIN
+    - MEMBER
+    type: string
+    x-enum-varnames:
+    - WorkspaceRoleAdmin
+    - WorkspaceRoleMember
+  request.CreateBoardRequest:
+    properties:
+      background_color:
+        maxLength: 8
+        minLength: 4
+        type: string
+      description:
+        maxLength: 1000
+        type: string
+      title:
+        maxLength: 255
+        minLength: 3
+        type: string
+      visibility:
+        enum:
+        - PRIVATE
+        - WORKSPACE
+        type: string
+    required:
+    - title
+    type: object
+  request.CreateCardRequest:
+    properties:
+      assigned_to:
+        type: string
+      description:
+        type: string
+      due_date:
+        type: string
+      title:
+        maxLength: 500
+        minLength: 1
+        type: string
+    required:
+    - title
+    type: object
+  request.CreateColumnRequest:
+    properties:
+      title:
+        maxLength: 255
+        minLength: 1
+        type: string
+    required:
+    - title
+    type: object
+  request.CreateWorkspaceRequest:
+    properties:
+      description:
+        type: string
+      name:
+        maxLength: 255
+        minLength: 2
+        type: string
+    required:
+    - name
+    type: object
+  request.InviteMemberBoardRequest:
+    properties:
+      user_ids:
+        items:
+          type: string
+        minItems: 1
+        type: array
+    required:
+    - user_ids
+    type: object
+  request.InviteMemberRequest:
+    properties:
+      emails:
+        items:
+          type: string
+        minItems: 1
+        type: array
+    required:
+    - emails
+    type: object
+  request.LoginRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  request.MoveCardRequest:
+    properties:
+      to_column_id:
+        type: string
+      to_position:
+        description: |-
+          Pointer enforces presence (omitted or null → 400). Any finite float64 value
+          is valid; the JSON decoder rejects NaN/±Inf before binding runs.
+        type: number
+    required:
+    - to_column_id
+    - to_position
+    type: object
+  request.OptionalPatch-string:
+    properties:
+      present:
+        type: boolean
+      value:
+        type: string
+    type: object
+  request.OptionalPatch-time_Time:
+    properties:
+      present:
+        type: boolean
+      value:
+        type: string
+    type: object
+  request.OptionalPatch-uuid_UUID:
+    properties:
+      present:
+        type: boolean
+      value:
+        type: string
+    type: object
+  request.RegisterRequest:
+    properties:
+      email:
+        type: string
+      name:
+        maxLength: 255
+        minLength: 1
+        type: string
+      password:
+        minLength: 8
+        type: string
+    required:
+    - email
+    - name
+    - password
+    type: object
+  request.RemoveMemberBoardRequest:
+    properties:
+      user_id:
+        type: string
+    required:
+    - user_id
+    type: object
+  request.SetArchivedBoardRequest:
+    properties:
+      is_archived:
+        type: boolean
+    required:
+    - is_archived
+    type: object
+  request.SetMemberRoleRequest:
+    properties:
+      role:
+        enum:
+        - ADMIN
+        - MEMBER
+        type: string
+    required:
+    - role
+    type: object
+  request.TransferOwnershipRequest:
+    properties:
+      to_user_id:
+        type: string
+    required:
+    - to_user_id
+    type: object
+  request.UpdateBoardRequest:
+    properties:
+      background_color:
+        maxLength: 8
+        minLength: 4
+        type: string
+      description:
+        $ref: '#/definitions/request.OptionalPatch-string'
+      title:
+        maxLength: 255
+        minLength: 3
+        type: string
+      visibility:
+        enum:
+        - PRIVATE
+        - WORKSPACE
+        type: string
+    type: object
+  request.UpdateCardRequest:
+    properties:
+      assigned_to:
+        $ref: '#/definitions/request.OptionalPatch-uuid_UUID'
+      description:
+        $ref: '#/definitions/request.OptionalPatch-string'
+      due_date:
+        $ref: '#/definitions/request.OptionalPatch-time_Time'
+      title:
+        maxLength: 500
+        minLength: 1
+        type: string
+    type: object
+  request.UpdateColumnPosition:
+    properties:
+      position:
+        description: |-
+          Pointer enforces presence (omitted or null → 400). Any finite float64 value
+          is valid; the JSON decoder rejects NaN/±Inf before binding runs.
+        type: number
+    required:
+    - position
+    type: object
+  request.UpdateColumnRequest:
+    properties:
+      title:
+        maxLength: 255
+        minLength: 1
+        type: string
+    required:
+    - title
+    type: object
+  response.AssignedToResponse:
+    properties:
+      avatar_url:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  response.AuthLoginSuccessDoc:
+    properties:
+      data:
+        $ref: '#/definitions/response.AuthResponse'
+      message:
+        example: Successfully logged in
+        type: string
+      status_code:
+        example: 200
+        type: integer
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.AuthRegisterSuccessDoc:
+    properties:
+      data:
+        $ref: '#/definitions/response.AuthResponse'
+      message:
+        example: User registered successfully
+        type: string
+      status_code:
+        example: 201
+        type: integer
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.AuthResponse:
+    properties:
+      user:
+        $ref: '#/definitions/response.UserResponse'
+    type: object
+  response.BoardArchiveSuccessDoc:
+    properties:
+      data:
+        $ref: '#/definitions/response.BoardResponse'
+      message:
+        example: Board archived status changed
+        type: string
+      status_code:
+        example: 200
+        type: integer
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.BoardCreateSuccessDoc:
+    properties:
+      data:
+        $ref: '#/definitions/response.BoardResponse'
+      message:
+        example: Board created successfully
+        type: string
+      status_code:
+        example: 201
+        type: integer
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.BoardDetailResponse:
+    properties:
+      access_status:
+        $ref: '#/definitions/entity.BoardAccessStatus'
+      background_color:
+        type: string
+      created_at:
+        type: string
+      created_by:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      is_archived:
+        type: boolean
+      members:
+        items:
+          $ref: '#/definitions/response.BoardMemberResponse'
+        type: array
+      title:
+        type: string
+      updated_at:
+        type: string
+      user_role:
+        $ref: '#/definitions/entity.BoardRole'
+      visibility:
+        $ref: '#/definitions/entity.BoardVisibility'
+      workspace_id:
+        type: string
+    type: object
+  response.BoardDetailSuccessDoc:
+    properties:
+      data:
+        $ref: '#/definitions/response.BoardDetailResponse'
+      message:
+        example: Board detail fetched successfully
+        type: string
+      status_code:
+        example: 200
+        type: integer
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.BoardInviteMembersSuccessDoc:
+    properties:
+      data: {}
+      message:
+        example: Members have been invited to the board
+        type: string
+      status_code:
+        example: 200
+        type: integer
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.BoardInviteeResponse:
+    properties:
+      avatar_url:
+        type: string
+      email:
+        type: string
+      is_board_member:
+        type: boolean
+      name:
+        type: string
+      user_id:
+        type: string
+      workspace_role:
+        $ref: '#/definitions/entity.WorkspaceRole'
+    type: object
+  response.BoardInviteesListSuccessDoc:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/response.BoardInviteeResponse'
+        type: array
+      message:
+        example: Workspace invitees for board fetched successfully
+        type: string
+      status_code:
+        example: 200
+        type: integer
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.BoardKanbanResponse:
+    properties:
+      columns:
+        items:
+          $ref: '#/definitions/response.ColumnWithCardsResponse'
+        type: array
+    type: object
+  response.BoardKanbanSuccessDoc:
+    properties:
+      data:
+        $ref: '#/definitions/response.BoardKanbanResponse'
+      message:
+        example: Board kanban fetched successfully
+        type: string
+      status_code:
+        example: 200
+        type: integer
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.BoardLeaveSuccessDoc:
+    properties:
+      data: {}
+      message:
+        example: Successfully left the board
+        type: string
+      status_code:
+        example: 200
+        type: integer
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.BoardListInWorkspaceSuccessDoc:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/response.BoardWithMetaResponse'
+        type: array
+      message:
+        example: List boards in workspace fetched successfully
+        type: string
+      status_code:
+        example: 200
+        type: integer
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.BoardMemberResponse:
+    properties:
+      avatar_url:
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      joined_at:
+        type: string
+      name:
+        type: string
+      role:
+        $ref: '#/definitions/entity.BoardRole'
+    type: object
+  response.BoardRemoveMemberSuccessDoc:
+    properties:
+      data: {}
+      message:
+        example: Member has been removed from the board
+        type: string
+      status_code:
+        example: 200
+        type: integer
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.BoardResponse:
+    properties:
+      background_color:
+        type: string
+      created_at:
+        type: string
+      created_by:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      is_archived:
+        type: boolean
+      title:
+        type: string
+      updated_at:
+        type: string
+      visibility:
+        $ref: '#/definitions/entity.BoardVisibility'
+      workspace_id:
+        type: string
+    type: object
+  response.BoardSelfJoinResponse:
+    properties:
+      joined:
+        type: boolean
+      message:
+        type: string
+    type: object
+  response.BoardSelfJoinSuccessDoc:
+    properties:
+      data:
+        $ref: '#/definitions/response.BoardSelfJoinResponse'
+      message:
+        example: Successfully joined the board
+        type: string
+      status_code:
+        example: 200
+        type: integer
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.BoardTransferOwnershipSuccessDoc:
+    properties:
+      data: {}
+      message:
+        example: Board ownership transferred
+        type: string
+      status_code:
+        example: 200
+        type: integer
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.BoardUpdateSuccessDoc:
+    properties:
+      data:
+        $ref: '#/definitions/response.BoardResponse'
+      message:
+        example: Board successfully updated
+        type: string
+      status_code:
+        example: 200
+        type: integer
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.BoardWithMetaResponse:
+    properties:
+      access_status:
+        $ref: '#/definitions/entity.BoardAccessStatus'
+      background_color:
+        type: string
+      card_count:
+        type: integer
+      created_at:
+        type: string
+      created_by:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      is_archived:
+        type: boolean
+      member_count:
+        type: integer
+      title:
+        type: string
+      updated_at:
+        type: string
+      user_role:
+        $ref: '#/definitions/entity.BoardRole'
+      visibility:
+        $ref: '#/definitions/entity.BoardVisibility'
+      workspace_id:
+        type: string
+    type: object
+  response.CardCreateSuccessDoc:
+    properties:
+      data:
+        $ref: '#/definitions/response.CardResponse'
+      message:
+        example: Card created successfully
+        type: string
+      status_code:
+        example: 201
+        type: integer
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.CardDeleteSuccessDoc:
+    properties:
+      data: {}
+      message:
+        example: Card deleted successfully
+        type: string
+      status_code:
+        example: 200
+        type: integer
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.CardMoveSuccessDoc:
+    properties:
+      data:
+        $ref: '#/definitions/response.CardResponse'
+      message:
+        example: Card position updated successfully
+        type: string
+      status_code:
+        example: 200
+        type: integer
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.CardResponse:
+    properties:
+      assigned_to:
+        $ref: '#/definitions/response.AssignedToResponse'
+      column_id:
+        type: string
+      created_at:
+        type: string
+      created_by:
+        type: string
+      description:
+        type: string
+      due_date:
+        type: string
+      id:
+        type: string
+      position:
+        type: number
+      title:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  response.CardUpdateSuccessDoc:
+    properties:
+      data:
+        $ref: '#/definitions/response.CardResponse'
+      message:
+        example: Card updated successfully
+        type: string
+      status_code:
+        example: 200
+        type: integer
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.ColumnCreateSuccessDoc:
+    properties:
+      data:
+        $ref: '#/definitions/response.ColumnResponse'
+      message:
+        example: Column created successfully
+        type: string
+      status_code:
+        example: 201
+        type: integer
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.ColumnDeleteSuccessDoc:
+    properties:
+      data: {}
+      message:
+        example: Column deleted successfully
+        type: string
+      status_code:
+        example: 200
+        type: integer
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.ColumnPositionSuccessDoc:
+    properties:
+      data:
+        $ref: '#/definitions/response.ColumnResponse'
+      message:
+        example: Column position updated successfully
+        type: string
+      status_code:
+        example: 200
+        type: integer
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.ColumnResponse:
+    properties:
+      board_id:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: string
+      position:
+        type: number
+      title:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  response.ColumnUpdateSuccessDoc:
+    properties:
+      data:
+        $ref: '#/definitions/response.ColumnResponse'
+      message:
+        example: Column updated successfully
+        type: string
+      status_code:
+        example: 200
+        type: integer
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.ColumnWithCardsResponse:
+    properties:
+      board_id:
+        type: string
+      cards:
+        items:
+          $ref: '#/definitions/response.CardResponse'
+        type: array
+      created_at:
+        type: string
+      id:
+        type: string
+      position:
+        type: number
+      title:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  response.Failure400BadRequestDoc:
+    properties:
+      error:
+        properties:
+          code:
+            example: VALIDATION_ERROR
+            type: string
+          message:
+            example: Invalid something id
+            type: string
+        type: object
+      message:
+        example: Invalid something id
+        type: string
+      status_code:
+        example: 400
+        type: integer
+      success:
+        example: false
+        type: boolean
+    type: object
+  response.Failure400ValidationDoc:
+    properties:
+      error:
+        properties:
+          code:
+            example: VALIDATION_ERROR
+            type: string
+          details:
+            example:
+            - email must be a valid email address
+            - password must be at least 8 characters
+            items:
+              type: string
+            type: array
+          message:
+            example: Request validation failed
+            type: string
+        type: object
+      message:
+        example: Validation failed
+        type: string
+      status_code:
+        example: 400
+        type: integer
+      success:
+        example: false
+        type: boolean
+    type: object
+  response.Failure401LoginDoc:
+    properties:
+      error:
+        properties:
+          code:
+            example: UNAUTHORIZED
+            type: string
+          message:
+            example: invalid email or password
+            type: string
+        type: object
+      message:
+        example: invalid email or password
+        type: string
+      status_code:
+        example: 401
+        type: integer
+      success:
+        example: false
+        type: boolean
+    type: object
+  response.Failure401UnauthorizedDoc:
+    properties:
+      error:
+        properties:
+          code:
+            example: UNAUTHORIZED
+            type: string
+          message:
+            example: Invalid or expired token
+            type: string
+        type: object
+      message:
+        example: Invalid or expired token
+        type: string
+      status_code:
+        example: 401
+        type: integer
+      success:
+        example: false
+        type: boolean
+    type: object
+  response.Failure403ForbiddenDoc:
+    properties:
+      error:
+        properties:
+          code:
+            example: FORBIDDEN
+            type: string
+          message:
+            example: user not in something
+            type: string
+        type: object
+      message:
+        example: user not in something
+        type: string
+      status_code:
+        example: 403
+        type: integer
+      success:
+        example: false
+        type: boolean
+    type: object
+  response.Failure404NotFoundDoc:
+    properties:
+      error:
+        properties:
+          code:
+            example: NOT_FOUND
+            type: string
+          message:
+            example: something not found
+            type: string
+        type: object
+      message:
+        example: something not found
+        type: string
+      status_code:
+        example: 404
+        type: integer
+      success:
+        example: false
+        type: boolean
+    type: object
+  response.Failure409ConflictDoc:
+    properties:
+      error:
+        properties:
+          code:
+            example: CONFLICT
+            type: string
+          message:
+            example: user already in something
+            type: string
+        type: object
+      message:
+        example: user already in something
+        type: string
+      status_code:
+        example: 409
+        type: integer
+      success:
+        example: false
+        type: boolean
+    type: object
+  response.Failure500InternalDoc:
+    properties:
+      error:
+        properties:
+          code:
+            example: INTERNAL_ERROR
+            type: string
+          message:
+            example: Internal server error
+            type: string
+        type: object
+      message:
+        example: Internal server error
+        type: string
+      status_code:
+        example: 500
+        type: integer
+      success:
+        example: false
+        type: boolean
+    type: object
+  response.SuccessDoc:
+    properties:
+      data: {}
+      message:
+        example: OK
+        type: string
+      status_code:
+        example: 200
+        type: integer
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.SuccessNullDataDoc:
+    properties:
+      data:
+        description: '*struct{} makes swag render data:null (an empty struct renders
+          {})'
+        type: object
+      message:
+        example: OK
+        type: string
+      status_code:
+        example: 200
+        type: integer
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.UserProfileSuccessDoc:
+    properties:
+      data:
+        $ref: '#/definitions/response.UserResponse'
+      message:
+        example: Profile retrieved successfully
+        type: string
+      status_code:
+        example: 200
+        type: integer
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.UserResponse:
+    properties:
+      avatar_url:
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      system_role:
+        type: string
+    type: object
+  response.WorkspaceCreateSuccessDoc:
+    properties:
+      data:
+        $ref: '#/definitions/response.WorkspaceResponse'
+      message:
+        example: Workspace created successfully
+        type: string
+      status_code:
+        example: 201
+        type: integer
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.WorkspaceDetailResponse:
+    properties:
+      created_at:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      members:
+        items:
+          $ref: '#/definitions/response.WorkspaceMemberResponse'
+        type: array
+      name:
+        type: string
+      owner_id:
+        type: string
+      updated_at:
+        type: string
+      user_role:
+        $ref: '#/definitions/entity.WorkspaceRole'
+    type: object
+  response.WorkspaceDetailSuccessDoc:
+    properties:
+      data:
+        $ref: '#/definitions/response.WorkspaceDetailResponse'
+      message:
+        example: Workspace detail successfully fetched
+        type: string
+      status_code:
+        example: 200
+        type: integer
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.WorkspaceInviteSuccessDoc:
+    properties:
+      data: {}
+      message:
+        example: Invitations sent
+        type: string
+      status_code:
+        example: 200
+        type: integer
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.WorkspaceListSuccessDoc:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/response.WorkspaceWithMetaResponse'
+        type: array
+      message:
+        example: Workspace retrieved successfully
+        type: string
+      status_code:
+        example: 200
+        type: integer
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.WorkspaceMemberResponse:
+    properties:
+      avatar_url:
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      joined_at:
+        type: string
+      name:
+        type: string
+      role:
+        $ref: '#/definitions/entity.WorkspaceRole'
+    type: object
+  response.WorkspaceRemoveMemberSuccessDoc:
+    properties:
+      data: {}
+      message:
+        example: Member removed successfully
+        type: string
+      status_code:
+        example: 200
+        type: integer
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.WorkspaceResponse:
+    properties:
+      created_at:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      owner_id:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  response.WorkspaceSetMemberRoleSuccessDoc:
+    properties:
+      data: {}
+      message:
+        example: Member role updated successfully
+        type: string
+      status_code:
+        example: 200
+        type: integer
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.WorkspaceWithMetaResponse:
+    properties:
+      board_count:
+        type: integer
+      created_at:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      member_count:
+        type: integer
+      name:
+        type: string
+      owner_id:
+        type: string
+      role:
+        $ref: '#/definitions/entity.WorkspaceRole'
+      updated_at:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: HTTP API for Collabotask
+  title: Collabotask API
+  version: 0.1.0
+paths:
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Login credentials
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.LoginRequest'
+      - description: CSRF protection header (any non-empty value)
+        in: header
+        name: X-CSRF-Protection
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.AuthLoginSuccessDoc'
+        "400":
+          description: Validation error
+          schema:
+            $ref: '#/definitions/response.Failure400ValidationDoc'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Failure401LoginDoc'
+        "403":
+          description: Missing CSRF header
+          schema:
+            $ref: '#/definitions/response.Failure403ForbiddenDoc'
+      security:
+      - CSRF: []
+      summary: Log in a user
+      tags:
+      - auth
+  /auth/logout:
+    post:
+      parameters:
+      - description: CSRF protection header (any non-empty value)
+        in: header
+        name: X-CSRF-Protection
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.SuccessDoc'
+        "403":
+          description: Missing CSRF header
+          schema:
+            $ref: '#/definitions/response.Failure403ForbiddenDoc'
+      security:
+      - CSRF: []
+      summary: Log out the current user
+      tags:
+      - auth
+  /auth/register:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Registration payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.RegisterRequest'
+      - description: CSRF protection header (any non-empty value)
+        in: header
+        name: X-CSRF-Protection
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/response.AuthRegisterSuccessDoc'
+        "400":
+          description: Validation error
+          schema:
+            $ref: '#/definitions/response.Failure400BadRequestDoc'
+        "403":
+          description: Missing CSRF header
+          schema:
+            $ref: '#/definitions/response.Failure403ForbiddenDoc'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/response.Failure409ConflictDoc'
+      security:
+      - CSRF: []
+      summary: Register a new user
+      tags:
+      - auth
+  /user/profile:
+    get:
+      consumes:
+      - application/json
+      description: Returns the authenticated user's profile. Requires a valid authentication
+        cookie.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.UserProfileSuccessDoc'
+        "401":
+          description: Unauthorized (missing/invalid token or user context)
+          schema:
+            $ref: '#/definitions/response.Failure401UnauthorizedDoc'
+        "404":
+          description: User not found
+          schema:
+            $ref: '#/definitions/response.Failure404NotFoundDoc'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.Failure500InternalDoc'
+      security:
+      - CSRF: []
+      summary: Get current user profile
+      tags:
+      - user
+  /workspace:
+    get:
+      consumes:
+      - application/json
+      description: Returns all workspaces the user belongs to.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.WorkspaceListSuccessDoc'
+        "401":
+          description: Missing or invalid authentication cookie
+          schema:
+            $ref: '#/definitions/response.Failure401UnauthorizedDoc'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.Failure500InternalDoc'
+      security:
+      - CSRF: []
+      summary: Get workspace list for authenticated user
+      tags:
+      - workspace
+    post:
+      consumes:
+      - application/json
+      description: Creates a workspace; returns 201 with workspace payload on success.
+      parameters:
+      - description: Create workspace payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.CreateWorkspaceRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/response.WorkspaceCreateSuccessDoc'
+        "400":
+          description: Validation error (body or use case validation)
+          schema:
+            $ref: '#/definitions/response.Failure400ValidationDoc'
+        "401":
+          description: Missing or invalid authentication cookie
+          schema:
+            $ref: '#/definitions/response.Failure401UnauthorizedDoc'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.Failure500InternalDoc'
+      security:
+      - CSRF: []
+      summary: Create a new workspace for the authenticated user
+      tags:
+      - workspace
+  /workspace/{workspace_id}:
+    delete:
+      description: Hard delete; only the workspace owner may call this. DB cascades
+        boards/columns/cards/members.
+      parameters:
+      - description: Workspace UUID
+        in: path
+        name: workspace_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.SuccessNullDataDoc'
+        "400":
+          description: Invalid workspace id
+          schema:
+            $ref: '#/definitions/response.Failure400BadRequestDoc'
+        "401":
+          description: Missing or invalid authentication cookie
+          schema:
+            $ref: '#/definitions/response.Failure401UnauthorizedDoc'
+        "403":
+          description: Not the workspace owner
+          schema:
+            $ref: '#/definitions/response.Failure403ForbiddenDoc'
+        "404":
+          description: Workspace not found
+          schema:
+            $ref: '#/definitions/response.Failure404NotFoundDoc'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.Failure500InternalDoc'
+      security:
+      - CSRF: []
+      summary: Delete a workspace
+      tags:
+      - workspace
+    get:
+      consumes:
+      - application/json
+      description: Returns workspace metadata, current user role, and member list.
+      parameters:
+      - description: Workspace UUID
+        in: path
+        name: workspace_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.WorkspaceDetailSuccessDoc'
+        "400":
+          description: Validation error
+          schema:
+            $ref: '#/definitions/response.Failure400ValidationDoc'
+        "401":
+          description: Missing or invalid authentication cookie
+          schema:
+            $ref: '#/definitions/response.Failure401UnauthorizedDoc'
+        "403":
+          description: User not in workspace
+          schema:
+            $ref: '#/definitions/response.Failure403ForbiddenDoc'
+        "404":
+          description: Workspace or user not found
+          schema:
+            $ref: '#/definitions/response.Failure404NotFoundDoc'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.Failure500InternalDoc'
+      security:
+      - CSRF: []
+      summary: Get workspace detail including members
+      tags:
+      - workspace
+  /workspace/{workspace_id}/board:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: Workspace UUID
+        in: path
+        name: workspace_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.BoardListInWorkspaceSuccessDoc'
+        "400":
+          description: Invalid workspace id
+          schema:
+            $ref: '#/definitions/response.Failure400BadRequestDoc'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Failure401UnauthorizedDoc'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Failure403ForbiddenDoc'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/response.Failure404NotFoundDoc'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.Failure500InternalDoc'
+      security:
+      - CSRF: []
+      summary: List boards in a workspace
+      tags:
+      - board
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Workspace UUID
+        in: path
+        name: workspace_id
+        required: true
+        type: string
+      - description: Board payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.CreateBoardRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/response.BoardCreateSuccessDoc'
+        "400":
+          description: Invalid workspace id or validation error
+          schema:
+            $ref: '#/definitions/response.Failure400ValidationDoc'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Failure401UnauthorizedDoc'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Failure403ForbiddenDoc'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/response.Failure404NotFoundDoc'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/response.Failure409ConflictDoc'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.Failure500InternalDoc'
+      security:
+      - CSRF: []
+      summary: Create a board in a workspace
+      tags:
+      - board
+  /workspace/{workspace_id}/board/{board_id}:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: Workspace UUID
+        in: path
+        name: workspace_id
+        required: true
+        type: string
+      - description: Board UUID
+        in: path
+        name: board_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.BoardDetailSuccessDoc'
+        "400":
+          description: Invalid or missing workspace/board id
+          schema:
+            $ref: '#/definitions/response.Failure400BadRequestDoc'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Failure401UnauthorizedDoc'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Failure403ForbiddenDoc'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/response.Failure404NotFoundDoc'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.Failure500InternalDoc'
+      security:
+      - CSRF: []
+      summary: Get board detail
+      tags:
+      - board
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Workspace UUID
+        in: path
+        name: workspace_id
+        required: true
+        type: string
+      - description: Board UUID
+        in: path
+        name: board_id
+        required: true
+        type: string
+      - description: Partial update
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.UpdateBoardRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.BoardUpdateSuccessDoc'
+        "400":
+          description: Validation error
+          schema:
+            $ref: '#/definitions/response.Failure400ValidationDoc'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Failure401UnauthorizedDoc'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Failure403ForbiddenDoc'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/response.Failure404NotFoundDoc'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.Failure500InternalDoc'
+      security:
+      - CSRF: []
+      summary: Update board fields
+      tags:
+      - board
+  /workspace/{workspace_id}/board/{board_id}/archive:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Workspace UUID
+        in: path
+        name: workspace_id
+        required: true
+        type: string
+      - description: Board UUID
+        in: path
+        name: board_id
+        required: true
+        type: string
+      - description: Archived flag
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.SetArchivedBoardRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.BoardArchiveSuccessDoc'
+        "400":
+          description: Validation error
+          schema:
+            $ref: '#/definitions/response.Failure400ValidationDoc'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Failure401UnauthorizedDoc'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Failure403ForbiddenDoc'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/response.Failure404NotFoundDoc'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.Failure500InternalDoc'
+      security:
+      - CSRF: []
+      summary: Set board archived flag
+      tags:
+      - board
+  /workspace/{workspace_id}/board/{board_id}/columns:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Workspace UUID
+        in: path
+        name: workspace_id
+        required: true
+        type: string
+      - description: Board UUID
+        in: path
+        name: board_id
+        required: true
+        type: string
+      - description: Column payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.CreateColumnRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/response.ColumnCreateSuccessDoc'
+        "400":
+          description: Invalid board id or validation error
+          schema:
+            $ref: '#/definitions/response.Failure400ValidationDoc'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Failure401UnauthorizedDoc'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Failure403ForbiddenDoc'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/response.Failure404NotFoundDoc'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/response.Failure409ConflictDoc'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.Failure500InternalDoc'
+      security:
+      - CSRF: []
+      summary: Create a column on a board
+      tags:
+      - column
+  /workspace/{workspace_id}/board/{board_id}/columns/{column_id}:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: Workspace UUID
+        in: path
+        name: workspace_id
+        required: true
+        type: string
+      - description: Board UUID
+        in: path
+        name: board_id
+        required: true
+        type: string
+      - description: Column UUID
+        in: path
+        name: column_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.ColumnDeleteSuccessDoc'
+        "400":
+          description: Invalid board/column id
+          schema:
+            $ref: '#/definitions/response.Failure400BadRequestDoc'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Failure401UnauthorizedDoc'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Failure403ForbiddenDoc'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/response.Failure404NotFoundDoc'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/response.Failure409ConflictDoc'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.Failure500InternalDoc'
+      security:
+      - CSRF: []
+      summary: Delete a column
+      tags:
+      - column
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Workspace UUID
+        in: path
+        name: workspace_id
+        required: true
+        type: string
+      - description: Board UUID
+        in: path
+        name: board_id
+        required: true
+        type: string
+      - description: Column UUID
+        in: path
+        name: column_id
+        required: true
+        type: string
+      - description: Column payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.UpdateColumnRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.ColumnUpdateSuccessDoc'
+        "400":
+          description: Invalid ids or validation error
+          schema:
+            $ref: '#/definitions/response.Failure400ValidationDoc'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Failure401UnauthorizedDoc'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Failure403ForbiddenDoc'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/response.Failure404NotFoundDoc'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/response.Failure409ConflictDoc'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.Failure500InternalDoc'
+      security:
+      - CSRF: []
+      summary: Update a column
+      tags:
+      - column
+  /workspace/{workspace_id}/board/{board_id}/columns/{column_id}/cards:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Workspace UUID
+        in: path
+        name: workspace_id
+        required: true
+        type: string
+      - description: Board UUID
+        in: path
+        name: board_id
+        required: true
+        type: string
+      - description: Column UUID
+        in: path
+        name: column_id
+        required: true
+        type: string
+      - description: Card payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.CreateCardRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/response.CardCreateSuccessDoc'
+        "400":
+          description: Invalid board/column id or validation error
+          schema:
+            $ref: '#/definitions/response.Failure400ValidationDoc'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Failure401UnauthorizedDoc'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Failure403ForbiddenDoc'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/response.Failure404NotFoundDoc'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/response.Failure409ConflictDoc'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.Failure500InternalDoc'
+      security:
+      - CSRF: []
+      summary: Create a card in a column
+      tags:
+      - card
+  /workspace/{workspace_id}/board/{board_id}/columns/{column_id}/cards/{card_id}:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: Workspace UUID
+        in: path
+        name: workspace_id
+        required: true
+        type: string
+      - description: Board UUID
+        in: path
+        name: board_id
+        required: true
+        type: string
+      - description: Column UUID
+        in: path
+        name: column_id
+        required: true
+        type: string
+      - description: Card UUID
+        in: path
+        name: card_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.CardDeleteSuccessDoc'
+        "400":
+          description: Invalid board/column/card id
+          schema:
+            $ref: '#/definitions/response.Failure400BadRequestDoc'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Failure401UnauthorizedDoc'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Failure403ForbiddenDoc'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/response.Failure404NotFoundDoc'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/response.Failure409ConflictDoc'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.Failure500InternalDoc'
+      security:
+      - CSRF: []
+      summary: Delete a card
+      tags:
+      - card
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Workspace UUID
+        in: path
+        name: workspace_id
+        required: true
+        type: string
+      - description: Board UUID
+        in: path
+        name: board_id
+        required: true
+        type: string
+      - description: Column UUID
+        in: path
+        name: column_id
+        required: true
+        type: string
+      - description: Card UUID
+        in: path
+        name: card_id
+        required: true
+        type: string
+      - description: Partial update
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.UpdateCardRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.CardUpdateSuccessDoc'
+        "400":
+          description: Invalid ids or validation error
+          schema:
+            $ref: '#/definitions/response.Failure400ValidationDoc'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Failure401UnauthorizedDoc'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Failure403ForbiddenDoc'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/response.Failure404NotFoundDoc'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/response.Failure409ConflictDoc'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.Failure500InternalDoc'
+      security:
+      - CSRF: []
+      summary: Update a card
+      tags:
+      - card
+  /workspace/{workspace_id}/board/{board_id}/columns/{column_id}/cards/{card_id}/move:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Workspace UUID
+        in: path
+        name: workspace_id
+        required: true
+        type: string
+      - description: Board UUID
+        in: path
+        name: board_id
+        required: true
+        type: string
+      - description: Source column UUID
+        in: path
+        name: column_id
+        required: true
+        type: string
+      - description: Card UUID
+        in: path
+        name: card_id
+        required: true
+        type: string
+      - description: Target column and position
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.MoveCardRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.CardMoveSuccessDoc'
+        "400":
+          description: Invalid ids or validation error
+          schema:
+            $ref: '#/definitions/response.Failure400ValidationDoc'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Failure401UnauthorizedDoc'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Failure403ForbiddenDoc'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/response.Failure404NotFoundDoc'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/response.Failure409ConflictDoc'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.Failure500InternalDoc'
+      security:
+      - CSRF: []
+      summary: Move a card (column and/or position)
+      tags:
+      - card
+  /workspace/{workspace_id}/board/{board_id}/columns/{column_id}/position:
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Workspace UUID
+        in: path
+        name: workspace_id
+        required: true
+        type: string
+      - description: Board UUID
+        in: path
+        name: board_id
+        required: true
+        type: string
+      - description: Column UUID
+        in: path
+        name: column_id
+        required: true
+        type: string
+      - description: New position
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.UpdateColumnPosition'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.ColumnPositionSuccessDoc'
+        "400":
+          description: Invalid ids or validation error
+          schema:
+            $ref: '#/definitions/response.Failure400ValidationDoc'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Failure401UnauthorizedDoc'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Failure403ForbiddenDoc'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/response.Failure404NotFoundDoc'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/response.Failure409ConflictDoc'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.Failure500InternalDoc'
+      security:
+      - CSRF: []
+      summary: Update column order/position
+      tags:
+      - column
+  /workspace/{workspace_id}/board/{board_id}/invite:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Workspace UUID
+        in: path
+        name: workspace_id
+        required: true
+        type: string
+      - description: Board UUID
+        in: path
+        name: board_id
+        required: true
+        type: string
+      - description: User IDs to invite
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.InviteMemberBoardRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.BoardInviteMembersSuccessDoc'
+        "400":
+          description: Validation error
+          schema:
+            $ref: '#/definitions/response.Failure400ValidationDoc'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Failure401UnauthorizedDoc'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Failure403ForbiddenDoc'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/response.Failure404NotFoundDoc'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/response.Failure409ConflictDoc'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.Failure500InternalDoc'
+      security:
+      - CSRF: []
+      summary: Invite workspace members to the board by user id
+      tags:
+      - board
+  /workspace/{workspace_id}/board/{board_id}/invitees:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: Workspace UUID
+        in: path
+        name: workspace_id
+        required: true
+        type: string
+      - description: Board UUID
+        in: path
+        name: board_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.BoardInviteesListSuccessDoc'
+        "400":
+          description: Invalid or missing workspace/board id
+          schema:
+            $ref: '#/definitions/response.Failure400BadRequestDoc'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Failure401UnauthorizedDoc'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Failure403ForbiddenDoc'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/response.Failure404NotFoundDoc'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.Failure500InternalDoc'
+      security:
+      - CSRF: []
+      summary: List workspace members eligible as board invitees
+      tags:
+      - board
+  /workspace/{workspace_id}/board/{board_id}/join:
+    post:
+      consumes:
+      - application/json
+      description: 'Admins may join any board; plain members may join WORKSPACE-visible
+        boards only. Idempotent: re-joining returns 200 with joined=false.'
+      parameters:
+      - description: Workspace UUID
+        in: path
+        name: workspace_id
+        required: true
+        type: string
+      - description: Board UUID
+        in: path
+        name: board_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK (joined=true when newly added, false when already a member)
+          schema:
+            $ref: '#/definitions/response.BoardSelfJoinSuccessDoc'
+        "400":
+          description: Invalid ids
+          schema:
+            $ref: '#/definitions/response.Failure400BadRequestDoc'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Failure401UnauthorizedDoc'
+        "403":
+          description: Ineligible to join
+          schema:
+            $ref: '#/definitions/response.Failure403ForbiddenDoc'
+        "404":
+          description: Board not found or hidden
+          schema:
+            $ref: '#/definitions/response.Failure404NotFoundDoc'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.Failure500InternalDoc'
+      security:
+      - CSRF: []
+      summary: Join the board (self-service)
+      tags:
+      - board
+  /workspace/{workspace_id}/board/{board_id}/kanban:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: Workspace UUID
+        in: path
+        name: workspace_id
+        required: true
+        type: string
+      - description: Board UUID
+        in: path
+        name: board_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.BoardKanbanSuccessDoc'
+        "400":
+          description: Invalid or missing workspace/board id
+          schema:
+            $ref: '#/definitions/response.Failure400BadRequestDoc'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Failure401UnauthorizedDoc'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Failure403ForbiddenDoc'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/response.Failure404NotFoundDoc'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.Failure500InternalDoc'
+      security:
+      - CSRF: []
+      summary: Get board kanban (columns and cards)
+      tags:
+      - board
+  /workspace/{workspace_id}/board/{board_id}/leave:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Workspace UUID
+        in: path
+        name: workspace_id
+        required: true
+        type: string
+      - description: Board UUID
+        in: path
+        name: board_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.BoardLeaveSuccessDoc'
+        "400":
+          description: Invalid ids
+          schema:
+            $ref: '#/definitions/response.Failure400BadRequestDoc'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Failure401UnauthorizedDoc'
+        "403":
+          description: Forbidden (e.g. owner cannot leave)
+          schema:
+            $ref: '#/definitions/response.Failure403ForbiddenDoc'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/response.Failure404NotFoundDoc'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.Failure500InternalDoc'
+      security:
+      - CSRF: []
+      summary: Leave the board
+      tags:
+      - board
+  /workspace/{workspace_id}/board/{board_id}/member:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: Workspace UUID
+        in: path
+        name: workspace_id
+        required: true
+        type: string
+      - description: Board UUID
+        in: path
+        name: board_id
+        required: true
+        type: string
+      - description: Member user id
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.RemoveMemberBoardRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.BoardRemoveMemberSuccessDoc'
+        "400":
+          description: Validation error
+          schema:
+            $ref: '#/definitions/response.Failure400ValidationDoc'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Failure401UnauthorizedDoc'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Failure403ForbiddenDoc'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/response.Failure404NotFoundDoc'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.Failure500InternalDoc'
+      security:
+      - CSRF: []
+      summary: Remove a member from the board
+      tags:
+      - board
+  /workspace/{workspace_id}/board/{board_id}/transfer-ownership:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Workspace UUID
+        in: path
+        name: workspace_id
+        required: true
+        type: string
+      - description: Board UUID
+        in: path
+        name: board_id
+        required: true
+        type: string
+      - description: Target user id
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.TransferOwnershipRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.BoardTransferOwnershipSuccessDoc'
+        "400":
+          description: Validation error or target not a board member
+          schema:
+            $ref: '#/definitions/response.Failure400ValidationDoc'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Failure401UnauthorizedDoc'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Failure403ForbiddenDoc'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/response.Failure404NotFoundDoc'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.Failure500InternalDoc'
+      security:
+      - CSRF: []
+      summary: Transfer board ownership to another board member
+      tags:
+      - board
+  /workspace/{workspace_id}/leave:
+    post:
+      description: Authenticated user leaves the workspace. Owner cannot leave; last
+        admin cannot leave.
+      parameters:
+      - description: Workspace UUID
+        in: path
+        name: workspace_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.SuccessNullDataDoc'
+        "400":
+          description: Invalid workspace id
+          schema:
+            $ref: '#/definitions/response.Failure400BadRequestDoc'
+        "401":
+          description: Missing or invalid authentication cookie
+          schema:
+            $ref: '#/definitions/response.Failure401UnauthorizedDoc'
+        "403":
+          description: Owner cannot leave
+          schema:
+            $ref: '#/definitions/response.Failure403ForbiddenDoc'
+        "404":
+          description: Not a member
+          schema:
+            $ref: '#/definitions/response.Failure404NotFoundDoc'
+        "409":
+          description: Last admin guard
+          schema:
+            $ref: '#/definitions/response.Failure409ConflictDoc'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.Failure500InternalDoc'
+      security:
+      - CSRF: []
+      summary: Leave a workspace
+      tags:
+      - workspace
+  /workspace/{workspace_id}/member/{user_id}/role:
+    patch:
+      consumes:
+      - application/json
+      description: 'Requires workspace ADMIN. Idempotent: setting the existing role
+        returns 200. Cannot demote owner or last admin.'
+      parameters:
+      - description: Workspace UUID
+        in: path
+        name: workspace_id
+        required: true
+        type: string
+      - description: Target member user UUID
+        in: path
+        name: user_id
+        required: true
+        type: string
+      - description: New role
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.SetMemberRoleRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK — updated member
+          schema:
+            $ref: '#/definitions/response.WorkspaceSetMemberRoleSuccessDoc'
+        "400":
+          description: Validation error
+          schema:
+            $ref: '#/definitions/response.Failure400ValidationDoc'
+        "401":
+          description: Missing or invalid authentication cookie
+          schema:
+            $ref: '#/definitions/response.Failure401UnauthorizedDoc'
+        "403":
+          description: Not admin, demoting owner, or insufficient authority
+          schema:
+            $ref: '#/definitions/response.Failure403ForbiddenDoc'
+        "404":
+          description: Target member not found
+          schema:
+            $ref: '#/definitions/response.Failure404NotFoundDoc'
+        "409":
+          description: Last admin guard triggered
+          schema:
+            $ref: '#/definitions/response.Failure409ConflictDoc'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.Failure500InternalDoc'
+      security:
+      - CSRF: []
+      summary: Promote or demote a workspace member's role
+      tags:
+      - workspace
+  /workspace/{workspace_id}/member/invite:
+    post:
+      consumes:
+      - application/json
+      description: Requires workspace admin. Each email is processed independently;
+        domain errors (NOT_FOUND, CONFLICT) are reported per-email in the results
+        array, not as HTTP error codes. HTTP 200 is returned as long as the batch
+        runs. Infrastructure errors or a non-admin requester still return 4xx/5xx.
+      parameters:
+      - description: Workspace UUID
+        in: path
+        name: workspace_id
+        required: true
+        type: string
+      - description: Email list
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.InviteMemberRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK — per-email results in data array
+          schema:
+            $ref: '#/definitions/response.WorkspaceInviteSuccessDoc'
+        "400":
+          description: Validation failed or invalid workspace id
+          schema:
+            $ref: '#/definitions/response.Failure400ValidationDoc'
+        "401":
+          description: Missing or invalid authentication cookie
+          schema:
+            $ref: '#/definitions/response.Failure401UnauthorizedDoc'
+        "403":
+          description: Requester is not workspace admin
+          schema:
+            $ref: '#/definitions/response.Failure403ForbiddenDoc'
+        "500":
+          description: Internal server error (infra failure mid-batch)
+          schema:
+            $ref: '#/definitions/response.Failure500InternalDoc'
+      security:
+      - CSRF: []
+      summary: Invite users to a workspace by email
+      tags:
+      - workspace
+  /workspace/{workspace_id}/member/remove/{user_id}:
+    delete:
+      consumes:
+      - application/json
+      description: Requires admin or appropriate permission; cannot remove yourself
+        (400).
+      parameters:
+      - description: Workspace UUID
+        in: path
+        name: workspace_id
+        required: true
+        type: string
+      - description: Member user UUID to remove
+        in: path
+        name: user_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.WorkspaceRemoveMemberSuccessDoc'
+        "400":
+          description: Cannot remove yourself or validation error
+          schema:
+            $ref: '#/definitions/response.Failure400ValidationDoc'
+        "401":
+          description: Missing or invalid authentication cookie
+          schema:
+            $ref: '#/definitions/response.Failure401UnauthorizedDoc'
+        "403":
+          description: Not admin or user not in workspace
+          schema:
+            $ref: '#/definitions/response.Failure403ForbiddenDoc'
+        "404":
+          description: Member not found
+          schema:
+            $ref: '#/definitions/response.Failure404NotFoundDoc'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/response.Failure500InternalDoc'
+      security:
+      - CSRF: []
+      summary: Remove a member from a workspace
+      tags:
+      - workspace
+  /ws:
+    get:
+      description: Upgrades the HTTP connection to WebSocket. Requires an authenticated
+        httpOnly cookie. Origin is validated against the CORS allowlist (OriginPatterns).
+        The CSRF header is not required for this GET — CSWSH defense is provided by
+        OriginPatterns + SameSite=Lax.
+      responses:
+        "101":
+          description: Switching Protocols
+          schema:
+            type: string
+        "401":
+          description: Unauthorized
+          schema:
+            type: string
+      summary: Open a WebSocket connection
+      tags:
+      - realtime
+schemes:
+- http
+securityDefinitions:
+  CSRF:
+    description: Required on all state-changing requests (POST/PUT/PATCH/DELETE).
+      Set to any non-empty value (e.g. "1"). Authentication is via httpOnly cookie
+      set by POST /auth/login.
+    in: header
+    name: X-CSRF-Protection
+    type: apiKey
+swagger: "2.0"

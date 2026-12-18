@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  # The ruleset on main requires these two job names: rename one and update the ruleset too.
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: collabotask-backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: collabotask-backend/go.mod
+          cache-dependency-path: collabotask-backend/go.sum
+      - name: gofmt
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+      - name: Swagger docs are up to date
+        # Keep the swag version in step with go.mod's github.com/swaggo/swag.
+        run: |
+          go run github.com/swaggo/swag/cmd/swag@v1.16.6 init -g cmd/api/main.go
+          test -z "$(git status --porcelain -- docs/)" || {
+            git status --short -- docs/
+            echo "::error::docs/ is out of date. In collabotask-backend/, run: go run github.com/swaggo/swag/cmd/swag@v1.16.6 init -g cmd/api/main.go, then commit docs/."
+            exit 1
+          }
+      - name: go vet
+        run: go vet ./...
+      - uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.12.2
+          working-directory: collabotask-backend
+      - name: go test (unit + integration, race detector on)
+        run: go test -race ./...
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: collabotask-frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: collabotask-frontend/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: collabotask-frontend/.nvmrc
+          cache: pnpm
+          cache-dependency-path: collabotask-frontend/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
