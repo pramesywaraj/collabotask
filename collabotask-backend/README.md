@@ -133,6 +133,7 @@ go build ./...                       # compile everything
 go test ./...                        # run tests (set AUTH_JWT_SECRET for config tests)
 go vet ./...                         # static checks
 gofmt -l internal/ pkg/              # list unformatted files (should be empty)
+go run github.com/swaggo/swag/cmd/swag@v1.16.6 init -g cmd/api/main.go   # regenerate docs/ after editing a handler's Swagger comments; commit it (CI checks it's current)
 cd internal/injection && go generate # regenerate Wire after editing providers.go
 go doc ./internal/usecase/board BoardUseCase   # list a use case's methods
 ```
