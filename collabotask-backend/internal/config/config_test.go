@@ -1,7 +1,6 @@
 package config
 
 import (
-	"os"
 	"testing"
 	"time"
 
@@ -10,27 +9,16 @@ import (
 )
 
 // setRequiredEnvVars sets the minimum env vars needed to pass Validate().
-func setRequiredEnvVars() {
-	os.Setenv("DB_NAME", "testdb")
-	os.Setenv("DB_USER", "testuser")
-	os.Setenv("AUTH_JWT_SECRET", "test-secret")
+func setRequiredEnvVars(t *testing.T) {
+	t.Helper()
+	t.Setenv("DB_NAME", "testdb")
+	t.Setenv("DB_USER", "testuser")
+	t.Setenv("AUTH_JWT_SECRET", "test-secret")
 }
 
 func TestConfigLoad(t *testing.T) {
-	originalPort := os.Getenv("SERVER_PORT")
-	originalDBName := os.Getenv("DB_NAME")
-	originalDBUser := os.Getenv("DB_USER")
-	originalJWTSecret := os.Getenv("AUTH_JWT_SECRET")
-
-	defer func() {
-		restoreEnv("SERVER_PORT", originalPort)
-		restoreEnv("DB_NAME", originalDBName)
-		restoreEnv("DB_USER", originalDBUser)
-		restoreEnv("AUTH_JWT_SECRET", originalJWTSecret)
-	}()
-
-	setRequiredEnvVars()
-	os.Setenv("SERVER_PORT", "3000")
+	setRequiredEnvVars(t)
+	t.Setenv("SERVER_PORT", "3000")
 
 	config, err := Load()
 	if err != nil {
@@ -49,25 +37,11 @@ func TestConfigLoad(t *testing.T) {
 }
 
 func TestConfigDefaults(t *testing.T) {
-	originalPort := os.Getenv("SERVER_PORT")
-	originalHost := os.Getenv("SERVER_HOST")
-	originalAppEnv := os.Getenv("APP_ENV")
-	originalAppName := os.Getenv("APP_NAME")
-	originalJWTSecret := os.Getenv("AUTH_JWT_SECRET")
-
-	defer func() {
-		restoreEnv("SERVER_PORT", originalPort)
-		restoreEnv("SERVER_HOST", originalHost)
-		restoreEnv("APP_ENV", originalAppEnv)
-		restoreEnv("APP_NAME", originalAppName)
-		restoreEnv("AUTH_JWT_SECRET", originalJWTSecret)
-	}()
-
-	setRequiredEnvVars()
-	os.Unsetenv("SERVER_PORT")
-	os.Unsetenv("SERVER_HOST")
-	os.Unsetenv("APP_ENV")
-	os.Unsetenv("APP_NAME")
+	setRequiredEnvVars(t)
+	t.Setenv("SERVER_PORT", "")
+	t.Setenv("SERVER_HOST", "")
+	t.Setenv("APP_ENV", "")
+	t.Setenv("APP_NAME", "")
 
 	config, err := Load()
 	if err != nil {
@@ -89,23 +63,11 @@ func TestConfigDefaults(t *testing.T) {
 }
 
 func TestConfigValidation(t *testing.T) {
-	originalDBName := os.Getenv("DB_NAME")
-	originalDBUser := os.Getenv("DB_USER")
-	originalAppEnv := os.Getenv("APP_ENV")
-	originalJWTSecret := os.Getenv("AUTH_JWT_SECRET")
-
-	defer func() {
-		restoreEnv("DB_NAME", originalDBName)
-		restoreEnv("DB_USER", originalDBUser)
-		restoreEnv("APP_ENV", originalAppEnv)
-		restoreEnv("AUTH_JWT_SECRET", originalJWTSecret)
-	}()
-
-	os.Setenv("AUTH_JWT_SECRET", "test-secret")
+	t.Setenv("AUTH_JWT_SECRET", "test-secret")
 
 	// Missing DB_NAME
-	os.Unsetenv("DB_NAME")
-	os.Setenv("DB_USER", "testuser")
+	t.Setenv("DB_NAME", "")
+	t.Setenv("DB_USER", "testuser")
 	_, err := Load()
 	if err == nil {
 		t.Error("Expected error when DB_NAME is missing, got nil")
@@ -115,8 +77,8 @@ func TestConfigValidation(t *testing.T) {
 	}
 
 	// Missing DB_USER
-	os.Setenv("DB_NAME", "testdb")
-	os.Unsetenv("DB_USER")
+	t.Setenv("DB_NAME", "testdb")
+	t.Setenv("DB_USER", "")
 	_, err = Load()
 	if err == nil {
 		t.Error("Expected error when DB_USER is missing, got nil")
@@ -126,9 +88,9 @@ func TestConfigValidation(t *testing.T) {
 	}
 
 	// Invalid APP_ENV
-	os.Setenv("DB_NAME", "testdb")
-	os.Setenv("DB_USER", "testuser")
-	os.Setenv("APP_ENV", "invalid")
+	t.Setenv("DB_NAME", "testdb")
+	t.Setenv("DB_USER", "testuser")
+	t.Setenv("APP_ENV", "invalid")
 	_, err = Load()
 	if err == nil {
 		t.Error("Expected error when APP_ENV is invalid, got nil")
@@ -139,19 +101,9 @@ func TestConfigValidation(t *testing.T) {
 }
 
 func TestValidate_WildcardWithCredentials(t *testing.T) {
-	originalOrigins := os.Getenv("CORS_ALLOWED_ORIGINS")
-	originalCreds := os.Getenv("CORS_ALLOW_CREDENTIALS")
-	originalJWTSecret := os.Getenv("AUTH_JWT_SECRET")
-
-	defer func() {
-		restoreEnv("CORS_ALLOWED_ORIGINS", originalOrigins)
-		restoreEnv("CORS_ALLOW_CREDENTIALS", originalCreds)
-		restoreEnv("AUTH_JWT_SECRET", originalJWTSecret)
-	}()
-
-	setRequiredEnvVars()
-	os.Setenv("CORS_ALLOWED_ORIGINS", "*")
-	os.Setenv("CORS_ALLOW_CREDENTIALS", "true")
+	setRequiredEnvVars(t)
+	t.Setenv("CORS_ALLOWED_ORIGINS", "*")
+	t.Setenv("CORS_ALLOW_CREDENTIALS", "true")
 
 	_, err := Load()
 	if err == nil {
@@ -160,21 +112,11 @@ func TestValidate_WildcardWithCredentials(t *testing.T) {
 }
 
 func TestAuthCookieConfig(t *testing.T) {
-	originalJWTSecret := os.Getenv("AUTH_JWT_SECRET")
-	originalCookieSecure := os.Getenv("COOKIE_SECURE")
-	originalCookieName := os.Getenv("COOKIE_NAME")
-
-	defer func() {
-		restoreEnv("AUTH_JWT_SECRET", originalJWTSecret)
-		restoreEnv("COOKIE_SECURE", originalCookieSecure)
-		restoreEnv("COOKIE_NAME", originalCookieName)
-	}()
-
-	setRequiredEnvVars()
+	setRequiredEnvVars(t)
 
 	// Defaults
-	os.Unsetenv("COOKIE_SECURE")
-	os.Unsetenv("COOKIE_NAME")
+	t.Setenv("COOKIE_SECURE", "")
+	t.Setenv("COOKIE_NAME", "")
 
 	cfg, err := Load()
 	if err != nil {
@@ -188,8 +130,8 @@ func TestAuthCookieConfig(t *testing.T) {
 	}
 
 	// Custom values
-	os.Setenv("COOKIE_SECURE", "false")
-	os.Setenv("COOKIE_NAME", "token")
+	t.Setenv("COOKIE_SECURE", "false")
+	t.Setenv("COOKIE_NAME", "token")
 
 	cfg, err = Load()
 	if err != nil {
@@ -204,19 +146,9 @@ func TestAuthCookieConfig(t *testing.T) {
 }
 
 func TestConfigDurationParsing(t *testing.T) {
-	originalTimeout := os.Getenv("SERVER_TIMEOUT")
-	originalMaxConnLifetime := os.Getenv("DB_MAX_CONN_LIFETIME")
-	originalJWTSecret := os.Getenv("AUTH_JWT_SECRET")
+	setRequiredEnvVars(t)
 
-	defer func() {
-		restoreEnv("SERVER_TIMEOUT", originalTimeout)
-		restoreEnv("DB_MAX_CONN_LIFETIME", originalMaxConnLifetime)
-		restoreEnv("AUTH_JWT_SECRET", originalJWTSecret)
-	}()
-
-	setRequiredEnvVars()
-
-	os.Setenv("SERVER_TIMEOUT", "60s")
+	t.Setenv("SERVER_TIMEOUT", "60s")
 	config, err := Load()
 	if err != nil {
 		t.Fatalf("Failed to load config: %v", err)
@@ -225,7 +157,7 @@ func TestConfigDurationParsing(t *testing.T) {
 		t.Errorf("Expected timeout 60s, got %v", config.Server.Timeout)
 	}
 
-	os.Unsetenv("SERVER_TIMEOUT")
+	t.Setenv("SERVER_TIMEOUT", "")
 	config, err = Load()
 	if err != nil {
 		t.Fatalf("Failed to load config: %v", err)
@@ -234,7 +166,7 @@ func TestConfigDurationParsing(t *testing.T) {
 		t.Errorf("Expected default timeout 30s, got %v", config.Server.Timeout)
 	}
 
-	os.Setenv("DB_MAX_CONN_LIFETIME", "1h")
+	t.Setenv("DB_MAX_CONN_LIFETIME", "1h")
 	config, err = Load()
 	if err != nil {
 		t.Fatalf("Failed to load config: %v", err)
@@ -245,25 +177,11 @@ func TestConfigDurationParsing(t *testing.T) {
 }
 
 func TestAppConfig(t *testing.T) {
-	originalAppEnv := os.Getenv("APP_ENV")
-	originalAppName := os.Getenv("APP_NAME")
-	originalAppVersion := os.Getenv("APP_VERSION")
-	originalAppDebug := os.Getenv("APP_DEBUG")
-	originalJWTSecret := os.Getenv("AUTH_JWT_SECRET")
-
-	defer func() {
-		restoreEnv("APP_ENV", originalAppEnv)
-		restoreEnv("APP_NAME", originalAppName)
-		restoreEnv("APP_VERSION", originalAppVersion)
-		restoreEnv("APP_DEBUG", originalAppDebug)
-		restoreEnv("AUTH_JWT_SECRET", originalJWTSecret)
-	}()
-
-	setRequiredEnvVars()
-	os.Setenv("APP_ENV", "staging")
-	os.Setenv("APP_NAME", "testapp")
-	os.Setenv("APP_VERSION", "2.0.0")
-	os.Setenv("APP_DEBUG", "true")
+	setRequiredEnvVars(t)
+	t.Setenv("APP_ENV", "staging")
+	t.Setenv("APP_NAME", "testapp")
+	t.Setenv("APP_VERSION", "2.0.0")
+	t.Setenv("APP_DEBUG", "true")
 
 	config, err := Load()
 	if err != nil {
@@ -285,31 +203,13 @@ func TestAppConfig(t *testing.T) {
 }
 
 func TestDatabaseConfig(t *testing.T) {
-	originalDBHost := os.Getenv("DB_HOST")
-	originalDBPort := os.Getenv("DB_PORT")
-	originalDBPassword := os.Getenv("DB_PASSWORD")
-	originalDBSSLMode := os.Getenv("DB_SSLMODE")
-	originalMaxConns := os.Getenv("DB_MAX_CONNS")
-	originalMinConns := os.Getenv("DB_MIN_CONNS")
-	originalJWTSecret := os.Getenv("AUTH_JWT_SECRET")
-
-	defer func() {
-		restoreEnv("DB_HOST", originalDBHost)
-		restoreEnv("DB_PORT", originalDBPort)
-		restoreEnv("DB_PASSWORD", originalDBPassword)
-		restoreEnv("DB_SSLMODE", originalDBSSLMode)
-		restoreEnv("DB_MAX_CONNS", originalMaxConns)
-		restoreEnv("DB_MIN_CONNS", originalMinConns)
-		restoreEnv("AUTH_JWT_SECRET", originalJWTSecret)
-	}()
-
-	setRequiredEnvVars()
-	os.Setenv("DB_HOST", "db.example.com")
-	os.Setenv("DB_PORT", "5433")
-	os.Setenv("DB_PASSWORD", "secret123")
-	os.Setenv("DB_SSLMODE", "require")
-	os.Setenv("DB_MAX_CONNS", "50")
-	os.Setenv("DB_MIN_CONNS", "10")
+	setRequiredEnvVars(t)
+	t.Setenv("DB_HOST", "db.example.com")
+	t.Setenv("DB_PORT", "5433")
+	t.Setenv("DB_PASSWORD", "secret123")
+	t.Setenv("DB_SSLMODE", "require")
+	t.Setenv("DB_MAX_CONNS", "50")
+	t.Setenv("DB_MIN_CONNS", "10")
 
 	config, err := Load()
 	if err != nil {
@@ -336,11 +236,11 @@ func TestDatabaseConfig(t *testing.T) {
 	}
 
 	// Defaults
-	os.Unsetenv("DB_HOST")
-	os.Unsetenv("DB_PORT")
-	os.Unsetenv("DB_SSLMODE")
-	os.Unsetenv("DB_MAX_CONNS")
-	os.Unsetenv("DB_MIN_CONNS")
+	t.Setenv("DB_HOST", "")
+	t.Setenv("DB_PORT", "")
+	t.Setenv("DB_SSLMODE", "")
+	t.Setenv("DB_MAX_CONNS", "")
+	t.Setenv("DB_MIN_CONNS", "")
 
 	config, err = Load()
 	if err != nil {
@@ -365,19 +265,9 @@ func TestDatabaseConfig(t *testing.T) {
 }
 
 func TestLogConfig(t *testing.T) {
-	originalLogLevel := os.Getenv("LOG_LEVEL")
-	originalLogFormat := os.Getenv("LOG_FORMAT")
-	originalJWTSecret := os.Getenv("AUTH_JWT_SECRET")
-
-	defer func() {
-		restoreEnv("LOG_LEVEL", originalLogLevel)
-		restoreEnv("LOG_FORMAT", originalLogFormat)
-		restoreEnv("AUTH_JWT_SECRET", originalJWTSecret)
-	}()
-
-	setRequiredEnvVars()
-	os.Setenv("LOG_LEVEL", "debug")
-	os.Setenv("LOG_FORMAT", "json")
+	setRequiredEnvVars(t)
+	t.Setenv("LOG_LEVEL", "debug")
+	t.Setenv("LOG_FORMAT", "json")
 
 	config, err := Load()
 	if err != nil {
@@ -390,8 +280,8 @@ func TestLogConfig(t *testing.T) {
 		t.Errorf("Expected log format json, got %s", config.Log.Format)
 	}
 
-	os.Unsetenv("LOG_LEVEL")
-	os.Unsetenv("LOG_FORMAT")
+	t.Setenv("LOG_LEVEL", "")
+	t.Setenv("LOG_FORMAT", "")
 
 	config, err = Load()
 	if err != nil {
@@ -406,30 +296,14 @@ func TestLogConfig(t *testing.T) {
 }
 
 func TestCORSConfig(t *testing.T) {
-	originalCORSOrigins := os.Getenv("CORS_ALLOWED_ORIGINS")
-	originalCORSMethods := os.Getenv("CORS_ALLOWED_METHODS")
-	originalCORSHeaders := os.Getenv("CORS_ALLOWED_HEADERS")
-	originalCORSAllowCreds := os.Getenv("CORS_ALLOW_CREDENTIALS")
-	originalCORSMaxAge := os.Getenv("CORS_MAX_AGE")
-	originalJWTSecret := os.Getenv("AUTH_JWT_SECRET")
-
-	defer func() {
-		restoreEnv("CORS_ALLOWED_ORIGINS", originalCORSOrigins)
-		restoreEnv("CORS_ALLOWED_METHODS", originalCORSMethods)
-		restoreEnv("CORS_ALLOWED_HEADERS", originalCORSHeaders)
-		restoreEnv("CORS_ALLOW_CREDENTIALS", originalCORSAllowCreds)
-		restoreEnv("CORS_MAX_AGE", originalCORSMaxAge)
-		restoreEnv("AUTH_JWT_SECRET", originalJWTSecret)
-	}()
-
-	setRequiredEnvVars()
+	setRequiredEnvVars(t)
 
 	// Custom values
-	os.Setenv("CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://localhost:5173")
-	os.Setenv("CORS_ALLOWED_METHODS", "GET,POST")
-	os.Setenv("CORS_ALLOWED_HEADERS", "Content-Type,Authorization")
-	os.Setenv("CORS_ALLOW_CREDENTIALS", "false")
-	os.Setenv("CORS_MAX_AGE", "7200")
+	t.Setenv("CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://localhost:5173")
+	t.Setenv("CORS_ALLOWED_METHODS", "GET,POST")
+	t.Setenv("CORS_ALLOWED_HEADERS", "Content-Type,Authorization")
+	t.Setenv("CORS_ALLOW_CREDENTIALS", "false")
+	t.Setenv("CORS_MAX_AGE", "7200")
 
 	config, err := Load()
 	if err != nil {
@@ -456,11 +330,11 @@ func TestCORSConfig(t *testing.T) {
 	}
 
 	// Defaults (no * → safe with credentials)
-	os.Unsetenv("CORS_ALLOWED_ORIGINS")
-	os.Unsetenv("CORS_ALLOWED_METHODS")
-	os.Unsetenv("CORS_ALLOWED_HEADERS")
-	os.Unsetenv("CORS_ALLOW_CREDENTIALS")
-	os.Unsetenv("CORS_MAX_AGE")
+	t.Setenv("CORS_ALLOWED_ORIGINS", "")
+	t.Setenv("CORS_ALLOWED_METHODS", "")
+	t.Setenv("CORS_ALLOWED_HEADERS", "")
+	t.Setenv("CORS_ALLOW_CREDENTIALS", "")
+	t.Setenv("CORS_MAX_AGE", "")
 
 	config, err = Load()
 	if err != nil {
@@ -531,29 +405,13 @@ func TestValidate_InvalidOrigin_Fails(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			originalOrigins := os.Getenv("CORS_ALLOWED_ORIGINS")
-			originalCreds := os.Getenv("CORS_ALLOW_CREDENTIALS")
-			defer func() {
-				restoreEnv("CORS_ALLOWED_ORIGINS", originalOrigins)
-				restoreEnv("CORS_ALLOW_CREDENTIALS", originalCreds)
-			}()
-
-			setRequiredEnvVars()
-			os.Setenv("CORS_ALLOW_CREDENTIALS", "false")
-			os.Setenv("CORS_ALLOWED_ORIGINS", tt.origin)
+			setRequiredEnvVars(t)
+			t.Setenv("CORS_ALLOW_CREDENTIALS", "false")
+			t.Setenv("CORS_ALLOWED_ORIGINS", tt.origin)
 
 			_, err := Load()
 			require.Error(t, err)
 			assert.Contains(t, err.Error(), tt.origin)
 		})
-	}
-}
-
-// restoreEnv sets or unsets an env var based on whether the saved value is non-empty.
-func restoreEnv(key, saved string) {
-	if saved != "" {
-		os.Setenv(key, saved)
-	} else {
-		os.Unsetenv(key)
 	}
 }
