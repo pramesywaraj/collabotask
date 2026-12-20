@@ -188,7 +188,7 @@ Card and column ordering uses **fractional positions** stored as `NUMERIC`, not 
   - **Topology:** cross-origin **sibling subdomains** (`app.` ↔ `api.`); single-origin reverse-proxy (SSR auth + no CORS) is a future enhancement. **No authenticated SSR** in Phase 1 (host-only cookie).
   - **CSRF:** a custom header **`X-CSRF-Protection`** is **required on all state-changing requests** (`POST/PUT/PATCH/DELETE`, incl. `login`/`register`/`logout`) → 403 if absent; the header forces a CORS preflight gated by the origin allowlist (closes the same-site sibling-subdomain vector `SameSite=Lax` leaves open). No CSRF token/cookie needed.
   - **CORS:** explicit origin allowlist (**no `*`** with credentials — startup fails on that combination), `AllowCredentials: true`, methods `GET,POST,PATCH,DELETE,OPTIONS`, headers `Content-Type,X-CSRF-Protection`, `Vary: Origin`. Shared by REST + WebSocket (ADR-009).
-- Password hashed with **bcrypt**; min length **8**.
+- Password hashed with **bcrypt**; min length **8**, plus the composition rules and the 72-byte upper limit in UC-01.
 - **No account deletion or deactivation in Phase 1** (see §8 / §10). Therefore the old "Account disabled → 403" error case is **removed** from UC-02.
 
 ### 3.6 Conventions (from existing code — the API contract follows these)
@@ -227,15 +227,17 @@ Error shape:
 - **API:** `POST /api/v1/auth/register` · Public · requires `X-CSRF-Protection` header
 - **Request:** `{ "email", "name", "password" }`
 - **Response 201:** `{ "user": { "id", "email", "name", "avatar_url" } }` + **`Set-Cookie: __Host-token=<jwt>; …`** (auto-login; **no `token` in body** — ADR-008 hard cutover). *Auto-login is provisional: email verification (Phase 2+) supersedes it.*
-- **Flow:** validate email format (client + server) → normalize email (lowercase + trim) → check email not taken (case-insensitive; the normalized email is both checked and stored) → bcrypt hash → insert user → issue JWT (7d) → **set the auth cookie** → redirect to workspace list.
+- **Flow:** validate email format (client + server) → normalize email (lowercase + trim) → check email not taken (case-insensitive; the normalized email is both checked and stored) → bcrypt hash → insert user → issue JWT (24h, §3.5) → **set the auth cookie** → redirect to workspace list.
 - **Errors:** Email exists → 409 `CONFLICT`; invalid body → 400 `VALIDATION_ERROR`; missing CSRF header → 403 `FORBIDDEN`.
 - **Password rules** *(added 2026-11-21 by [ADR-032](../architecture/adr/adr-032-auth-form-errors-and-password-rules.md) — **not yet built**: the server checks `min=8` only)*. Client and server apply the same five checks, and a miss on the server is 400 `VALIDATION_ERROR`:
   - **length** — at least 8 characters, counted as Unicode code points, not bytes;
+  - **length** is `utf8.RuneCountInString(p) >= 8` in Go and `[...p].length >= 8` in JavaScript (not `.length`, which counts UTF-16 units);
   - **uppercase** — at least one uppercase letter (Go `unicode.IsUpper`, JS `/\p{Lu}/u`);
   - **lowercase** — at least one lowercase letter (`unicode.IsLower`, `/\p{Ll}/u`);
   - **number** — at least one decimal digit (`unicode.IsDigit`, `/\p{Nd}/u`);
-  - **symbol** — at least one character that is not a letter, not a digit and not whitespace (`!unicode.IsLetter && !unicode.IsDigit && !unicode.IsSpace`). Spaces are allowed but do not count as a symbol.
-  - **Upper bound — open.** `bcrypt.GenerateFromPassword` refuses more than 72 bytes, and today that surfaces as a **500**. The backend item settles the limit and returns 400 instead.
+  - **symbol** — at least one character that is not a letter, not a digit and not whitespace (`!unicode.IsLetter && !unicode.IsDigit && !unicode.IsSpace`, JS `/[^\p{L}\p{Nd}\p{White_Space}]/u`). Spaces are allowed but do not count as a symbol. *Why not `\s` in JavaScript:* it is not Go's `unicode.IsSpace` — it counts U+FEFF as whitespace and not U+0085. `\p{White_Space}` is the set Go uses.
+  - **Upper bound: at most 72 bytes (UTF-8), counted as bytes**, not characters (Go `len(p) > 72`, JS `new TextEncoder().encode(p).length > 72`). Over it is 400 `VALIDATION_ERROR`, checked before hashing. It is bcrypt's own limit ([ADR-064](../architecture/adr/adr-064-the-sign-in-screens-forms-password-limit-and-return-address.md) §3).
+  - **Examples both implementations are tested against:** [`001-password-rule-cases.json`](001-password-rule-cases.json) ([ADR-065](../architecture/adr/adr-065-the-browser-tests.md) §8).
   - Rules apply at registration only. UC-02 checks presence, never composition. The register form's *confirm password* field is client-only; the request body is unchanged.
 ```sql
 SELECT id FROM users WHERE email = $1;
@@ -744,7 +746,7 @@ The §5.2 Broadcast rule and UC-20 govern how a client reconciles **mutation** f
 
 | Feature | Phase 1 | Phase 2 / Later |
 | --- | --- | --- |
-| Auth (register/login/profile, JWT 7d, no refresh) | ✅ | refresh-token rotation |
+| Auth (register/login/profile, JWT 24h, no refresh) | ✅ | refresh-token rotation |
 | Workspace: create/list/detail/invite/remove member | ✅ | |
 | Workspace: promote/demote, leave, delete | ✅ (NEW) | |
 | Board: create (+visibility WORKSPACE/PRIVATE)/list/view/kanban | ✅ | board `PUBLIC` via link |
@@ -836,6 +838,7 @@ Which use cases an audit item touches, and the story that asserts the fixed beha
 - **Refresh tokens:** Phase 1 uses a 24h JWT only; refresh rotation is a Phase 2 candidate.
 - **Multi-instance realtime:** Phase 1 uses single-instance in-memory rooms. Horizontal scaling (Redis pub/sub for cross-instance broadcast) is deferred; the room abstraction should be written so it can be swapped to a pub/sub backend later.
 - **Non-functional (Phase 1 targets, indicative):** pagination default `limit 50` on list endpoints; basic rate limiting on auth endpoints; WS reconnect backoff as in UC-18.
+  - **Rate limiting on the auth endpoints is backend item 8** (added 2026-12-19, [ADR-064](../architecture/adr/adr-064-the-sign-in-screens-forms-password-limit-and-return-address.md) §8): not built, and **needed before deployment**. The router has no limiter, and each login costs about a quarter of a second of CPU at bcrypt cost 12. Whether it sits in the app or at the hosting layer depends on where the app is hosted, and is not decided yet.
 
 ---
 
