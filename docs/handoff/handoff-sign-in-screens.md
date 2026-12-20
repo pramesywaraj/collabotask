@@ -218,8 +218,8 @@ Also try `"name":"   "` with a valid password and note the status (**see *Open p
 2. **`features/auth/password-rules.ts`:**
    - `checkPasswordRules(password)` returns `{ length, upper, lower, number, symbol }` with `[...password].length >= 8`, `\p{Lu}`, `\p{Ll}`, `\p{Nd}` and `[^\p{L}\p{Nd}\p{White_Space}]`, all with the `u` flag;
    - `passwordBytes(password)` and `MAX_PASSWORD_BYTES = 72`.
-3. **`features/auth/schemas.ts`:** `loginSchema` and `registerSchema`, with ADR-032 §7's wordings. Fields are trimmed before they are checked, as ADR-042 §15 does. The confirm field is compared with the password. The four rules fail the password with a message that is **never shown** (the checklist rows are the message); the 72-byte limit fails it with the visible wording *This password is too long, maximum 72 characters.*
-4. **Tests:** `password-rules.test.ts` runs every case in the shared JSON; `schemas.test.ts` checks each wording and the order of errors.
+3. **`features/auth/schemas.ts`:** `loginSchema` and `registerSchema`, with ADR-032 §7's wordings. Fields are trimmed before they are checked, as ADR-042 §15 does. The confirm field is compared with the password. The four rules fail the password with a message that is **never shown** (the checklist rows are the message); the 72-byte limit fails it with the visible wording *This password is too long, maximum 72 characters.* **The limit is checked first, and when it fails it is the only error reported for the password.** Otherwise 80 lowercase letters, which also fail the four rules, would carry the hidden message and show nothing (react-hook-form shows a field's first error). **Keep the wording as it is:** it says *characters* while the limit counts bytes, which ADR-064 §3 weighed and the user kept. Do not change it to *bytes*, and do not count characters on the server.
+4. **Tests:** `password-rules.test.ts` runs every case in the shared JSON; `schemas.test.ts` checks each wording and the order of errors, including that **80 lowercase letters give *This password is too long, maximum 72 characters.*** (the limit wins over the four rules) and that a short weak password gives no visible password message.
 
 **Expect:** the same 5 results, case for case, that the Go test gets from the same file.
 
@@ -393,7 +393,7 @@ CI=1 pnpm test:e2e                  # 14 passed, with the CSP; any retry is repo
 2. **`collabotask-frontend/README.md`:** `pnpm test:e2e`, the one-time `playwright install`, the `CI=1` production-build command, and that Postgres must be up. Remove *There is no sign-in screen yet*.
 3. **`handoff-ci-workflow.md`:** a pointer from *Playwright joins this workflow in 4b* to ADR-065 §7.
 4. **`docs/build-log.md`:** an entry *Login, Register and the browser tests (step 4b)*, with the commits, and what was left open (below).
-5. **`CLAUDE.md` › `## Now`:** back to *step 5, the backend items*, with the six left; **`handoff-after-design.md`:** 4b *Done*.
+5. **`CLAUDE.md` › `## Now`:** back to *step 5, the backend items*, with the **seven** left (items 1, 3, 4, 5, 6, 7 and 8); **`handoff-after-design.md`:** 4b *Done*.
 6. **The scaffold's *Left open* list:** note that the CSP's `ws://` origin is **still unproven** (the WebSocket is not built); the production-build journeys prove the HTTP origin only.
 
 **Expect:** no document says *Playwright later* or *Login coming next*.
@@ -449,7 +449,7 @@ CI=1 pnpm test:e2e                                                            # 
 ## Open points at approval, and what was decided
 
 1. **A whitespace-only name returns 500** (found by reading `ValidateRegisterInput`: Gin's `min=1` lets `"   "` through, the use case rejects it with a plain `fmt.Errorf`, and `MapDomainError`'s default maps that to 500; step 2 confirms it with a request). The form trims first, so only a direct API call reaches it. **Decided 2026-12-19 (the user, taking the recommendation): do not fix it in 4b.** Step 2 only confirms the status and writes it in the build log as a finding. The five plain `fmt.Errorf` validation errors are fixed together later, as one wrapped `ErrInvalidInput` mapped to 400, because fixing them now changes messages the existing tests check and widens step 2 beyond the password rules.
-2. **Fixed sizes as Tailwind values, not CSS variables** (the *Facts* table). This follows ADR-051 §8 rule 3 and what the scaffold did; ADR-050 §9's wording is older. Nothing to do unless you want the variables.
+2. **Fixed sizes as Tailwind values, not CSS variables** (the *Facts* table). This follows ADR-051 §8 rule 3 and what the scaffold did; ADR-050 §9's wording is older. **Decided 2026-12-20 (the user, taking the recommendation): Tailwind values, no new variables.**
 3. **The gallery gains the form message and the checklist row** (steps 3 and 9), so you can compare them with Penpot, including the Missed look that is awkward to reach by hand. **Decided 2026-12-19 (the user, taking the recommendation): add both.**
 4. **One PR, about twelve commits.** You chose one branch, so the review covers Go, TypeScript and CI together. The commits are one per step, so each can be read alone.
 
