@@ -20,7 +20,7 @@ import (
 func TestRegister(t *testing.T) {
 	validEmail := "alice@example.com"
 	validName := "Alice"
-	validPassword := "secret123"
+	validPassword := "Secret123!"
 	userID := uuid.New()
 
 	// expectCreate asserts the entity handed to Create is built correctly — the
@@ -68,6 +68,21 @@ func TestRegister(t *testing.T) {
 			setupMocks: func(u *mocks.MockUserRepository, h *mocks.MockPasswordHasher, tk *mocks.MockTokenGenerator) {
 			},
 			wantErrMsg: "at least 8 characters",
+		},
+		{
+			// No mock expectations: a call to the repository or the hasher fails the test.
+			name:  "password missing a rule → ErrWeakPassword, never hashed",
+			input: auth.RegisterInput{Email: validEmail, Name: validName, Password: "password1!"},
+			setupMocks: func(u *mocks.MockUserRepository, h *mocks.MockPasswordHasher, tk *mocks.MockTokenGenerator) {
+			},
+			wantErr: domain.ErrWeakPassword,
+		},
+		{
+			name:  "password over 72 bytes → ErrPasswordTooLong, never hashed",
+			input: auth.RegisterInput{Email: validEmail, Name: validName, Password: strings.Repeat("A", 70) + "a1!"},
+			setupMocks: func(u *mocks.MockUserRepository, h *mocks.MockPasswordHasher, tk *mocks.MockTokenGenerator) {
+			},
+			wantErr: domain.ErrPasswordTooLong,
 		},
 		{
 			name:  "empty name → validation error",

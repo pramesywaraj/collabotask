@@ -7,6 +7,8 @@ var (
 	ErrUserNotFound       = errors.New("user not found")
 	ErrEmailAlreadyExists = errors.New("email already exists")
 	ErrInvalidCredentials = errors.New("invalid email or password")
+	ErrWeakPassword       = errors.New("password needs at least 8 characters, an uppercase letter, a lowercase letter, a number and a symbol")
+	ErrPasswordTooLong    = errors.New("password must be at most 72 bytes")
 
 	// Workspace
 	ErrMemberNotFound            = errors.New("member not found")
