@@ -12,7 +12,13 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), csp()],
   server: { port: 3000, strictPort: true },
   preview: { port: 3000, strictPort: true },
-  resolve: { alias: { "@": path.resolve(import.meta.dirname, "./src") } },
+  resolve: {
+    alias: {
+      "@": path.resolve(import.meta.dirname, "./src"),
+      // The shared password examples sit in docs/; ESLint bans ../ and the app has no Node types (ADR-065 §8).
+      "@docs": path.resolve(import.meta.dirname, "../docs"),
+    },
+  },
   test: {
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
