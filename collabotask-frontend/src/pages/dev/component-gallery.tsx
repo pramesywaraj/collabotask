@@ -106,6 +106,8 @@ import {
 } from "@/components/common/icons";
 import { IDENTITY_HUES, type HueName } from "@/lib/identity-hues";
 import tokens from "@/styles/tokens.css?raw";
+import { PasswordChecklist } from "@/features/auth/components/password-checklist";
+import { checkPasswordRules } from "@/features/auth/password-rules";
 
 type Density = "fine" | "coarse" | null;
 
@@ -279,6 +281,37 @@ function FormParts() {
           <FormMessage>Wrong email or password.</FormMessage>
           <Button>Sign in</Button>
         </FieldGroup>
+      </div>
+    </Section>
+  );
+}
+
+// The Penpot board "Password rule — states" (ADR-032 §9): the field while typing "abcde1!", and after a failed press.
+function PasswordChecklists() {
+  const typed = checkPasswordRules("abcde1!");
+  return (
+    <Section title="Password rule">
+      <div className="flex gap-8">
+        {[false, true].map((missed) => (
+          <div key={String(missed)} className="flex w-[400px] flex-col gap-2">
+            <Label htmlFor={`gallery-rule-${missed}`}>Password</Label>
+            <Input
+              id={`gallery-rule-${missed}`}
+              type="password"
+              defaultValue="abcde1!"
+              aria-invalid={missed}
+              aria-describedby={`gallery-rules-${missed}`}
+            />
+            <PasswordChecklist
+              id={`gallery-rules-${missed}`}
+              rules={typed}
+              missed={missed}
+            />
+            <span className="text-muted-foreground text-xs">
+              {missed ? "After pressing (Missed)" : "While typing (Unmet, Met)"}
+            </span>
+          </div>
+        ))}
       </div>
     </Section>
   );
@@ -710,6 +743,7 @@ export function Component() {
       </div>
       <Fields />
       <FormParts />
+      <PasswordChecklists />
       <Buttons />
       <Avatars />
       <Skeletons />

@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { FormMessage } from "@/components/forms/form-message";
+import { clearFormMessageOnChange } from "@/lib/clear-form-message";
 import { describeSignInError } from "@/features/auth/sign-in-error";
 import { useLogin } from "@/features/auth/hooks/use-login";
 import { loginSchema, type LoginValues } from "@/features/auth/schemas";
@@ -28,13 +29,7 @@ export function LoginForm() {
     defaultValues: { email: "", password: "" },
   });
 
-  // The form message goes away when any field changes (ADR-032 §8 rule 5); the next press clears it too.
-  // Only when one shows: reset() mid-request would also drop Busy and lose the answer (ADR-018 §5).
-  const clearMessage = {
-    onChange: () => {
-      if (login.isError) login.reset();
-    },
-  };
+  const clearMessage = clearFormMessageOnChange(login);
 
   return (
     // noValidate: the browser's own bubbles would replace ADR-032 §7's wordings.
