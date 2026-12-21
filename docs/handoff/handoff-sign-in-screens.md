@@ -271,8 +271,10 @@ Also try `"name":"   "` with a valid password and note the status (**see *Open p
 **How:** `features/auth/components/auth-layout.tsx`:
 1. From `lg` (1024) up a grid, `lg:grid-cols-[560px_1fr]`; below it, the form alone, centred. Tailwind values, not variables (*Facts*).
 2. The form column: `bg-background`, the form 400 wide, centred, with the logo, a heading and the children.
-3. The `<aside>` **after** the form in the DOM, `hidden lg:flex`, filled `bg-scene-side`, padding 24, holding a block of at most 720 wide: the headline (`<p>`, 28/36, 500, `text-scene-heading`), the line (`<p>`, 16/24, `text-scene-text`, 8 below) and the drawing `<img src="/illustrations/login.svg" alt="" width="1536" height="1024" loading="lazy" class="h-auto w-full">`, 24 below.
+3. The `<aside>` **after** the form in the DOM, `hidden lg:block`, filled `bg-scene-side`, padding 24, holding a block of at most 720 wide: the headline (`<p>`, 20/28, 600, `text-scene-heading`), the line (`<p>`, 16/24, `text-scene-text`, 8 below) and the drawing `<img src="/illustrations/login.svg" alt="" width="1536" height="1024" loading="lazy" class="h-auto w-full">`, 24 below.
 4. Props: the heading, the headline, the line, and which drawing. A Vitest test checks the DOM order (form before aside), `alt=""` and that the aside carries `hidden`.
+
+*Corrected 2026-12-21, after the step 5–7 review:* this step first said `hidden lg:flex` and a 28/36 headline at 500. The later ADRs win: the headline is `type.title`, 20/28 (ADR-051 §1), titles and headings are 600 (ADR-053 §4), and both sides start 136 from the top instead of being centred (ADR-051 §1), so the aside is a plain block. The form's 28/36 heading is 600 too.
 
 **Expect:** a component, not yet routed.
 
@@ -389,10 +391,10 @@ CI=1 pnpm test:e2e                  # 14 passed, with the CSP; any retry is repo
 ## Step 12 — Closing docs *(after 9; finished last)*
 
 **How:**
-1. **`frontend-architecture.md`:** the layout line (Tailwind values, not `var(--auth-column)`); the guard's redirect and `next` (replacing *First-load 401s are unchanged*); the background check and Register's two clears under *Session expired*; the form tool in *Tooling*; the browser tests in *Tooling* in place of the *Later:* line.
+1. **`frontend-architecture.md`:** the layout line (Tailwind values, not `var(--auth-column)`); the scene's headline at 20/28 and 600, not 28/36 and 500 (ADR-051 §1, ADR-053 §4), and the `<aside>` as `hidden lg:block`, both sides starting 136 from the top, not centred both ways (ADR-051 §1); the guard's redirect and `next` (replacing *First-load 401s are unchanged*); the background check and Register's two clears under *Session expired*; the form tool in *Tooling*; the browser tests in *Tooling* in place of the *Later:* line.
 2. **`collabotask-frontend/README.md`:** `pnpm test:e2e`, the one-time `playwright install`, the `CI=1` production-build command, and that Postgres must be up. Remove *There is no sign-in screen yet*.
 3. **`handoff-ci-workflow.md`:** a pointer from *Playwright joins this workflow in 4b* to ADR-065 §7.
-4. **`docs/build-log.md`:** an entry *Login, Register and the browser tests (step 4b)*, with the commits, and what was left open (below).
+4. **`docs/build-log.md`:** an entry *Login, Register and the browser tests (step 4b)*, with the commits, and what was left open (below). Say that the signed-in check runs with `retry: false` on purpose: the form is already showing, so a second try would only delay the answer.
 5. **`CLAUDE.md` › `## Now`:** back to *step 5, the backend items*, with the **seven** left (items 1, 3, 4, 5, 6, 7 and 8); **`handoff-after-design.md`:** 4b *Done*.
 6. **The scaffold's *Left open* list:** note that the CSP's `ws://` origin is **still unproven** (the WebSocket is not built); the production-build journeys prove the HTTP origin only.
 
