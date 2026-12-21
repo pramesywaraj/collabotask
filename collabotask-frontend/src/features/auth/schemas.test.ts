@@ -143,7 +143,7 @@ describe("registerSchema", () => {
   it("says passwords don't match, and empty wins over mismatch", () => {
     expect(
       errors(registerSchema, { ...valid, confirm: "Password1?" }).confirm,
-    ).toEqual(["Passwords don't match."]);
+    ).toEqual(["Passwords don’t match."]);
     expect(errors(registerSchema, { ...valid, confirm: "" }).confirm[0]).toBe(
       "Confirm your password.",
     );

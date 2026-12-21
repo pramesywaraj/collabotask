@@ -11,7 +11,7 @@ export function describeSignInError(err: unknown): SignInError {
       return {
         field: null,
         message:
-          "Can't reach CollaboTask. Check your connection and try again.",
+          "Can’t reach CollaboTask. Check your connection and try again.",
       };
     }
     if (err.response.status === 409) {

@@ -296,6 +296,8 @@ Also try `"name":"   "` with a valid password and note the status (**see *Open p
 5. Copy: heading *Sign in*; headline *Plan your team's work on one board.*; line *Everyone sees each change the moment it happens.*; drawing `login.svg`.
 6. Vitest on the form for ADR-032 §8: errors only on press; after a press a field's error clears as its value passes; focus goes to the first field with an error; values are kept after a failure; the form message is `role="alert"`; a 401 shows *Wrong email or password.* and does **not** set `sessionEnded`.
 
+*Added 2026-12-21, after the step 8 review ([ADR-066](../architecture/adr/adr-066-curly-apostrophes-sign-in-placeholders-and-focus.md)):* the fields have placeholders, *Enter your email address* and *Enter password*; every on-screen apostrophe is curly, so step 6's *Can’t reach CollaboTask…* and step 4's *Passwords don’t match.* changed with this step; after a form message, focus stays on the button. Typing clears the form message only while one shows: clearing it mid-request also dropped Busy and lost the answer, a bug the review found. The Penpot board 2.1 does not have the placeholders yet (ADR-066, downstream edit 4), so leave them out of the comparison.
+
 **Expect:** at `http://localhost:3000/login` you see the split screen at 1440 wide, the form alone below 1024, and signing in with a real account lands you on the workspace list.
 
 **Check:**
@@ -316,7 +318,9 @@ Also try `"name":"   "` with a valid password and note the status (**see *Open p
 2. `register-form.tsx`: name, email, password with the checklist, **confirm password**; `autocomplete` `name`, `email`, `new-password` ×2; the name field stops at 255; the 409 goes on the email field and moves focus there; the 72-byte error uses the Input's message line.
 3. `pages/auth/register.tsx`: heading *Create an account*, button *Create account* / *Creating account…*; line under it *Already have an account?* **Sign in**, carrying `next`; headline *Bring your team onto one board.*; line *Create an account, make a workspace, and invite the people you work with.*; drawing `register.svg`. Register honours `next`, and lands on `/` without one.
 4. Add the checklist row to the gallery, to compare with the board *Password rule — states*.
-5. Vitest: the checklist ticking, each missed row after a press, confirm *Confirm your password.* and *Passwords don't match.*, the too-long message, focus order, the 409 case, and that Register clears the flag and the cache.
+5. Vitest: the checklist ticking, each missed row after a press, confirm *Confirm your password.* and *Passwords don’t match.*, the too-long message, focus order, the 409 case, and that Register clears the flag and the cache.
+
+6. **Follow [ADR-066](../architecture/adr/adr-066-curly-apostrophes-sign-in-placeholders-and-focus.md)** (added 2026-12-21): the placeholders *Enter your name*, *Enter your email address*, *Enter password*, *Enter password again*; curly apostrophes in all copy; focus stays on the button after a form message. Clear the form message on a field change only while one shows, as Login does.
 
 **Expect:** a new account can be made through the page and ends signed in on the workspace list; the checklist ticks as you type.
 
@@ -394,7 +398,7 @@ CI=1 pnpm test:e2e                  # 14 passed, with the CSP; any retry is repo
 1. **`frontend-architecture.md`:** the layout line (Tailwind values, not `var(--auth-column)`); the scene's headline at 20/28 and 600, not 28/36 and 500 (ADR-051 §1, ADR-053 §4), and the `<aside>` as `hidden lg:block`, both sides starting 136 from the top, not centred both ways (ADR-051 §1); the guard's redirect and `next` (replacing *First-load 401s are unchanged*); the background check and Register's two clears under *Session expired*; the form tool in *Tooling*; the browser tests in *Tooling* in place of the *Later:* line.
 2. **`collabotask-frontend/README.md`:** `pnpm test:e2e`, the one-time `playwright install`, the `CI=1` production-build command, and that Postgres must be up. Remove *There is no sign-in screen yet*.
 3. **`handoff-ci-workflow.md`:** a pointer from *Playwright joins this workflow in 4b* to ADR-065 §7.
-4. **`docs/build-log.md`:** an entry *Login, Register and the browser tests (step 4b)*, with the commits, and what was left open (below). Say that the signed-in check runs with `retry: false` on purpose: the form is already showing, so a second try would only delay the answer.
+4. **`docs/build-log.md`:** an entry *Login, Register and the browser tests (step 4b)*, with the commits, and what was left open (below). Say that the signed-in check runs with `retry: false` on purpose: the form is already showing, so a second try would only delay the answer. Name [ADR-066](../architecture/adr/adr-066-curly-apostrophes-sign-in-placeholders-and-focus.md) (curly apostrophes, the placeholders, focus after a form message), and list under what was left open that the Penpot boards 2.1 and 2.2 and the inventory's Account page row still lack the placeholders (ADR-066, downstream edits 4 and 5).
 5. **`CLAUDE.md` › `## Now`:** back to *step 5, the backend items*, with the **seven** left (items 1, 3, 4, 5, 6, 7 and 8); **`handoff-after-design.md`:** 4b *Done*.
 6. **The scaffold's *Left open* list:** note that the CSP's `ws://` origin is **still unproven** (the WebSocket is not built); the production-build journeys prove the HTTP origin only.
 

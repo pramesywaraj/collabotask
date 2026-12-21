@@ -22,7 +22,7 @@ describe("describeSignInError", () => {
 
   it("says it can't reach the server when there is no response or a timeout", () => {
     const message =
-      "Can't reach CollaboTask. Check your connection and try again.";
+      "Can’t reach CollaboTask. Check your connection and try again.";
     expect(describeSignInError({ isAxiosError: true })).toEqual({
       field: null,
       message,
