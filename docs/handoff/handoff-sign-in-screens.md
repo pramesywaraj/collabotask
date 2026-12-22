@@ -1,6 +1,6 @@
 # Handoff — step 4b: Login, Register and the browser tests
 
-**Written:** 2026-12-19 · **Status:** **plan, approved by the user on 2026-12-19.** Nothing is built yet: step 0 has not started. How the steps are run (sessions, reviewer) is decided separately.
+**Written:** 2026-12-19 · **Status:** **steps 0–12 built, 2026-12-20 to 2026-12-22; step 13 (push, PR, ruleset) is the user's and is left.** Approved by the user on 2026-12-19. The record is the [build log](../build-log.md)'s step 4b entry.
 **Branch:** `feat/sign-in-screens`, made from `main` at `d1c57d3` (the merge of PR #22).
 **Where it comes from:** [`handoff-after-design.md`](handoff-after-design.md) › step 4b. The decisions, with their reasons and the options turned down, are in two ADRs written in the planning session:
 - [ADR-064](../architecture/adr/adr-064-the-sign-in-screens-forms-password-limit-and-return-address.md): forms, the password limit, the return address, the background check
@@ -407,6 +407,8 @@ CI=1 pnpm test:e2e                  # 14 passed, with the CSP; any retry is repo
 **Expect:** no document says *Playwright later* or *Login coming next*.
 
 **Check:** `grep -rn "Coming next\|Playwright with Login" docs collabotask-frontend/README.md` returns nothing; `pnpm check` still passes (Prettier reads the Markdown in the app folder).
+
+*Corrected 2026-12-22, while doing this step:* the `grep` cannot return nothing. ADR-061, ADR-064, ADR-065 and this plan quote those words, and accepted ADRs are not edited; what must be clean is `frontend-architecture.md`, the README and the build log. In item 5, the backend items left are **eight**: the user added item 9 (Register's input checks). And 4b is marked *Built*, not *Done*, with `## Now` on step 13, because the PR is not open yet.
 
 **Commit:** `docs: record step 4b (Login, Register and the browser tests)`
 
