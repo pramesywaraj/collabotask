@@ -3,3 +3,7 @@ pnpm-lock.yaml
 # Hand-copied from the token export: keeps its upper-case hex (ADR-061 §3), which Prettier would lowercase
 src/styles/tokens.css
 .vitest/
+
+# Playwright's output
+playwright-report/
+test-results/

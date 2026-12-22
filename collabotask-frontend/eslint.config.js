@@ -58,7 +58,7 @@ const noInnerHtml = {
 };
 
 export default defineConfig([
-  globalIgnores(["dist"]),
+  globalIgnores(["dist", "playwright-report", "test-results"]),
   {
     files: ["**/*.{ts,tsx}"],
     extends: [
@@ -122,6 +122,11 @@ export default defineConfig([
   {
     files: ["src/components/common/icons.ts"],
     rules: { "no-restricted-imports": "off" },
+  },
+  {
+    // Playwright passes each fixture a function named use; it is not a React hook.
+    files: ["e2e/**"],
+    rules: { "react-hooks/rules-of-hooks": "off" },
   },
   {
     // shadcn's button.tsx exports buttonVariants beside Button

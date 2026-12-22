@@ -339,7 +339,7 @@ Also try `"name":"   "` with a valid password and note the status (**see *Open p
 
 **How:** in `collabotask-frontend/`:
 1. `pnpm add -D @playwright/test`, then `pnpm exec playwright install chromium webkit` (once per machine). Script `"test:e2e": "playwright test"`. It is **not** part of `pnpm check`, which stays fast and needs no servers.
-2. **`playwright.config.ts`:** `testDir: "e2e"`; two projects, `chromium` and `webkit`; `retries: CI ? 1 : 0`; `trace: "on-first-retry"`; reporter `list`, plus `html` (never auto-open) in CI. **`webServer`**, two entries:
+2. **`playwright.config.ts`:** `testDir: "e2e"`; two projects, `chromium` and `webkit`; `forbidOnly: CI`, so a leftover `test.only` fails the run; `retries: CI ? 1 : 0`; `trace: "on-first-retry"`; reporter `list`, plus `html` (never auto-open) in CI. **`webServer`**, two entries:
    - the API: `go run ./cmd/api`, `cwd: "../collabotask-backend"`, `env: { COOKIE_SECURE: "false", COOKIE_NAME: "token", AUTH_BCRYPT_COST: "4" }`, a generous `timeout` (the first compile is slow), a readiness `url` on port 8080 that answers without a session (`/api/v1/user/profile` answers 401, which Playwright accepts as *up*; confirm);
    - the app: `CI ? "pnpm build && pnpm preview" : "pnpm dev"` on port 3000, with `VITE_API_URL` and `VITE_WS_URL` in `env`;
    - `reuseExistingServer: !process.env.CI` on both.
@@ -349,7 +349,7 @@ Also try `"name":"   "` with a valid password and note the status (**see *Open p
    2. **Sign in:** an account made by `newAccount()` → *Sign in* → `/workspaces`.
    3. **Wrong password:** *Wrong email or password.* shows, the URL stays `/login`.
    4. **Taken email:** register with an existing email → *An account with this email already exists.* under the email field, and that field has focus.
-   5. **Signed-out link:** open `/workspaces` → `/login?next=%2Fworkspaces` → sign in → `/workspaces`.
+   5. **Signed-out link:** open `/workspaces?from=link` → `/login?next=%2Fworkspaces%3Ffrom%3Dlink` → sign in → `/workspaces?from=link`. The query is only there to tell this address from `/workspaces`, where a new account lands even when `next` is ignored.
    6. **Already signed in:** sign in, then open `/login` → you are sent on, and Back does not return to it.
    7. **Layout:** at 1440 the complementary region (the picture side) is visible; at 390 it is hidden.
 5. **Housekeeping:** the config and `e2e/` are covered by a TypeScript project (the one that already covers `vite.config.ts`); **Vitest excludes `e2e/`** (`test.exclude` keeping the defaults); `.gitignore`, `.prettierignore` and ESLint's `globalIgnores` gain `playwright-report/` and `test-results/`.
@@ -361,13 +361,15 @@ Also try `"name":"   "` with a valid password and note the status (**see *Open p
 docker compose -f ../collabotask-backend/docker-compose.yml up -d postgres   # if not running
 pnpm test:e2e                       # 14 passed (starts the API and the app; reuses them if running)
 pnpm check                          # still green: Vitest did not pick up e2e/
-# the production build, as CI runs it (stop your dev server first; both use port 3000):
+# the production build, as CI runs it (stop your dev server and your API first: it starts its own on ports 3000 and 8080):
 CI=1 pnpm test:e2e                  # 14 passed, with the CSP; any retry is reported as flaky
 ```
 
-**Prove the tests can fail** (do each, then undo it):
+**Prove the tests can fail** (do each with `CI=1`, then undo it; without it a running API is reused and keeps its own cookie name):
 - in `vite/csp.ts`, remove the API origin from `connect-src`; `CI=1 pnpm test:e2e` must fail with a CSP console error;
 - in the Playwright config set `COOKIE_NAME` to `__Host-token`; journey 1 must fail, because plain http rejects that cookie.
+
+*Corrected 2026-12-22, after the step 10 review:* journey 5 first opened plain `/workspaces`, and passed even with `next` ignored; `forbidOnly` was added; and `CI=1` needs your API stopped too, not only the dev server.
 
 **Commit:** `test(e2e): add Playwright with the sign-in journeys in Chromium and WebKit`
 
@@ -396,7 +398,7 @@ CI=1 pnpm test:e2e                  # 14 passed, with the CSP; any retry is repo
 
 **How:**
 1. **`frontend-architecture.md`:** the layout line (Tailwind values, not `var(--auth-column)`); the scene's headline at 20/28 and 600, not 28/36 and 500 (ADR-051 §1, ADR-053 §4), and the `<aside>` as `hidden lg:block`, both sides starting 136 from the top, not centred both ways (ADR-051 §1); the guard's redirect and `next` (replacing *First-load 401s are unchanged*); the background check and Register's two clears under *Session expired*; the form tool in *Tooling*; the browser tests in *Tooling* in place of the *Later:* line.
-2. **`collabotask-frontend/README.md`:** `pnpm test:e2e`, the one-time `playwright install`, the `CI=1` production-build command, and that Postgres must be up. Remove *There is no sign-in screen yet*.
+2. **`collabotask-frontend/README.md`:** `pnpm test:e2e`, the one-time `playwright install`, the `CI=1` production-build command (stop your dev server and your API first), and that Postgres must be up. Remove *There is no sign-in screen yet*.
 3. **`handoff-ci-workflow.md`:** a pointer from *Playwright joins this workflow in 4b* to ADR-065 §7.
 4. **`docs/build-log.md`:** an entry *Login, Register and the browser tests (step 4b)*, with the commits, and what was left open (below). Say that the signed-in check runs with `retry: false` on purpose: the form is already showing, so a second try would only delay the answer. Name [ADR-066](../architecture/adr/adr-066-curly-apostrophes-sign-in-placeholders-and-focus.md) (curly apostrophes, the placeholders, focus after a form message), and list under what was left open that the Penpot boards 2.1 and 2.2 and the inventory's Account page row still lack the placeholders (ADR-066, downstream edits 4 and 5).
 5. **`CLAUDE.md` › `## Now`:** back to *step 5, the backend items*, with the **seven** left (items 1, 3, 4, 5, 6, 7 and 8); **`handoff-after-design.md`:** 4b *Done*.
