@@ -10,7 +10,11 @@ export default defineConfig({
   forbidOnly: CI, // a leftover test.only would skip the other journeys and still pass
   retries: CI ? 1 : 0,
   reporter: CI ? [["list"], ["html", { open: "never" }]] : "list",
-  use: { baseURL: "http://localhost:3000", trace: "on-first-retry" },
+  use: {
+    baseURL: "http://localhost:3000",
+    trace: "on-first-retry",
+    screenshot: "only-on-failure",
+  },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     { name: "webkit", use: { ...devices["Desktop Safari"] } },
@@ -19,6 +23,7 @@ export default defineConfig({
     {
       command: "go run ./cmd/api",
       cwd: "../collabotask-backend",
+      stdout: "pipe", // the API logs its fatal errors there; Playwright hides it by default
       // Plain http needs the plain cookie (SRS §3.5); cost 4 makes each registration cheap.
       env: {
         COOKIE_SECURE: "false",
