@@ -10,7 +10,7 @@ every later ADR that changed it and which section changed.
 
 **Areas:**
 - [Backend](#backend): 001–010, 014–016
-- [Frontend architecture](#frontend-architecture): 011–013, 061–063
+- [Frontend architecture](#frontend-architecture): 011–013, 061–065
 - [Design](#design): 017–060, in seven smaller groups
 - [ADRs that touch both sides](#adrs-that-touch-both-sides)
 - [Adding an ADR](#adding-an-adr)
@@ -51,6 +51,8 @@ How the app is built, before any design. The working detail is in
 | [061](adr-061-the-app-zone-scaffold.md) | The app-zone scaffold: React Router data mode, React 19 and Tailwind v4, exact hex, `TabularNumber`, `data-density`, a build-only CSP, development on port 3000 |
 | [062](adr-062-list-max-height-becomes-a-variable.md) | `size.list-max-height` becomes a CSS variable, since it changes with density (narrows ADR-051 §8 rule 3) |
 | [063](adr-063-the-app-zone-folder-structure.md) | The app-zone folder structure: `app/` → `pages/` → `features/` → shared code, features never import each other, each feature handles its own WebSocket frames, kebab-case, named exports, enforced by ESLint (narrows 011, 012, 061) |
+| [064](adr-064-the-sign-in-screens-forms-password-limit-and-return-address.md) | The sign-in screens: react-hook-form + zod for every form, one shared password-rules function, a 72-byte password limit, the guard keeping `?next=`, Login and Register showing the form at once and checking in the background (settles 063 §6's open line; extends 032 §7; moves backend item 2 into the 4b branch, adds item 8) |
+| [065](adr-065-the-browser-tests.md) | The browser tests: what earns a Playwright test, who tests what, Playwright starting the API and the app, unique test data, dev server locally and the production build in CI, the console-error guard, Chromium + WebKit, a required `e2e` job, shared password examples |
 
 ## Design
 
@@ -138,6 +140,8 @@ the appendix of [`handoff-after-design.md`](../../handoff/handoff-after-design.m
 | [058](adr-058-what-the-proof-run-changed.md) | What the proof run changed |
 | [059](adr-059-workspace-tile-skeleton-height.md) | The height of 2.3's loading blocks |
 | [060](adr-060-drawings-on-the-workspace-load-failures.md) | A drawing on 2.3's and 2.4's load failures |
+| [066](adr-066-curly-apostrophes-sign-in-placeholders-and-focus.md) | Curly apostrophes on screen, a placeholder in every sign-in field, and focus after a form message (narrows 032 §7 and §8) |
+| [067](adr-067-the-show-password-button.md) | The show-password button in every password field (settles 032's and 064's *Out of scope* line) |
 
 ---
 
@@ -156,6 +160,7 @@ Listed once above, under the area where the decision was made. Look here when wo
 | [043](adr-043-the-lists.md) | Design | Refuse removing the workspace owner, and leaving a board sends `MEMBER_REMOVED` (backend items 4 and 5) |
 | [053](adr-053-the-board-in-its-colour.md) | Design | The workspace list carries its boards, and `board_count` is fixed (backend item 7) |
 | [054](adr-054-the-move-and-the-name-tag.md) | Design | Every change message carries `actor_id` (backend item 6) |
+| [064](adr-064-the-sign-in-screens-forms-password-limit-and-return-address.md) | Frontend architecture | Backend item 2 (the server's password rules and 72-byte limit) is built with the sign-in screens; backend item 8 (rate limiting on the auth endpoints) is added |
 
 The backend items are listed in full in `CLAUDE.md` › `## Now`.
 
@@ -163,7 +168,7 @@ The backend items are listed in full in `CLAUDE.md` › `## Now`.
 
 ## Adding an ADR
 
-1. Take the next number, whatever the area (the last one is 063). Name the file
+1. Take the next number, whatever the area (the last one is 067). Name the file
    `adr-NNN-short-title.md` and put it in this folder.
 2. Add one line to the right table above. If it changes something on the other side, add a row to
    *ADRs that touch both sides* too.

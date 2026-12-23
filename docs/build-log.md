@@ -17,6 +17,9 @@ The roadmap is spec §9.1. The pointer to current work is `## Now` in `CLAUDE.md
 | ⑤ | Post-Phase-1 integrity pass | ✅ 2026-10-26 | ADR-010/015/016, migration 000009 |
 | — | Frontend architecture | ✅ settled, not built | ADR-011/012/013 |
 | — | App-zone scaffold | ✅ 2026-12-16 | ADR-061/062 |
+| — | App-zone folder structure (step 4′) | ✅ 2026-12-17 | ADR-063 |
+| — | CI workflow (step 4a) | ✅ 2026-12-18 | [handoff](handoff/handoff-ci-workflow.md) |
+| — | Login, Register and the browser tests (step 4b) | ✅ built 2026-12-22, not merged | ADR-064/065/066/067 |
 
 ---
 
@@ -461,7 +464,7 @@ Docs on the same branch: the token export (`7096cba`), ADR-061 (`8aea774`), the 
 - **Not yet seen:** a busy Ghost button while hovered, the chosen Select item and the chosen day while hovered, the Logo beside the file's *Brand* page (step 14), and the favicon in a real tab (step 10).
 - **The people picker's ring** (the current Command row's ring 4px from the input): look again with the real picker and real names (step 14).
 - **No screen for a backend that is down** or answers 5xx on first load: the guard rethrows and React Router shows its own page (step 12).
-- **The `ws://` origin in the CSP** is unproven until the WebSocket connects (step 13).
+- **The `ws://` origin in the CSP** is unproven until the WebSocket connects (step 13). Still so after step 4b: its browser tests on the production build prove the HTTP origin only.
 - **The board route needs its own `ErrorBoundary`** (2.12) when it starts fetching; until then the workspace layout's catches its errors (step 12).
 
 **Next:** the folder structure (below), then step 4a, the CI workflow.
@@ -495,3 +498,56 @@ Plan and decisions: [`handoff/handoff-ci-workflow.md`](handoff/handoff-ci-workfl
 **Then, on `ci/path-filter` (2026-12-18):** decision 4 revisited. A first job, `changes` (`dorny/paths-filter@v4`), lets each part run on a PR only when its files change: `backend` on `collabotask-backend/**`, `frontend` on `collabotask-frontend/**` and `docs/architecture/tokens/**`, both on `.github/workflows/**`; a job with nothing to check reports *Skipped*, which counts as passing. Pushes to `main` always run both. The ruleset gains `changes` as a third required check. See the handoff's *Decision 4 revisited*.
 
 **Next:** step 4b, Playwright, with Login and Register.
+
+## Login, Register and the browser tests (step 4b) ✅ built 2026-12-20 to 2026-12-22, not merged yet
+
+[ADR-064](architecture/adr/adr-064-the-sign-in-screens-forms-password-limit-and-return-address.md) · [ADR-065](architecture/adr/adr-065-the-browser-tests.md) · [ADR-066](architecture/adr/adr-066-curly-apostrophes-sign-in-placeholders-and-focus.md) · [ADR-067](architecture/adr/adr-067-the-show-password-button.md) · [the plan](handoff/handoff-sign-in-screens.md), approved 2026-12-19 · branch `feat/sign-in-screens`
+
+The app's first two screens, backend item 2, and the first tests that drive a real browser.
+
+- **The server refuses a weak or too-long password** (backend item 2): UC-01's five checks and bcrypt's 72-byte limit, both 400 `VALIDATION_ERROR`. Go and TypeScript are tested on the same file, `docs/spesifications/001-password-rule-cases.json`, so the two cannot drift.
+- **Forms are react-hook-form + zod**, the pattern for every later form. shadcn's Field is written by hand in `components/ui/field.tsx`, and the form's email check uses the server's own pattern.
+- **Login and Register** on the split layout, with Register's live password checklist. **ADR-066** came out of step 8's review: curly apostrophes in all on-screen text, a placeholder in every sign-in field, and focus staying on the button after a form message.
+- **A show-password button in every password field** (**ADR-067**, added 2026-12-23 after the by-hand check): `features/auth/components/password-input.tsx`.
+- **The address survives sign-in:** the guard redirects to `/login?next=…`, and both screens honour it.
+- **The signed-in check runs behind the form**, always as a fresh request. It has `retry: false` on purpose: the form is already showing, so a second try would only delay the answer.
+- **Seven Playwright journeys in Chromium and WebKit**, 14 tests, failing on any console error except the browser's own line for a 4xx. They run on the dev server locally and on the production build, CSP included, in a fourth CI job, `e2e`.
+- `pnpm check` passes with 227 tests in 36 files.
+
+**Three things step 11 added that the plan does not mention:**
+- **`screenshot: "only-on-failure"`** in `playwright.config.ts`. ADR-065 §7 says the uploaded report has screenshots, and step 10's list of settings left it out.
+- **`stdout: "pipe"`** on the API's `webServer` entry. The API logs its fatal errors to stdout, which Playwright hides by default, so a broken migration showed only *exit status 1*.
+- **The `e2e` job's Go cache key also includes `pnpm-lock.yaml`.** With `go.sum` alone it would share `backend`'s cache, and could save one without the race build.
+
+The commits, in order:
+- `2b7ce9d` docs: add ADR-064 and ADR-065 and the approved plan for step 4b
+- `8f9b1ac` docs: settle four open points in the 4b plan
+- `4558439` docs: spec the password limit, add the shared examples, move item 2 into 4b, add item 8
+- `eae19e0` feat(api): check the four password rules and the 72-byte limit on register
+- `8185ee4` feat(app): add react-hook-form, zod, the form parts and the form message
+- `ef91328` feat(app): add the password rules and the sign-in schemas, tested on the shared examples
+- `08923b5` feat(app): keep the requested address when the guard sends you to sign in
+- `17d6deb` feat(app): add the sign-in calls, the error wordings and the signed-in check
+- `6061c59` feat(app): add the split sign-in layout
+- `97df219` docs: correct step 7 of the 4b plan and note the step 5-7 review's follow-ups
+- `3360759` feat(app): build the Login screen
+- `6d1368e` feat(app): build the Register screen and the password checklist
+- `cbae9d7` test(e2e): add Playwright with the sign-in journeys in Chromium and WebKit
+- `4fa8f70` ci: run the browser tests in a required e2e job
+
+**Unproven until the PR's first run:**
+- WebKit on Linux. Its console wording may differ, which the console guard's 4xx exemption depends on.
+- `localhost` in CI, which can resolve to IPv6 and make a server look down to Playwright.
+- The `e2e` job's separate Go cache.
+
+**Left open:**
+- **`e2e` is not in the ruleset on `main` yet**, so a red one does not block a merge. The user adds it after the first run (step 13, E3).
+- **Some register requests answer 500 where they should answer 400** (confirmed by request, 2026-12-22). `ValidateRegisterInput`'s five older checks return plain errors, which `MapDomainError` turns into 500.
+  - A name of only spaces, or an email such as `o'brien@example.test`: only a direct API call reaches these, because the form stops both.
+  - **A name of 255 characters or fewer but over 255 bytes** (200 `é`, for example): the form lets it through and shows *Something went wrong on our side. Try again.* The server counts bytes; the form, Gin and the database count characters.
+  - Both are the new **backend item 9** in `CLAUDE.md`.
+- **The design file is behind the code:** Penpot's 2.1 and 2.2, and the inventory's Account page row, still lack ADR-066's placeholders (its downstream edits 4 and 5) and ADR-067's show-password button (its edit 3).
+- **The `ws://` origin in the CSP** is still unproven, because nothing connects a WebSocket yet.
+- **2.13 *Session expired*** is still a placeholder.
+
+**Next:** step 13 of the plan (the user: push, PR, ruleset), then step 5 of [`handoff-after-design.md`](handoff/handoff-after-design.md), the eight backend items.

@@ -44,6 +44,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -86,6 +92,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { setDensityOverride } from "@/lib/density";
 import { overlaySurface } from "@/lib/styles";
+import { FormMessage } from "@/components/forms/form-message";
 import { BoardMark } from "@/components/common/board-mark";
 import { IconButton } from "@/components/common/icon-button";
 import { Logo } from "@/components/common/logo";
@@ -99,6 +106,8 @@ import {
 } from "@/components/common/icons";
 import { IDENTITY_HUES, type HueName } from "@/lib/identity-hues";
 import tokens from "@/styles/tokens.css?raw";
+import { PasswordChecklist } from "@/features/auth/components/password-checklist";
+import { checkPasswordRules } from "@/features/auth/password-rules";
 
 type Density = "fine" | "coarse" | null;
 
@@ -238,6 +247,71 @@ function Fields() {
         <Label htmlFor="gallery-label">Board name</Label>
         <Input id="gallery-label" placeholder="Launch plan" />
         <span className="text-muted-foreground text-xs">Label</span>
+      </div>
+    </Section>
+  );
+}
+
+// Login straight after a 401, as the Penpot board "Form message — states" draws it (ADR-032 §9).
+function FormParts() {
+  return (
+    <Section title="Field error and Form message">
+      <div className="w-[400px]">
+        <FieldGroup>
+          <Field>
+            <FieldLabel htmlFor="gallery-email">Email</FieldLabel>
+            <Input
+              id="gallery-email"
+              defaultValue="ada@example"
+              aria-invalid
+              aria-describedby="gallery-email-error"
+            />
+            <FieldError id="gallery-email-error">
+              Enter a valid email address.
+            </FieldError>
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="gallery-password">Password</FieldLabel>
+            <Input
+              id="gallery-password"
+              type="password"
+              defaultValue="secret"
+            />
+          </Field>
+          <FormMessage>Wrong email or password.</FormMessage>
+          <Button>Sign in</Button>
+        </FieldGroup>
+      </div>
+    </Section>
+  );
+}
+
+// The Penpot board "Password rule — states" (ADR-032 §9): the field while typing "abcde1!", and after a failed press.
+function PasswordChecklists() {
+  const typed = checkPasswordRules("abcde1!");
+  return (
+    <Section title="Password rule">
+      <div className="flex gap-8">
+        {[false, true].map((missed) => (
+          <div key={String(missed)} className="flex w-[400px] flex-col gap-2">
+            <Label htmlFor={`gallery-rule-${missed}`}>Password</Label>
+            <Input
+              id={`gallery-rule-${missed}`}
+              type="password"
+              defaultValue="abcde1!"
+              aria-invalid={missed}
+              aria-describedby={`gallery-rules-${missed}`}
+            />
+            <PasswordChecklist
+              id={`gallery-rules-${missed}`}
+              rules={typed}
+              missed={missed}
+            />
+            <span className="text-muted-foreground text-xs">
+              {missed ? "After pressing (Missed)" : "While typing (Unmet, Met)"}
+            </span>
+          </div>
+        ))}
       </div>
     </Section>
   );
@@ -668,6 +742,8 @@ export function Component() {
         </div>
       </div>
       <Fields />
+      <FormParts />
+      <PasswordChecklists />
       <Buttons />
       <Avatars />
       <Skeletons />

@@ -3,12 +3,14 @@
 The **app zone** of Collabotask: a React + Vite single-page app for sign-in, registration and the Kanban
 board itself. The landing page is a separate Astro site, not yet written.
 
-> **Status: the scaffold is built.** Tooling, the design tokens (Light, Dark, Fine, Coarse), every shadcn
-> component the design restyles, the route tree with its guard and redirects, and the production CSP are in
-> place. There are no screens yet: every page is a placeholder until the feature branches, starting with
-> Login and Register. The decisions behind it are in
-> [ADR-061](../docs/architecture/adr/adr-061-the-app-zone-scaffold.md), and the step-by-step record is
-> [the scaffold plan](../docs/handoff/handoff-app-zone-scaffold.md).
+> **Status: the scaffold, Login and Register are built.** Tooling, the design tokens (Light, Dark, Fine,
+> Coarse), every shadcn component the design restyles, the route tree with its guard and redirects, the
+> production CSP, the two sign-in screens and the browser tests are in place. The workspace, board and card
+> pages are still placeholders. The decisions are in
+> [ADR-061](../docs/architecture/adr/adr-061-the-app-zone-scaffold.md) (the scaffold),
+> [ADR-064](../docs/architecture/adr/adr-064-the-sign-in-screens-forms-password-limit-and-return-address.md)
+> (the sign-in screens) and [ADR-065](../docs/architecture/adr/adr-065-the-browser-tests.md) (the browser
+> tests).
 
 ---
 
@@ -25,7 +27,7 @@ cp .env.example .env.local
 pnpm dev               # http://localhost:3000
 ```
 
-The app talks to the backend directly, cross-origin, with no proxy. Anything past the sign-in redirect
+The app talks to the backend directly, cross-origin, with no proxy. Signing in, and everything after it,
 needs the API running on `:8080`, with Postgres in Docker and the API through Go:
 
 ```bash
@@ -39,8 +41,7 @@ app on `http://localhost:3000` needs. The backend's `.env` for local use is in s
 [the scaffold plan](../docs/handoff/handoff-app-zone-scaffold.md). If another Postgres already holds port
 5432, set `DB_PORT` to a free one such as `5433` in that `.env`: the container and the API both follow it.
 
-There is no sign-in screen yet. To sign in, call `POST /auth/login` in the backend's Swagger UI
-(`http://localhost:8080/swagger/index.html`): the cookie it sets for `localhost` is sent by the app too.
+Then make an account at `http://localhost:3000/register`.
 
 ## Scripts
 
@@ -57,11 +58,37 @@ pnpm check:tokens      # the code's tokens against the design file's export (bel
 pnpm check:names       # fails on a capital letter in any file or folder name under src/
 pnpm test              # Vitest, once
 pnpm test:watch        # Vitest, watching
+pnpm test:e2e          # Playwright, the browser tests (below); not part of pnpm check
 pnpm build:gallery     # a production build that keeps the gallery; never deploy it
 ```
 
 `pnpm dev` and `pnpm preview` both use port 3000, the one the backend's CORS allows: stop one before
 starting the other.
+
+## Browser tests
+
+Playwright runs the sign-in journeys in `e2e/`, in Chromium and WebKit, against the real API and database.
+Download the two browsers once per machine, and have Postgres running:
+
+```bash
+pnpm exec playwright install chromium webkit                                 # once per machine
+docker compose -f ../collabotask-backend/docker-compose.yml up -d postgres
+pnpm test:e2e
+```
+
+It starts the API and `pnpm dev` itself, or uses them if they are already running.
+
+**On the production build, as CI runs it:** stop your dev server **and your API** first, because it starts
+its own on ports 3000 and 8080. Use it when a change touches the API address, the CSP or a library that adds
+scripts or styles: a CSP block never shows on the dev server.
+
+```bash
+CI=1 pnpm test:e2e
+```
+
+Each run leaves its accounts in your dev database. To clear them:
+`DELETE FROM users WHERE email LIKE 'e2e-%@example.test'`. What earns a browser test, and what belongs in
+Vitest instead, is in [ADR-065](../docs/architecture/adr/adr-065-the-browser-tests.md) §1 and §2.
 
 ## Environment variables
 

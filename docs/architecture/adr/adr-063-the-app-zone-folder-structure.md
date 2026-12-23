@@ -1,7 +1,9 @@
 # ADR-063: The App-Zone Folder Structure — Layers, Pages, Names and Import Rules
 
 - **Status:** Accepted (2026-12-17). Settled in a grilling session before any screen was built; built on
-  the branch `refactor/frontend-structure`.
+  the branch `refactor/frontend-structure`. **§6's open `schemas.ts` line is closed by
+  [ADR-064](adr-064-the-sign-in-screens-forms-password-limit-and-return-address.md) §1** (2026-12-19): a
+  library is adopted (react-hook-form + zod), so `schemas.ts` holds each form's zod schema.
 - **Date:** 2026-12-17
 - **Scope:** where code lives in `collabotask-frontend/src/`, how files are named, and which folder may
   import which. It **supersedes or narrows** these, and nothing else in them:

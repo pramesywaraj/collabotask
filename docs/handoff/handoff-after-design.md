@@ -1,6 +1,6 @@
 # Handoff — after the design file: what comes next
 
-**Written:** 2026-12-10 · **Updated:** 2026-12-18 (step 4a, the CI workflow, merged in PR #20; 4b next)
+**Written:** 2026-12-10 · **Updated:** 2026-12-22 (step 4b built on `feat/sign-in-screens`, PR not open yet; backend item 9 added)
 **Repo:** `collabotask`
 **Branch:** `feat/app-zone-scaffold`, made from `main` at `20b2f4f` (the merge of PR #17). Steps 3 and 4
 both happen on this branch: the token export is its first commit (`7096cba`), and the scaffold follows.
@@ -9,8 +9,9 @@ both happen on this branch: the token export is its first commit (`7096cba`), an
 
 The Penpot design file `Collabotask App` is finished: the second design review closed on 2026-12-10
 (ADR-052 to ADR-060). It has 301 tokens, the binding check is clean on all nine pages, and the file is
-left in Light + Fine. **The app zone's scaffold is built** (step 4, 2026-12-16): `collabotask-frontend/`, no
-screens yet. The backend is complete apart from the seven items in step 5.
+left in Light + Fine. **The app zone's scaffold is built** (step 4, 2026-12-16): `collabotask-frontend/`.
+**Login and Register are its first screens** (step 4b, 2026-12-22). The backend is complete apart from the
+eight items in step 5.
 
 | Step | What | Status |
 |---|---|---|
@@ -20,11 +21,11 @@ screens yet. The backend is complete apart from the seven items in step 5.
 | 4 | Scaffold the app zone | **Done** 2026-12-16: [`handoff-app-zone-scaffold.md`](handoff-app-zone-scaffold.md), ADR-061/062, the [build log](../build-log.md) entry |
 | 4′ | The app zone's folder structure | **Done** 2026-12-17: PR #19, merged into `main`; [ADR-063](../architecture/adr/adr-063-the-app-zone-folder-structure.md), the [build log](../build-log.md) entry |
 | 4a | CI: one GitHub Actions workflow for both halves | **Done** 2026-12-18: PR #20, merged into `main`, with the ruleset requiring both checks; [`handoff-ci-workflow.md`](handoff-ci-workflow.md), the [build log](../build-log.md) entry |
-| 4b | Playwright, the browser tests | With Login and Register, the first feature branch |
-| 5 | The seven backend items | Own branch, before the screens that need them |
+| 4b | Playwright, the browser tests | **Built** 2026-12-22, with Login and Register, on `feat/sign-in-screens`; PR not open yet (step 13 of [`handoff-sign-in-screens.md`](handoff-sign-in-screens.md)); ADR-064/065/066/067, the [build log](../build-log.md) entry |
+| 5 | The eight backend items | Own branch, before the screens that need them |
 | 6 | `gofmt` on five backend files | **Done** (`8e14ff0`) |
 
-The order was the user's call (2026-12-10): clean up, merge, export the tokens, scaffold. The user added step 4′, the folder structure, on 2026-12-17. Step 4a is done; 4b is next.
+The order was the user's call (2026-12-10): clean up, merge, export the tokens, scaffold. The user added step 4′, the folder structure, on 2026-12-17. Step 4a is done and 4b is built; step 5 is next once 4b merges.
 
 **Working rules that apply throughout** (from memory and `CLAUDE.md`): plan non-trivial work and wait
 for approval before coding; never commit without being asked, and leave changes staged; commit messages
@@ -203,29 +204,35 @@ workflow on its own small branch once the scaffold is on `main`:
 check should block merging. Also ask whether the integration tests (`tests/integration/`, which need Docker)
 run in CI: they catch database bugs but are the slow part. CI runs on GitHub's servers, so it's outward-facing.
 
-## 4b. Playwright, with Login and Register
+## 4b. Playwright, with Login and Register · built 2026-12-22
+
+> Built by [`handoff-sign-in-screens.md`](handoff-sign-in-screens.md). The question below is answered in
+> [ADR-065](../architecture/adr/adr-065-the-browser-tests.md) §3: Playwright starts the API and the app, not
+> Postgres. The text is kept as it was written.
 
 Decided 2026-12-11. Add Playwright in the Login + Register branch, the first feature branch after the
 scaffold. Before Login there is nothing to click through. Sign-in is the first flow it covers: the cookie,
 CORS, the `?next=` return and the `_authenticated` guard. **Decide in that branch:** whether the tests start
 the Go backend and Postgres themselves, or expect them running.
 
-## 5. The seven backend items: one pass, its own branch
+## 5. The eight backend items: one pass, its own branch
 
 None of them blocks the scaffold. Each must land **before the screen that needs it is built**, not
-before it is drawn. The full wording, with file names, is in `CLAUDE.md` › `## Now` › *Seven backend
+before it is drawn. The full wording, with file names, is in `CLAUDE.md` › `## Now` › *Eight backend
 items are open*. Edit the SRS first where an item says so. The ADR index's *ADRs that touch both sides*
 table shows which ADR opened each.
 
 | # | Item | Needed before building |
 |---|---|---|
 | 1 | `archived` query parameter on `GET /workspace/:id/board` | The Archived list |
-| 2 | The four password rules on the server, and a 400 instead of a 500 above bcrypt's 72 bytes | 2.2 Register |
+| 2 | The four password rules on the server, and a 400 instead of a 500 above bcrypt's 72 bytes | **Built in 4b** (ADR-064 §7), before Register |
 | 3 | A live message when a workspace is deleted (decide the SRS wording first) | 2.5 The board page |
 | 4 | Stop an admin from removing the workspace owner (`ErrCannotRemoveOwner`) | The members list |
 | 5 | Leaving a board sends `MEMBER_REMOVED` | The members list |
 | 6 | `actor_id` on every mutation frame | The teammate name tag |
 | 7 | The workspace list carries its boards, and the `board_count` bug is fixed | 2.3 Workspaces |
+| 8 | Rate limiting on the auth endpoints (ADR-064 §8; where it sits is not decided) | Deployment |
+| 9 | Register's input checks answer 400, not 500, and a name's 255 limit counts characters | Nothing waits for it, but the Register form can already reach the 500 |
 
 After item 3, add 2.12's third wording, *This board's workspace was deleted.*, to the design file.
 

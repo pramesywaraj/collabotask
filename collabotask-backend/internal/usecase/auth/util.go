@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"collabotask/internal/domain"
 	"fmt"
 	"strings"
 )
@@ -35,6 +36,13 @@ func ValidateRegisterInput(input RegisterInput) error {
 	}
 	if len(input.Password) < minPasswordLen {
 		return fmt.Errorf("password must be at least %d characters", minPasswordLen)
+	}
+	// Before the rules, so a too-long password always gets this error (bcrypt refuses it anyway).
+	if len(input.Password) > maxPasswordBytes {
+		return domain.ErrPasswordTooLong
+	}
+	if !CheckPasswordRules(input.Password).AllMet() {
+		return domain.ErrWeakPassword
 	}
 	return nil
 }

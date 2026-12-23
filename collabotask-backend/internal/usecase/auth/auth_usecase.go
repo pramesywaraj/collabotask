@@ -10,6 +10,8 @@ import (
 
 const (
 	minPasswordLen = 8
+	// bcrypt's own limit, counted in bytes (SRS UC-01, ADR-064 §3).
+	maxPasswordBytes = 72
 )
 
 var emailRegex = regexp.MustCompile(`^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$`)

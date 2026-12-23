@@ -418,4 +418,5 @@ PR is the real test: both jobs **Skipped**, mergeable in about 10 seconds.
 `workflow_dispatch` (decision 4), path filters at the workflow level (decision 4; see *Decision 4
 revisited* for the job-level ones), Dependabot, a status badge in the README, a
 `go mod tidy` drift check.
-Playwright joins this workflow in 4b.
+Playwright joined this workflow in 4b, as a fourth job, `e2e`: see
+[ADR-065](../architecture/adr/adr-065-the-browser-tests.md) §7.

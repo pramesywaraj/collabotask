@@ -24,4 +24,6 @@ export { SidebarSimpleIcon } from "@phosphor-icons/react/dist/csr/SidebarSimple"
 export { CircleIcon } from "@phosphor-icons/react/dist/csr/Circle";
 export { LockIcon } from "@phosphor-icons/react/dist/csr/Lock";
 export { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
+export { EyeIcon } from "@phosphor-icons/react/dist/csr/Eye";
+export { EyeSlashIcon } from "@phosphor-icons/react/dist/csr/EyeSlash";
 export { IconContext } from "@phosphor-icons/react/dist/lib/context";
