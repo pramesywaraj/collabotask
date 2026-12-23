@@ -19,7 +19,7 @@ The roadmap is spec §9.1. The pointer to current work is `## Now` in `CLAUDE.md
 | — | App-zone scaffold | ✅ 2026-12-16 | ADR-061/062 |
 | — | App-zone folder structure (step 4′) | ✅ 2026-12-17 | ADR-063 |
 | — | CI workflow (step 4a) | ✅ 2026-12-18 | [handoff](handoff/handoff-ci-workflow.md) |
-| — | Login, Register and the browser tests (step 4b) | ✅ built 2026-12-22, not merged | ADR-064/065/066/067 |
+| — | Login, Register and the browser tests (step 4b) | ✅ merged 2026-12-23 (PR #23) | ADR-064/065/066/067 |
 
 ---
 
@@ -499,7 +499,7 @@ Plan and decisions: [`handoff/handoff-ci-workflow.md`](handoff/handoff-ci-workfl
 
 **Next:** step 4b, Playwright, with Login and Register.
 
-## Login, Register and the browser tests (step 4b) ✅ built 2026-12-20 to 2026-12-22, not merged yet
+## Login, Register and the browser tests (step 4b) ✅ built 2026-12-20 to 2026-12-23, merged 2026-12-23 (PR #23)
 
 [ADR-064](architecture/adr/adr-064-the-sign-in-screens-forms-password-limit-and-return-address.md) · [ADR-065](architecture/adr/adr-065-the-browser-tests.md) · [ADR-066](architecture/adr/adr-066-curly-apostrophes-sign-in-placeholders-and-focus.md) · [ADR-067](architecture/adr/adr-067-the-show-password-button.md) · [the plan](handoff/handoff-sign-in-screens.md), approved 2026-12-19 · branch `feat/sign-in-screens`
 
@@ -534,14 +534,15 @@ The commits, in order:
 - `6d1368e` feat(app): build the Register screen and the password checklist
 - `cbae9d7` test(e2e): add Playwright with the sign-in journeys in Chromium and WebKit
 - `4fa8f70` ci: run the browser tests in a required e2e job
+- `6900e94` docs: record step 4b (Login, Register and the browser tests)
+- `d80c73d` docs: correct the dark mode check in the 4b plan
+- `8f48c68` feat(app): add a show password button to the sign in screens
 
-**Unproven until the PR's first run:**
-- WebKit on Linux. Its console wording may differ, which the console guard's 4xx exemption depends on.
-- `localhost` in CI, which can resolve to IPv6 and make a server look down to Playwright.
-- The `e2e` job's separate Go cache.
+**The PR's first run was green on all four checks**, which settles what could only be proven there: WebKit on Linux, whose console wording the 4xx exemption depends on, and `localhost` in CI, which can resolve to IPv6. Not looked at: whether a later run restores the `e2e` job's own Go cache. It affects only the time.
+
+`e2e` is now a required check in the ruleset on `main`.
 
 **Left open:**
-- **`e2e` is not in the ruleset on `main` yet**, so a red one does not block a merge. The user adds it after the first run (step 13, E3).
 - **Some register requests answer 500 where they should answer 400** (confirmed by request, 2026-12-22). `ValidateRegisterInput`'s five older checks return plain errors, which `MapDomainError` turns into 500.
   - A name of only spaces, or an email such as `o'brien@example.test`: only a direct API call reaches these, because the form stops both.
   - **A name of 255 characters or fewer but over 255 bytes** (200 `é`, for example): the form lets it through and shows *Something went wrong on our side. Try again.* The server counts bytes; the form, Gin and the database count characters.
@@ -550,4 +551,4 @@ The commits, in order:
 - **The `ws://` origin in the CSP** is still unproven, because nothing connects a WebSocket yet.
 - **2.13 *Session expired*** is still a placeholder.
 
-**Next:** step 13 of the plan (the user: push, PR, ruleset), then step 5 of [`handoff-after-design.md`](handoff/handoff-after-design.md), the eight backend items.
+**Next:** step 5 of [`handoff-after-design.md`](handoff/handoff-after-design.md), the eight backend items.
