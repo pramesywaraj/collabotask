@@ -1,6 +1,6 @@
 # ADR-064: The Sign-In Screens — Forms, the Password Limit and the Return Address
 
-- **Status:** Accepted (2026-12-19). Settled in a grilling session before any code, as step 4b of [`handoff-after-design.md`](../../handoff/handoff-after-design.md). The plan that builds it is [`handoff-sign-in-screens.md`](../../handoff/handoff-sign-in-screens.md).
+- **Status:** Accepted (2026-12-19). Settled in a grilling session before any code, as step 4b of [`handoff-after-design.md`](../../handoff/handoff-after-design.md). The plan that builds it is [`handoff-sign-in-screens.md`](../../handoff/handoff-sign-in-screens.md). ***Out of scope*'s show-password toggle decided by [ADR-067](adr-067-the-show-password-button.md)** (2026-12-23).
 - **Date:** 2026-12-19
 - **Scope:** how Login (2.1) and Register (2.2) are built, and three things they settle for the screens after them. It **extends or settles**, and changes nothing else in them:
   - [ADR-063](adr-063-the-app-zone-folder-structure.md) §6's open line, *`schemas.ts` ← form validation, if the Login branch adopts a library for it*: a library is adopted (§1)

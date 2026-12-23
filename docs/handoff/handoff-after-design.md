@@ -21,7 +21,7 @@ eight items in step 5.
 | 4 | Scaffold the app zone | **Done** 2026-12-16: [`handoff-app-zone-scaffold.md`](handoff-app-zone-scaffold.md), ADR-061/062, the [build log](../build-log.md) entry |
 | 4′ | The app zone's folder structure | **Done** 2026-12-17: PR #19, merged into `main`; [ADR-063](../architecture/adr/adr-063-the-app-zone-folder-structure.md), the [build log](../build-log.md) entry |
 | 4a | CI: one GitHub Actions workflow for both halves | **Done** 2026-12-18: PR #20, merged into `main`, with the ruleset requiring both checks; [`handoff-ci-workflow.md`](handoff-ci-workflow.md), the [build log](../build-log.md) entry |
-| 4b | Playwright, the browser tests | **Built** 2026-12-22, with Login and Register, on `feat/sign-in-screens`; PR not open yet (step 13 of [`handoff-sign-in-screens.md`](handoff-sign-in-screens.md)); ADR-064/065/066, the [build log](../build-log.md) entry |
+| 4b | Playwright, the browser tests | **Built** 2026-12-22, with Login and Register, on `feat/sign-in-screens`; PR not open yet (step 13 of [`handoff-sign-in-screens.md`](handoff-sign-in-screens.md)); ADR-064/065/066/067, the [build log](../build-log.md) entry |
 | 5 | The eight backend items | Own branch, before the screens that need them |
 | 6 | `gofmt` on five backend files | **Done** (`8e14ff0`) |
 

@@ -37,6 +37,11 @@ function setup() {
 }
 
 describe("LoginForm", () => {
+  it("has a show-password button", () => {
+    setup();
+    expect(screen.getByRole("button", { name: "Show password" })).toBeVisible();
+  });
+
   it("shows no error before the button is pressed, even after typing", async () => {
     const { user, email } = setup();
     await user.type(email, "ada@");

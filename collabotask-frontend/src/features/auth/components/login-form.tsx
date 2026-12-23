@@ -11,6 +11,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { FormMessage } from "@/components/forms/form-message";
 import { clearFormMessageOnChange } from "@/lib/clear-form-message";
+import { PasswordInput } from "@/features/auth/components/password-input";
 import { describeSignInError } from "@/features/auth/sign-in-error";
 import { useLogin } from "@/features/auth/hooks/use-login";
 import { loginSchema, type LoginValues } from "@/features/auth/schemas";
@@ -52,9 +53,8 @@ export function LoginForm() {
         </Field>
         <Field>
           <FieldLabel htmlFor="login-password">Password</FieldLabel>
-          <Input
+          <PasswordInput
             id="login-password"
-            type="password"
             autoComplete="current-password"
             placeholder="Enter password"
             aria-invalid={!!errors.password}

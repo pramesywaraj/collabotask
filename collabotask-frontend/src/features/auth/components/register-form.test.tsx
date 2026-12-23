@@ -51,6 +51,12 @@ const rows = () => screen.getAllByRole("listitem");
 const unmet = () => rows().filter((r) => /not met yet/.test(r.textContent!));
 
 describe("RegisterForm", () => {
+  it("has a show-password button in each password field", () => {
+    setup();
+    for (const name of ["Show password", "Show password confirmation"])
+      expect(screen.getByRole("button", { name })).toBeVisible();
+  });
+
   it("has the autocomplete hints of ADR-032 §8, the placeholders of ADR-066 §2, and a 255 limit on the name", () => {
     const { name, email, password, confirm } = setup();
     expect(name).toHaveAttribute("autocomplete", "name");

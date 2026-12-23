@@ -51,6 +51,11 @@ Scenario: Password rules are shown before I submit
 Scenario: Password typed twice
   When the password and its confirmation differ
   Then the form tells me they don't match and nothing is sent
+
+Scenario: Seeing what I typed
+  Given a password field, hidden by default
+  When I press its eye button
+  Then the password is shown, and pressing again hides it
 ```
 > **Password rules** (added 2026-11-21, [ADR-032](../architecture/adr/adr-032-auth-form-errors-and-password-rules.md)): at least 8 characters, an uppercase and a lowercase letter, a number, and a symbol. They apply when an account is created, not at sign-in, so a password set earlier keeps working. They are a deliberate product choice against NIST SP 800-63B-4, which forbids composition rules; ADR-032 records why and what NIST asks for instead. The confirmation field is checked in the browser only — the API still takes one `password`. Exact character definitions: spec UC-01.
 
@@ -69,6 +74,7 @@ Scenario: Wrong credentials
   Then I get a 401 UNAUTHORIZED
   And the message does NOT reveal which of the two was wrong
 ```
+> The password field has the same eye button as US-01's ([ADR-067](../architecture/adr/adr-067-the-show-password-button.md)).
 > Note: there is **no** "account disabled" path in Phase 1 (deactivation is deferred — see spec [§3.5](../spesifications/001-software-specifications.md); product rationale in PRD §5.2).
 
 ### US-02b — View My Profile (UC-02b) · P1

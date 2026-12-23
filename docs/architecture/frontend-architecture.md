@@ -404,3 +404,4 @@ No new state primitives needed unless the data has no REST equivalent (presence-
 - [ADR-064](./adr/adr-064-the-sign-in-screens-forms-password-limit-and-return-address.md) — the sign-in screens: the form tool, the shared password rules, the 72-byte limit, `next`, the background check
 - [ADR-065](./adr/adr-065-the-browser-tests.md) — the browser tests: what earns one, how they run here and in CI
 - [ADR-066](./adr/adr-066-curly-apostrophes-sign-in-placeholders-and-focus.md) — curly apostrophes on screen, the sign-in placeholders, focus after a form message
+- [ADR-067](./adr/adr-067-the-show-password-button.md) — the show-password button

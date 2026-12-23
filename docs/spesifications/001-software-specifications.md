@@ -238,7 +238,7 @@ Error shape:
   - **symbol** — at least one character that is not a letter, not a digit and not whitespace (`!unicode.IsLetter && !unicode.IsDigit && !unicode.IsSpace`, JS `/[^\p{L}\p{Nd}\p{White_Space}]/u`). Spaces are allowed but do not count as a symbol. *Why not `\s` in JavaScript:* it is not Go's `unicode.IsSpace` — it counts U+FEFF as whitespace and not U+0085. `\p{White_Space}` is the set Go uses.
   - **Upper bound: at most 72 bytes (UTF-8), counted as bytes**, not characters (Go `len(p) > 72`, JS `new TextEncoder().encode(p).length > 72`). Over it is 400 `VALIDATION_ERROR`, checked before hashing. It is bcrypt's own limit ([ADR-064](../architecture/adr/adr-064-the-sign-in-screens-forms-password-limit-and-return-address.md) §3).
   - **Examples both implementations are tested against:** [`001-password-rule-cases.json`](001-password-rule-cases.json) ([ADR-065](../architecture/adr/adr-065-the-browser-tests.md) §8).
-  - Rules apply at registration only. UC-02 checks presence, never composition. The register form's *confirm password* field is client-only; the request body is unchanged.
+  - Rules apply at registration only. UC-02 checks presence, never composition. The register form's *confirm password* field is client-only; the request body is unchanged. So is the show-password button on both forms ([ADR-067](../architecture/adr/adr-067-the-show-password-button.md)).
 ```sql
 SELECT id FROM users WHERE email = $1;
 INSERT INTO users (email, password_hash, name) VALUES ($1, $2, $3)

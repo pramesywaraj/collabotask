@@ -141,6 +141,7 @@ the appendix of [`handoff-after-design.md`](../../handoff/handoff-after-design.m
 | [059](adr-059-workspace-tile-skeleton-height.md) | The height of 2.3's loading blocks |
 | [060](adr-060-drawings-on-the-workspace-load-failures.md) | A drawing on 2.3's and 2.4's load failures |
 | [066](adr-066-curly-apostrophes-sign-in-placeholders-and-focus.md) | Curly apostrophes on screen, a placeholder in every sign-in field, and focus after a form message (narrows 032 §7 and §8) |
+| [067](adr-067-the-show-password-button.md) | The show-password button in every password field (settles 032's and 064's *Out of scope* line) |
 
 ---
 
@@ -167,7 +168,7 @@ The backend items are listed in full in `CLAUDE.md` › `## Now`.
 
 ## Adding an ADR
 
-1. Take the next number, whatever the area (the last one is 066). Name the file
+1. Take the next number, whatever the area (the last one is 067). Name the file
    `adr-NNN-short-title.md` and put it in this folder.
 2. Add one line to the right table above. If it changes something on the other side, add a row to
    *ADRs that touch both sides* too.

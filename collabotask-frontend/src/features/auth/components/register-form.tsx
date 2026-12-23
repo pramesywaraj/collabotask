@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { FormMessage } from "@/components/forms/form-message";
 import { clearFormMessageOnChange } from "@/lib/clear-form-message";
 import { PasswordChecklist } from "@/features/auth/components/password-checklist";
+import { PasswordInput } from "@/features/auth/components/password-input";
 import { checkPasswordRules } from "@/features/auth/password-rules";
 import { describeSignInError } from "@/features/auth/sign-in-error";
 import { useRegister } from "@/features/auth/hooks/use-register";
@@ -104,9 +105,8 @@ export function RegisterForm() {
         </Field>
         <Field>
           <FieldLabel htmlFor="register-password">Password</FieldLabel>
-          <Input
+          <PasswordInput
             id="register-password"
-            type="password"
             autoComplete="new-password"
             placeholder="Enter password"
             aria-invalid={!!errors.password}
@@ -127,9 +127,9 @@ export function RegisterForm() {
         </Field>
         <Field>
           <FieldLabel htmlFor="register-confirm">Confirm password</FieldLabel>
-          <Input
+          <PasswordInput
             id="register-confirm"
-            type="password"
+            toggles="password confirmation"
             autoComplete="new-password"
             placeholder="Enter password again"
             aria-invalid={!!errors.confirm}

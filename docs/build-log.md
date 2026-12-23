@@ -19,7 +19,7 @@ The roadmap is spec §9.1. The pointer to current work is `## Now` in `CLAUDE.md
 | — | App-zone scaffold | ✅ 2026-12-16 | ADR-061/062 |
 | — | App-zone folder structure (step 4′) | ✅ 2026-12-17 | ADR-063 |
 | — | CI workflow (step 4a) | ✅ 2026-12-18 | [handoff](handoff/handoff-ci-workflow.md) |
-| — | Login, Register and the browser tests (step 4b) | ✅ built 2026-12-22, not merged | ADR-064/065/066 |
+| — | Login, Register and the browser tests (step 4b) | ✅ built 2026-12-22, not merged | ADR-064/065/066/067 |
 
 ---
 
@@ -501,17 +501,18 @@ Plan and decisions: [`handoff/handoff-ci-workflow.md`](handoff/handoff-ci-workfl
 
 ## Login, Register and the browser tests (step 4b) ✅ built 2026-12-20 to 2026-12-22, not merged yet
 
-[ADR-064](architecture/adr/adr-064-the-sign-in-screens-forms-password-limit-and-return-address.md) · [ADR-065](architecture/adr/adr-065-the-browser-tests.md) · [ADR-066](architecture/adr/adr-066-curly-apostrophes-sign-in-placeholders-and-focus.md) · [the plan](handoff/handoff-sign-in-screens.md), approved 2026-12-19 · branch `feat/sign-in-screens`
+[ADR-064](architecture/adr/adr-064-the-sign-in-screens-forms-password-limit-and-return-address.md) · [ADR-065](architecture/adr/adr-065-the-browser-tests.md) · [ADR-066](architecture/adr/adr-066-curly-apostrophes-sign-in-placeholders-and-focus.md) · [ADR-067](architecture/adr/adr-067-the-show-password-button.md) · [the plan](handoff/handoff-sign-in-screens.md), approved 2026-12-19 · branch `feat/sign-in-screens`
 
 The app's first two screens, backend item 2, and the first tests that drive a real browser.
 
 - **The server refuses a weak or too-long password** (backend item 2): UC-01's five checks and bcrypt's 72-byte limit, both 400 `VALIDATION_ERROR`. Go and TypeScript are tested on the same file, `docs/spesifications/001-password-rule-cases.json`, so the two cannot drift.
 - **Forms are react-hook-form + zod**, the pattern for every later form. shadcn's Field is written by hand in `components/ui/field.tsx`, and the form's email check uses the server's own pattern.
 - **Login and Register** on the split layout, with Register's live password checklist. **ADR-066** came out of step 8's review: curly apostrophes in all on-screen text, a placeholder in every sign-in field, and focus staying on the button after a form message.
+- **A show-password button in every password field** (**ADR-067**, added 2026-12-23 after the by-hand check): `features/auth/components/password-input.tsx`.
 - **The address survives sign-in:** the guard redirects to `/login?next=…`, and both screens honour it.
 - **The signed-in check runs behind the form**, always as a fresh request. It has `retry: false` on purpose: the form is already showing, so a second try would only delay the answer.
 - **Seven Playwright journeys in Chromium and WebKit**, 14 tests, failing on any console error except the browser's own line for a 4xx. They run on the dev server locally and on the production build, CSP included, in a fourth CI job, `e2e`.
-- `pnpm check` passes with 224 tests in 35 files.
+- `pnpm check` passes with 227 tests in 36 files.
 
 **Three things step 11 added that the plan does not mention:**
 - **`screenshot: "only-on-failure"`** in `playwright.config.ts`. ADR-065 §7 says the uploaded report has screenshots, and step 10's list of settings left it out.
@@ -545,7 +546,7 @@ The commits, in order:
   - A name of only spaces, or an email such as `o'brien@example.test`: only a direct API call reaches these, because the form stops both.
   - **A name of 255 characters or fewer but over 255 bytes** (200 `é`, for example): the form lets it through and shows *Something went wrong on our side. Try again.* The server counts bytes; the form, Gin and the database count characters.
   - Both are the new **backend item 9** in `CLAUDE.md`.
-- **The design file is behind the code:** Penpot's 2.1 and 2.2, and the inventory's Account page row, still lack ADR-066's placeholders (its downstream edits 4 and 5).
+- **The design file is behind the code:** Penpot's 2.1 and 2.2, and the inventory's Account page row, still lack ADR-066's placeholders (its downstream edits 4 and 5) and ADR-067's show-password button (its edit 3).
 - **The `ws://` origin in the CSP** is still unproven, because nothing connects a WebSocket yet.
 - **2.13 *Session expired*** is still a placeholder.
 
