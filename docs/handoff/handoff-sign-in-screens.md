@@ -1,6 +1,6 @@
 # Handoff — step 4b: Login, Register and the browser tests
 
-**Written:** 2026-12-19 · **Status:** **steps 0–12 built, 2026-12-20 to 2026-12-22; step 13 (push, PR, ruleset) is the user's and is left.** Approved by the user on 2026-12-19. The record is the [build log](../build-log.md)'s step 4b entry.
+**Written:** 2026-12-19 · **Status:** **done, all 13 steps, 2026-12-20 to 2026-12-23; merged into `main` as PR #23.** Approved by the user on 2026-12-19. The record is the [build log](../build-log.md)'s step 4b entry.
 **Branch:** `feat/sign-in-screens`, made from `main` at `d1c57d3` (the merge of PR #22).
 **Where it comes from:** [`handoff-after-design.md`](handoff-after-design.md) › step 4b. The decisions, with their reasons and the options turned down, are in two ADRs written in the planning session:
 - [ADR-064](../architecture/adr/adr-064-the-sign-in-screens-forms-password-limit-and-return-address.md): forms, the password limit, the return address, the background check
@@ -450,7 +450,7 @@ CI=1 pnpm test:e2e                                                            # 
 
 ### E. On GitHub — yours
 1. **Push the branch and open the PR.** Expect four checks, all green: `changes`, `backend`, `frontend`, `e2e` (about 3 minutes).
-2. **Make a docs-only change in a throwaway PR** and see `e2e` reported *skipped*, not red.
+2. **Make a docs-only change in a throwaway PR** and see `e2e` reported *skipped*, not red. *Corrected 2026-12-23:* only after the merge, because `main` has no `e2e` job before it; the PR that marks 4b done is that test.
 3. **Add `e2e` to the ruleset on `main`** (Settings › Rules). It is not enforced until you do.
 4. **If `e2e` fails:** open the run, *Summary*, *Artifacts*, download the report, and unzip it. Open the HTML with `pnpm exec playwright show-report <folder>`, or drop a trace on `trace.playwright.dev`.
 

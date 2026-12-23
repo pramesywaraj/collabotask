@@ -1,6 +1,6 @@
 # Handoff — after the design file: what comes next
 
-**Written:** 2026-12-10 · **Updated:** 2026-12-22 (step 4b built on `feat/sign-in-screens`, PR not open yet; backend item 9 added)
+**Written:** 2026-12-10 · **Updated:** 2026-12-23 (step 4b merged, PR #23; step 5 is next)
 **Repo:** `collabotask`
 **Branch:** `feat/app-zone-scaffold`, made from `main` at `20b2f4f` (the merge of PR #17). Steps 3 and 4
 both happen on this branch: the token export is its first commit (`7096cba`), and the scaffold follows.
@@ -21,11 +21,11 @@ eight items in step 5.
 | 4 | Scaffold the app zone | **Done** 2026-12-16: [`handoff-app-zone-scaffold.md`](handoff-app-zone-scaffold.md), ADR-061/062, the [build log](../build-log.md) entry |
 | 4′ | The app zone's folder structure | **Done** 2026-12-17: PR #19, merged into `main`; [ADR-063](../architecture/adr/adr-063-the-app-zone-folder-structure.md), the [build log](../build-log.md) entry |
 | 4a | CI: one GitHub Actions workflow for both halves | **Done** 2026-12-18: PR #20, merged into `main`, with the ruleset requiring both checks; [`handoff-ci-workflow.md`](handoff-ci-workflow.md), the [build log](../build-log.md) entry |
-| 4b | Playwright, the browser tests | **Built** 2026-12-22, with Login and Register, on `feat/sign-in-screens`; PR not open yet (step 13 of [`handoff-sign-in-screens.md`](handoff-sign-in-screens.md)); ADR-064/065/066/067, the [build log](../build-log.md) entry |
+| 4b | Playwright, the browser tests | **Done** 2026-12-23, with Login and Register: PR #23, merged into `main`, with `e2e` added to the ruleset; [`handoff-sign-in-screens.md`](handoff-sign-in-screens.md), ADR-064/065/066/067, the [build log](../build-log.md) entry |
 | 5 | The eight backend items | Own branch, before the screens that need them |
 | 6 | `gofmt` on five backend files | **Done** (`8e14ff0`) |
 
-The order was the user's call (2026-12-10): clean up, merge, export the tokens, scaffold. The user added step 4′, the folder structure, on 2026-12-17. Step 4a is done and 4b is built; step 5 is next once 4b merges.
+The order was the user's call (2026-12-10): clean up, merge, export the tokens, scaffold. The user added step 4′, the folder structure, on 2026-12-17. Steps 4a and 4b are done; step 5 is next.
 
 **Working rules that apply throughout** (from memory and `CLAUDE.md`): plan non-trivial work and wait
 for approval before coding; never commit without being asked, and leave changes staged; commit messages
@@ -204,7 +204,7 @@ workflow on its own small branch once the scaffold is on `main`:
 check should block merging. Also ask whether the integration tests (`tests/integration/`, which need Docker)
 run in CI: they catch database bugs but are the slow part. CI runs on GitHub's servers, so it's outward-facing.
 
-## 4b. Playwright, with Login and Register · built 2026-12-22
+## 4b. Playwright, with Login and Register ✅ done 2026-12-23
 
 > Built by [`handoff-sign-in-screens.md`](handoff-sign-in-screens.md). The question below is answered in
 > [ADR-065](../architecture/adr/adr-065-the-browser-tests.md) §3: Playwright starts the API and the app, not
