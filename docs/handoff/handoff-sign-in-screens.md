@@ -302,7 +302,7 @@ Also try `"name":"   "` with a valid password and note the status (**see *Open p
 
 **Check:**
 - `pnpm check`.
-- **By hand**, with the API and Postgres running: sign in (a real account from Swagger or step 2's curl); a wrong password; an empty form; press Tab through the page; narrow the window below 1024; switch the system to dark mode and note that the picture side **stays light**.
+- **By hand**, with the API and Postgres running: sign in (a real account from Swagger or step 2's curl); a wrong password; an empty form; press Tab through the page; narrow the window below 1024; switch the system to dark mode and note that the page **stays light** (*corrected 2026-12-23:* this said only the picture side does, but Phase 1 has no theme switch and nothing follows the system's, ADR-017).
 - Compare with the Penpot board *2.1 Login*.
 
 **Commit:** `feat(app): build the Login screen`
@@ -432,7 +432,7 @@ CI=1 pnpm test:e2e                                                            # 
 | Signed out, open `/workspaces` | `/login?next=%2Fworkspaces`; after signing in you are on `/workspaces` |
 | Open `/login` at 1440 wide | the form on the left (560), the pale plum side with the headline and drawing on the right |
 | Narrow the window below 1024 | the picture side disappears; the form stays centred |
-| Switch the system to dark mode | the form column goes dark; the picture side **stays light** |
+| Switch the system to dark mode | nothing changes: the whole page **stays light** (*corrected 2026-12-23*, as in step 8) |
 | Press *Sign in* with nothing typed | *Enter your email address.* and *Enter your password.*; focus on Email |
 | Wrong password | *Wrong email or password.* above the button; the fields keep their values |
 | `/register`: type a password | four rows tick as you type; nothing is rose |
