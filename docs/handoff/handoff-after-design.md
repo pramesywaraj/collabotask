@@ -1,6 +1,6 @@
 # Handoff — after the design file: what comes next
 
-**Written:** 2026-12-10 · **Updated:** 2026-12-23 (step 4b merged, PR #23; step 5 is next)
+**Written:** 2026-12-10 · **Updated:** 2026-12-25 (step 5 planned: [`handoff-backend-items.md`](handoff-backend-items.md))
 **Repo:** `collabotask`
 **Branch:** `feat/app-zone-scaffold`, made from `main` at `20b2f4f` (the merge of PR #17). Steps 3 and 4
 both happen on this branch: the token export is its first commit (`7096cba`), and the scaffold follows.
@@ -11,7 +11,7 @@ The Penpot design file `Collabotask App` is finished: the second design review c
 (ADR-052 to ADR-060). It has 301 tokens, the binding check is clean on all nine pages, and the file is
 left in Light + Fine. **The app zone's scaffold is built** (step 4, 2026-12-16): `collabotask-frontend/`.
 **Login and Register are its first screens** (step 4b, 2026-12-22). The backend is complete apart from the
-eight items in step 5.
+items in step 5.
 
 | Step | What | Status |
 |---|---|---|
@@ -22,7 +22,7 @@ eight items in step 5.
 | 4′ | The app zone's folder structure | **Done** 2026-12-17: PR #19, merged into `main`; [ADR-063](../architecture/adr/adr-063-the-app-zone-folder-structure.md), the [build log](../build-log.md) entry |
 | 4a | CI: one GitHub Actions workflow for both halves | **Done** 2026-12-18: PR #20, merged into `main`, with the ruleset requiring both checks; [`handoff-ci-workflow.md`](handoff-ci-workflow.md), the [build log](../build-log.md) entry |
 | 4b | Playwright, the browser tests | **Done** 2026-12-23, with Login and Register: PR #23, merged into `main`, with `e2e` added to the ruleset; [`handoff-sign-in-screens.md`](handoff-sign-in-screens.md), ADR-064/065/066/067, the [build log](../build-log.md) entry |
-| 5 | The eight backend items | Own branch, before the screens that need them |
+| 5 | The backend items | **Planned** 2026-12-25: [`handoff-backend-items.md`](handoff-backend-items.md), on `feat/backend-items`. Before the screens that need them |
 | 6 | `gofmt` on five backend files | **Done** (`8e14ff0`) |
 
 The order was the user's call (2026-12-10): clean up, merge, export the tokens, scaffold. The user added step 4′, the folder structure, on 2026-12-17. Steps 4a and 4b are done; step 5 is next.
@@ -215,24 +215,32 @@ scaffold. Before Login there is nothing to click through. Sign-in is the first f
 CORS, the `?next=` return and the `_authenticated` guard. **Decide in that branch:** whether the tests start
 the Go backend and Postgres themselves, or expect them running.
 
-## 5. The eight backend items: one pass, its own branch
+## 5. The backend items: one pass, its own branch
+
+**Planned 2026-12-25: [`handoff-backend-items.md`](handoff-backend-items.md)**, on `feat/backend-items`. Planning added
+items 10 to 14, and moved item 8 out: it must be done before the app is open to the public.
 
 None of them blocks the scaffold. Each must land **before the screen that needs it is built**, not
-before it is drawn. The full wording, with file names, is in `CLAUDE.md` › `## Now` › *Eight backend
-items are open*. Edit the SRS first where an item says so. The ADR index's *ADRs that touch both sides*
+before it is drawn. A line for each is in `CLAUDE.md` › `## Now` ›
+*The backend items*; the steps and code are in the plan. The SRS is already edited. The ADR index's *ADRs that touch both sides*
 table shows which ADR opened each.
 
 | # | Item | Needed before building |
 |---|---|---|
 | 1 | `archived` query parameter on `GET /workspace/:id/board` | The Archived list |
 | 2 | The four password rules on the server, and a 400 instead of a 500 above bcrypt's 72 bytes | **Built in 4b** (ADR-064 §7), before Register |
-| 3 | A live message when a workspace is deleted (decide the SRS wording first) | 2.5 The board page |
+| 3 | A live message when a workspace is deleted: `WORKSPACE_DELETED` | 2.5 The board page |
 | 4 | Stop an admin from removing the workspace owner (`ErrCannotRemoveOwner`) | The members list |
-| 5 | Leaving a board sends `MEMBER_REMOVED` | The members list |
+| 5 | Leaving a board sends `MEMBER_REMOVED`, joining one sends `MEMBER_ADDED`, and your other tabs are told you left | The members list |
 | 6 | `actor_id` on every mutation frame | The teammate name tag |
 | 7 | The workspace list carries its boards, and the `board_count` bug is fixed | 2.3 Workspaces |
-| 8 | Rate limiting on the auth endpoints (ADR-064 §8; where it sits is not decided) | Deployment |
+| 8 | Rate limiting on the auth endpoints (ADR-064 §8; SRS §10 says what to decide) | **Not in this pass.** Opening the app to the public |
 | 9 | Register's input checks answer 400, not 500, and a name's 255 limit counts characters | Nothing waits for it, but the Register form can already reach the 500 |
+| 10 | Losing access keeps the connection open, plus three more connection fixes (ADR-068) | 2.5 The board page |
+| 11 | A 500 hides its detail and logs it; Login stops saying *invalid credentials* when the database is down | Opening the app to the public |
+| 12 | A card move reads the assignee before saving | Moving cards on the board page |
+| 13 | `/ws` drops every real connection: upgrade Gin to 1.12.0 | Anything live, so 2.5 The board page |
+| 14 | Every live message is `{type, payload}`, as SRS §5 says | Anything live, so 2.5 The board page |
 
 After item 3, add 2.12's third wording, *This board's workspace was deleted.*, to the design file.
 

@@ -37,6 +37,7 @@ written in Indonesian.
 | [014](adr-014-presence-frame-enrichment.md) | Presence messages carry each person's name and avatar, not only an id |
 | [015](adr-015-integration-test-harness.md) | The integration test harness for the repository layer |
 | [016](adr-016-transactor-atomic-activity-writes.md) | Activity rows written in the same transaction as the change (supersedes 007's best effort) |
+| [068](adr-068-losing-access-leaves-the-room-not-the-connection.md) | Losing access takes you out of the board's room and keeps the connection open; leaving by choice tells your other tabs (supersedes parts of 009 and 030) |
 
 ## Frontend architecture
 
@@ -161,6 +162,7 @@ Listed once above, under the area where the decision was made. Look here when wo
 | [053](adr-053-the-board-in-its-colour.md) | Design | The workspace list carries its boards, and `board_count` is fixed (backend item 7) |
 | [054](adr-054-the-move-and-the-name-tag.md) | Design | Every change message carries `actor_id` (backend item 6) |
 | [064](adr-064-the-sign-in-screens-forms-password-limit-and-return-address.md) | Frontend architecture | Backend item 2 (the server's password rules and 72-byte limit) is built with the sign-in screens; backend item 8 (rate limiting on the auth endpoints) is added |
+| [068](adr-068-losing-access-leaves-the-room-not-the-connection.md) | Backend | `ACCESS_REVOKED` also arrives when you leave by choice, with no toast, and the socket stays open after it (backend items 5 and 10) |
 
 The backend items are listed in full in `CLAUDE.md` › `## Now`.
 
@@ -168,7 +170,7 @@ The backend items are listed in full in `CLAUDE.md` › `## Now`.
 
 ## Adding an ADR
 
-1. Take the next number, whatever the area (the last one is 067). Name the file
+1. Take the next number, whatever the area (the last one is 068). Name the file
    `adr-NNN-short-title.md` and put it in this folder.
 2. Add one line to the right table above. If it changes something on the other side, add a row to
    *ADRs that touch both sides* too.

@@ -1,6 +1,6 @@
 # ADR-009: WebSocket Realtime Layer — Broadcast Architecture, Presence & Continuous Access Enforcement
 
-- **Status:** Accepted (design; implementation pending — build step ④, after ③.5 auth-cookie)
+- **Status:** Accepted (design; implementation pending — build step ④, after ③.5 auth-cookie) — **eviction superseded in part by [ADR-068](adr-068-losing-access-leaves-the-room-not-the-connection.md)** (2026-12-25): it takes you out of the board's room and leaves the connection open (§1), leaving by choice sends `ACCESS_REVOKED` too (§2), joining checks access twice (§3), and a slow connection is dropped in the background (§4)
 - **Date:** 2026-07-21
 - **Scope:** How Phase-1 realtime is delivered (SRS §2.7, §4.5, §5, §9.1 step ④; US-18/19/20). Covers: where a board mutation's broadcast originates (layer + port); the event payload shape; the in-memory hub (registry + concurrency); the `/ws` endpoint (auth, server write-timeout, origin); the presence model (multi-connection, edge-triggered); **continuous access enforcement** (instant eviction on access loss) and the new `ACCESS_REVOKED` event; and the participation-cascade broadcast fan-out. **Depends on ADR-008** (auth migrates to an httpOnly cookie *before* this lands). Build plan: `docs/handoff/websocket-participation-broadcast/index.md`.
 

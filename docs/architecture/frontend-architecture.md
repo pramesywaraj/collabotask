@@ -318,6 +318,8 @@ BOARD_UPDATED / BOARD_ARCHIVED / BOARD_UNARCHIVED
 MEMBER_ADDED / MEMBER_REMOVED / OWNERSHIP_TRANSFERRED
   → queryClient.setQueryData(['kanban' | 'board' | 'board-members', boardId], applyEvent)
      (MEMBER_REMOVED also arrives when someone leaves the board, UC-10 — ADR-043 §14, backend item 5)
+     (MEMBER_ADDED also arrives when someone joins the board themselves, UC-09, backend item 5. It
+      reaches the joiner's own tab too: adding someone already on the list changes nothing.)
      (BOARD_ARCHIVED renders 2.12 and keeps the room joined; BOARD_UNARCHIVED for that board
       refetches it, shows the board again and toasts “X” was unarchived. — ADR-044 §11. Best effort:
       a socket that reconnects meanwhile is refused the archived room.)
@@ -325,11 +327,18 @@ MEMBER_ADDED / MEMBER_REMOVED / OWNERSHIP_TRANSFERRED
 USER_JOINED / USER_LEFT / ACTIVE_USERS
   → wsStore.presence update, in the store itself (Zustand only — no REST equivalent)
 
+WORKSPACE_DELETED  (the board's listener; backend item 3)
+  → render 2.12 with “This board’s workspace was deleted.” and “Go to your workspaces”
+  → invalidate ['workspaces']; the room is left when the board view unmounts
+
 ACCESS_REVOKED  (the board's listener)
   → queryClient.removeQueries(['kanban', boardId])
   → navigate to /workspaces/:wsId  (leave the board view)
-     — or to /workspaces when reason is removed_from_workspace (ADR-030 §6)
+     — or to /workspaces when reason is removed_from_workspace (ADR-030 §6) or left_workspace
   → toast naming the reason (wordings: ADR-030 §5)
+     — no toast for left_board and left_workspace: you left yourself, in another tab (ADR-068 §2)
+  → forget the board in joinedRooms. The socket stays open: the server only took you out of
+     the room (ADR-068 §1), so don't reconnect.
 ```
 
 **Who made the change** ([ADR-054](adr/adr-054-the-move-and-the-name-tag.md); SRS §5.2 *Actor*, §5.3; backend item 6). Every mutation frame carries `actor_id` beside `type`. The applier ignores it; the handler then:

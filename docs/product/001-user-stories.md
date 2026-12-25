@@ -227,6 +227,7 @@ Scenario: Owner deletes (with confirmation)
   Given I am the workspace owner
   When I delete it after confirming
   Then the workspace and everything in it (boards, columns, cards, memberships) is gone
+  And anyone who has one of its boards open is told that its workspace was deleted
 
 Scenario: Non-owner blocked
   Given I am an admin but not the owner
