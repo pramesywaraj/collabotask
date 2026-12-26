@@ -3,6 +3,7 @@ package auth
 import (
 	"collabotask/internal/domain"
 	"context"
+	"errors"
 	"fmt"
 )
 
@@ -12,8 +13,11 @@ func (u *AuthUseCase) Login(ctx context.Context, input LoginInput) (*LoginOutput
 	}
 
 	user, err := u.userRepo.GetByEmail(ctx, normalizeEmail(input.Email))
-	if err != nil {
+	if errors.Is(err, domain.ErrUserNotFound) {
 		return nil, domain.ErrInvalidCredentials
+	}
+	if err != nil {
+		return nil, fmt.Errorf("failed to get user: %w", err)
 	}
 	if user == nil {
 		return nil, domain.ErrInvalidCredentials

@@ -35,28 +35,14 @@ func GenerateSuccessResponse(c *gin.Context, message string, data interface{}, s
 	})
 }
 
-func GenerateErrorResponse(c *gin.Context, err error) {
-	if e, ok := err.(*errors.AppError); ok {
-		c.JSON(e.StatusCode, APIResponse{
-			Success:    false,
-			StatusCode: e.StatusCode,
-			Message:    e.Message,
-			Error: &APIError{
-				Code:    e.Code,
-				Message: e.Message,
-			},
-		})
-
-		return
-	}
-
-	c.JSON(http.StatusInternalServerError, APIResponse{
+func GenerateErrorResponse(c *gin.Context, e *errors.AppError) {
+	c.JSON(e.StatusCode, APIResponse{
 		Success:    false,
-		StatusCode: http.StatusInternalServerError,
-		Message:    "Internal server error",
+		StatusCode: e.StatusCode,
+		Message:    e.Message,
 		Error: &APIError{
-			Code:    errors.ErrCodeInternal,
-			Message: err.Error(),
+			Code:    e.Code,
+			Message: e.Message,
 		},
 	})
 }

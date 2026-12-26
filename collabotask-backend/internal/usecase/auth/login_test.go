@@ -54,12 +54,20 @@ func TestLogin(t *testing.T) {
 			wantErrMsg: "password is required",
 		},
 		{
-			name:  "GetByEmail returns error → ErrInvalidCredentials",
+			name:  "no such account → ErrInvalidCredentials",
 			input: auth.LoginInput{Email: email, Password: password},
 			setupMocks: func(u *mocks.MockUserRepository, h *mocks.MockPasswordHasher, tk *mocks.MockTokenGenerator) {
-				u.EXPECT().GetByEmail(mock.Anything, email).Return(nil, errors.New("not found"))
+				u.EXPECT().GetByEmail(mock.Anything, email).Return(nil, domain.ErrUserNotFound)
 			},
 			wantErr: domain.ErrInvalidCredentials,
+		},
+		{
+			name:  "database down → wrapped error, not \"wrong password\"",
+			input: auth.LoginInput{Email: email, Password: password},
+			setupMocks: func(u *mocks.MockUserRepository, h *mocks.MockPasswordHasher, tk *mocks.MockTokenGenerator) {
+				u.EXPECT().GetByEmail(mock.Anything, email).Return(nil, errors.New("connection refused"))
+			},
+			wantErrMsg: "failed to get user",
 		},
 		{
 			name:  "GetByEmail returns nil user → ErrInvalidCredentials",

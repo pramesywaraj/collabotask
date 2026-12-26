@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/rs/zerolog"
+	"github.com/rs/zerolog/log"
 )
 
 type Logger struct {
@@ -32,6 +33,9 @@ func New(config Config) *Logger {
 		}
 		logger = zerolog.New(output).With().Timestamp().Stack().Logger()
 	}
+
+	// Code that logs through zerolog's global logger gets the same output and format.
+	log.Logger = logger
 
 	return &Logger{
 		Logger: &logger,

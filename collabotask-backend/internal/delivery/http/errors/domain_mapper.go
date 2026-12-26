@@ -54,6 +54,6 @@ func MapDomainError(err error) *AppError {
 		errors.Is(err, domain.ErrLastAdminCannotLeave):
 		return NewAppError(http.StatusConflict, ErrCodeConflict, err.Error())
 	default:
-		return NewAppError(http.StatusInternalServerError, ErrCodeInternal, err.Error())
+		return NewAppError(http.StatusInternalServerError, ErrCodeInternal, "Internal server error")
 	}
 }

@@ -806,7 +806,7 @@ The §5.2 Broadcast rule and UC-20 govern how a client reconciles **mutation** f
 - **🟡 P1 — Closing a tab while its board opens can crash the server (item 10, UC-18):** the connection's send channel is closed while a join is still writing to it, which panics outside any request's recovery.
 - **🟡 P1 — One frozen browser delays someone else's request (item 10):** dropping a connection that can't keep up waits up to 5 seconds, inside the request of whoever caused the broadcast.
 - **🟡 P1 — Someone removed while opening a board stays in its room (item 10, UC-18):** the second access check.
-- **🟡 P1 — A 500 shows the client the raw error (item 11):** `MapDomainError`'s default returns `err.Error()`, which can name the database host and user. The answer becomes *Internal server error*; the real error is logged with the method and path, and a crash with its stack too.
+- **🟡 P1 — A 500 shows the client the raw error (item 11):** `MapDomainError`'s default returns `err.Error()`, which can name the database host and user. The answer becomes *Internal server error*; the real error is logged with the method and path, and a crash with its stack too. A request the client cancelled is not logged as an error.
 - **🟡 P1 — Login says *invalid credentials* when the database is down (item 11, UC-02):** only `ErrUserNotFound` should.
 - **🟡 P1 — Register's input checks answer 500, and the name's limit counts bytes (item 9, UC-01):** also, an email over 255 characters reaches the database, which refuses it.
 - **🔵 P2 — A card move can be saved and still answer an error (item 12, UC-15):** the assignee's profile is read after the save, so a failure there reports a failed move and sends no `CARD_MOVED`, though the card moved. Read it before, as create and update do.
