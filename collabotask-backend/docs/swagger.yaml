@@ -157,8 +157,7 @@ definitions:
       email:
         type: string
       name:
-        maxLength: 255
-        minLength: 1
+        description: 1 to 255 characters, after trimming spaces
         type: string
       password:
         minLength: 8

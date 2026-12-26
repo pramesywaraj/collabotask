@@ -2682,9 +2682,8 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "name": {
-                    "type": "string",
-                    "maxLength": 255,
-                    "minLength": 1
+                    "description": "1 to 255 characters, after trimming spaces",
+                    "type": "string"
                 },
                 "password": {
                     "type": "string",

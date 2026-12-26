@@ -46,6 +46,7 @@ var (
 	ErrInvalidAssigneeID = errors.New("invalid assignee id")
 
 	// Validation
+	ErrInvalidInput        = errors.New("invalid input")
 	ErrConstraintViolation = errors.New("constraint violation")
 	ErrAtLeastOneProvided  = errors.New("at least provide one of the fields")
 

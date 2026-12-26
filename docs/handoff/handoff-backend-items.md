@@ -3668,6 +3668,8 @@ process.exit(failed ? 1 : 0);
 - **The app**, when the board page is built: `frontend-architecture.md` › *WS event routing* says what to do with each new message.
 - **Item 8, rate limiting:** before the app is open to the public. SRS §10 says what to decide once a host is chosen.
 - **Better logs:** later, also in SRS §10.
+- **Register's email field has no length limit in the app.** An email over 255 characters gets the server's 400, and the user sees *Something went wrong on our side. Try again.*, which never helps. Likely fix: add `.max(255, "Enter a valid email address.")` to the email rule in `features/auth/schemas.ts`. Not `maxLength`: it can silently cut a pasted address into a different one.
+- **A name containing the character `\u0000` still answers 500,** because PostgreSQL can't store it (confirmed on Register's name, 2026-12-26). Other text fields (workspace, board, column, card) probably do the same, not tested. Fix it once for all of them, not only in Register.
 
 ## What was tested
 

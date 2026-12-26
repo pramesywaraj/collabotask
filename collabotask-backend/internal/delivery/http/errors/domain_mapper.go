@@ -36,7 +36,8 @@ func MapDomainError(err error) *AppError {
 		errors.Is(err, domain.ErrCardNotFound),
 		errors.Is(err, domain.ErrCardNotInColumn):
 		return NewAppError(http.StatusNotFound, ErrCodeNotFound, err.Error())
-	case errors.Is(err, domain.ErrConstraintViolation),
+	case errors.Is(err, domain.ErrInvalidInput),
+		errors.Is(err, domain.ErrConstraintViolation),
 		errors.Is(err, domain.ErrAtLeastOneProvided),
 		errors.Is(err, domain.ErrCannotRemoveYourself),
 		errors.Is(err, domain.ErrBoardNoMembersToInvite),

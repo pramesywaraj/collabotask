@@ -9,8 +9,8 @@ import {
 // The wordings are ADR-032 §7's, and ADR-064 §3's for the limit.
 // Name and email are trimmed before they are checked (ADR-042 §15). A password never is:
 // a space is a legal character, and the server hashes what it is given.
-// The server's own emailRegex (auth_usecase.go): zod's default lets through some it refuses
-// with a 500, such as o'brien@example.com.
+// The server's own emailRegex (auth_usecase.go): zod's default lets through some it refuses,
+// such as o'brien@example.com.
 const SERVER_EMAIL = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 const email = z
   .string()

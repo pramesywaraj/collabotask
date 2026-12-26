@@ -49,20 +49,6 @@ func TestRegister(t *testing.T) {
 		wantName   string
 	}{
 		{
-			name:  "invalid email format → validation error",
-			input: auth.RegisterInput{Email: "notanemail", Name: validName, Password: validPassword},
-			setupMocks: func(u *mocks.MockUserRepository, h *mocks.MockPasswordHasher, tk *mocks.MockTokenGenerator) {
-			},
-			wantErrMsg: "invalid email format",
-		},
-		{
-			name:  "empty email → validation error",
-			input: auth.RegisterInput{Email: "", Name: validName, Password: validPassword},
-			setupMocks: func(u *mocks.MockUserRepository, h *mocks.MockPasswordHasher, tk *mocks.MockTokenGenerator) {
-			},
-			wantErrMsg: "email is required",
-		},
-		{
 			name:  "password shorter than 8 chars → validation error",
 			input: auth.RegisterInput{Email: validEmail, Name: validName, Password: "short"},
 			setupMocks: func(u *mocks.MockUserRepository, h *mocks.MockPasswordHasher, tk *mocks.MockTokenGenerator) {
@@ -83,20 +69,6 @@ func TestRegister(t *testing.T) {
 			setupMocks: func(u *mocks.MockUserRepository, h *mocks.MockPasswordHasher, tk *mocks.MockTokenGenerator) {
 			},
 			wantErr: domain.ErrPasswordTooLong,
-		},
-		{
-			name:  "empty name → validation error",
-			input: auth.RegisterInput{Email: validEmail, Name: "", Password: validPassword},
-			setupMocks: func(u *mocks.MockUserRepository, h *mocks.MockPasswordHasher, tk *mocks.MockTokenGenerator) {
-			},
-			wantErrMsg: "name is required",
-		},
-		{
-			name:  "name longer than 255 chars → validation error",
-			input: auth.RegisterInput{Email: validEmail, Name: strings.Repeat("a", 256), Password: validPassword},
-			setupMocks: func(u *mocks.MockUserRepository, h *mocks.MockPasswordHasher, tk *mocks.MockTokenGenerator) {
-			},
-			wantErrMsg: "at most 255 characters",
 		},
 		{
 			name:  "ExistsByEmail returns DB error → wrapped error",
@@ -211,6 +183,33 @@ func TestRegister(t *testing.T) {
 				assert.Equal(t, "USER", out.User.SystemRole)
 				assert.Equal(t, "jwt.token.here", out.Token)
 			}
+		})
+	}
+}
+
+func TestValidateRegisterInput_BadInputIsErrInvalidInput(t *testing.T) {
+	const password = "Password1!"
+	email := func(n int) string { return strings.Repeat("a", n-len("@example.com")) + "@example.com" }
+	tests := []struct {
+		name, email, userName, want string // want "" = accepted
+	}{
+		{"no email", "", "Budi", "email is required"},
+		{"not an email", "nope", "Budi", "invalid email format"},
+		{"email of 255", email(255), "Budi", ""},
+		{"email of 256", email(256), "Budi", "email must be at most 255 characters"},
+		{"name of spaces", "a@example.com", "   ", "name is required"},
+		{"name of 255 two-byte letters", "a@example.com", strings.Repeat("é", 255), ""},
+		{"name of 256", "a@example.com", strings.Repeat("é", 256), "name must be at most 255 characters"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := auth.ValidateRegisterInput(auth.RegisterInput{Email: tt.email, Name: tt.userName, Password: password})
+			if tt.want == "" {
+				require.NoError(t, err)
+				return
+			}
+			require.ErrorIs(t, err, domain.ErrInvalidInput)
+			require.ErrorContains(t, err, tt.want)
 		})
 	}
 }

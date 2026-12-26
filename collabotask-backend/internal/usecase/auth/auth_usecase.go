@@ -10,6 +10,8 @@ import (
 
 const (
 	minPasswordLen = 8
+	maxNameLen     = 255 // users.name and users.email are varchar(255)
+	maxEmailLen    = 255
 	// bcrypt's own limit, counted in bytes (SRS UC-01, ADR-064 §3).
 	maxPasswordBytes = 72
 )

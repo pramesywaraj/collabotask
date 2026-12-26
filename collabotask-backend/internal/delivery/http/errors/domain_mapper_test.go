@@ -10,8 +10,8 @@ import (
 	"collabotask/internal/domain"
 )
 
-func TestMapDomainError_PasswordErrorsAre400(t *testing.T) {
-	for _, err := range []error{domain.ErrWeakPassword, domain.ErrPasswordTooLong} {
+func TestMapDomainError_InputErrorsAre400(t *testing.T) {
+	for _, err := range []error{domain.ErrInvalidInput, domain.ErrWeakPassword, domain.ErrPasswordTooLong} {
 		t.Run(err.Error(), func(t *testing.T) {
 			got := apperrors.MapDomainError(err)
 			assert.Equal(t, http.StatusBadRequest, got.StatusCode)

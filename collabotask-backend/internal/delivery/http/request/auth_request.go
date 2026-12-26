@@ -1,8 +1,9 @@
 package request
 
 type RegisterRequest struct {
-	Email    string `json:"email" binding:"required,email"`
-	Name     string `json:"name" binding:"required,min=1,max=255"`
+	Email string `json:"email" binding:"required,email"`
+	// 1 to 255 characters, after trimming spaces
+	Name     string `json:"name" binding:"required"`
 	Password string `json:"password" binding:"required,min=8"`
 }
 
