@@ -27,7 +27,13 @@ func (bu *BoardUseCase) SetArchived(ctx context.Context, input SetArchivedInput)
 	}
 
 	workspaceMember, err := bu.workspaceMemberRepo.GetByWorkspaceAndUser(ctx, board.WorkspaceID, input.RequesterID)
-	if err != nil || workspaceMember == nil || workspaceMember.IsEmpty() {
+	if err != nil {
+		if errors.Is(err, domain.ErrMemberNotFound) {
+			return nil, domain.ErrUserNotInWorkspace
+		}
+		return nil, fmt.Errorf("failed to fetch workspace membership for requester: %w", err)
+	}
+	if workspaceMember == nil || workspaceMember.IsEmpty() {
 		return nil, domain.ErrUserNotInWorkspace
 	}
 

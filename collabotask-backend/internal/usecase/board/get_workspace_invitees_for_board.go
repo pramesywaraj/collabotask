@@ -28,6 +28,9 @@ func (bu *BoardUseCase) GetWorkspaceInviteesForBoard(ctx context.Context, input 
 
 	workspaceMember, err := bu.workspaceMemberRepo.GetByWorkspaceAndUser(ctx, input.WorkspaceID, input.RequesterID)
 	if err != nil {
+		if errors.Is(err, domain.ErrMemberNotFound) {
+			return nil, domain.ErrUserNotInWorkspace
+		}
 		return nil, fmt.Errorf("failed to check user existence in workspace: %w", err)
 	}
 	if workspaceMember == nil || workspaceMember.IsEmpty() {

@@ -27,7 +27,13 @@ func (bu *BoardUseCase) InviteMember(ctx context.Context, input InviteMemberInpu
 	}
 
 	workspaceMember, err := bu.workspaceMemberRepo.GetByWorkspaceAndUser(ctx, input.WorkspaceID, input.RequesterID)
-	if err != nil || workspaceMember == nil || workspaceMember.IsEmpty() {
+	if err != nil {
+		if errors.Is(err, domain.ErrMemberNotFound) {
+			return domain.ErrUserNotInWorkspace
+		}
+		return fmt.Errorf("failed to fetch workspace membership for requester: %w", err)
+	}
+	if workspaceMember == nil || workspaceMember.IsEmpty() {
 		return domain.ErrUserNotInWorkspace
 	}
 

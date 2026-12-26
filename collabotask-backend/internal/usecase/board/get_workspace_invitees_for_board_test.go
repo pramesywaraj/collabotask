@@ -36,6 +36,8 @@ func TestGetWorkspaceInviteesForBoard(t *testing.T) {
 		BoardID:     boardID,
 	}
 
+	dbErr := errors.New("db error")
+
 	tests := []struct {
 		name       string
 		input      board.GetWorkspaceInviteesForBoardInput
@@ -83,9 +85,18 @@ func TestGetWorkspaceInviteesForBoard(t *testing.T) {
 			input: validInput,
 			setupMocks: func(d boardTestDeps) {
 				d.boardRepo.EXPECT().GetByID(mock.Anything, boardID).Return(existingBoard, nil)
-				d.wsMbrRepo.EXPECT().GetByWorkspaceAndUser(mock.Anything, workspaceID, requesterID).Return(nil, nil)
+				d.wsMbrRepo.EXPECT().GetByWorkspaceAndUser(mock.Anything, workspaceID, requesterID).Return(nil, domain.ErrMemberNotFound)
 			},
 			wantErr: domain.ErrUserNotInWorkspace,
+		},
+		{
+			name:  "requester lookup fails → wrapped error",
+			input: validInput,
+			setupMocks: func(d boardTestDeps) {
+				d.boardRepo.EXPECT().GetByID(mock.Anything, boardID).Return(existingBoard, nil)
+				d.wsMbrRepo.EXPECT().GetByWorkspaceAndUser(mock.Anything, workspaceID, requesterID).Return(nil, dbErr)
+			},
+			wantErr: dbErr,
 		},
 		{
 			name:  "unexpected error fetching requester's board member → wrapped error",

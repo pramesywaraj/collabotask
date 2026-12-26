@@ -16,7 +16,13 @@ func (wu *WorkspaceUseCase) GetWorkspaceDetail(ctx context.Context, input GetWor
 	}
 
 	requesterMember, err := wu.workspaceMemberRepo.GetByWorkspaceAndUser(ctx, input.WorkspaceID, input.RequesterID)
-	if err != nil || requesterMember == nil || requesterMember.IsEmpty() {
+	if err != nil {
+		if errors.Is(err, domain.ErrMemberNotFound) {
+			return nil, domain.ErrUserNotInWorkspace
+		}
+		return nil, fmt.Errorf("failed to fetch workspace membership for requester: %w", err)
+	}
+	if requesterMember == nil || requesterMember.IsEmpty() {
 		return nil, domain.ErrUserNotInWorkspace
 	}
 

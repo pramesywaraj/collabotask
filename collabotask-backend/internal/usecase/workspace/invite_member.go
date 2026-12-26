@@ -5,6 +5,7 @@ import (
 	"collabotask/internal/domain/entity"
 	"collabotask/pkg/validator"
 	"context"
+	"errors"
 	"fmt"
 )
 
@@ -14,7 +15,13 @@ func (wu *WorkspaceUseCase) InviteMember(ctx context.Context, input InviteMember
 	}
 
 	requesterMember, err := wu.workspaceMemberRepo.GetByWorkspaceAndUser(ctx, input.WorkspaceID, input.RequesterID)
-	if err != nil || requesterMember == nil || !requesterMember.IsAdmin() {
+	if err != nil {
+		if errors.Is(err, domain.ErrMemberNotFound) {
+			return nil, domain.ErrNotWorkspaceAdmin
+		}
+		return nil, fmt.Errorf("failed to fetch workspace membership for requester: %w", err)
+	}
+	if requesterMember == nil || !requesterMember.IsAdmin() {
 		return nil, domain.ErrNotWorkspaceAdmin
 	}
 
@@ -26,7 +33,10 @@ func (wu *WorkspaceUseCase) InviteMember(ctx context.Context, input InviteMember
 		}
 
 		user, err := wu.userRepo.GetByEmail(ctx, trimmedEmail)
-		if err != nil || user == nil {
+		if err != nil && !errors.Is(err, domain.ErrUserNotFound) {
+			return nil, fmt.Errorf("failed to find user by email: %w", err)
+		}
+		if user == nil {
 			results = append(results, InviteResult{Email: trimmedEmail, Success: false, ErrorCode: "NOT_FOUND"})
 			continue
 		}

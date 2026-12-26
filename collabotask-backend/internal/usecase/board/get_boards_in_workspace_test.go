@@ -53,7 +53,7 @@ func TestGetBoardsInWorkspace(t *testing.T) {
 			name:  "requester not in workspace → ErrUserNotInWorkspace",
 			input: validInput,
 			setupMocks: func(d boardTestDeps) {
-				d.wsMbrRepo.EXPECT().GetByWorkspaceAndUser(mock.Anything, workspaceID, requesterID).Return(nil, nil)
+				d.wsMbrRepo.EXPECT().GetByWorkspaceAndUser(mock.Anything, workspaceID, requesterID).Return(nil, domain.ErrMemberNotFound)
 			},
 			wantErr: domain.ErrUserNotInWorkspace,
 		},

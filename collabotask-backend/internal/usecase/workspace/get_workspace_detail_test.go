@@ -45,6 +45,8 @@ func TestGetWorkspaceDetail(t *testing.T) {
 		WorkspaceID: workspaceID,
 	}
 
+	dbErr := errors.New("db error")
+
 	tests := []struct {
 		name       string
 		input      workspace.GetWorkspaceDetailInput
@@ -64,9 +66,17 @@ func TestGetWorkspaceDetail(t *testing.T) {
 			name:  "requester not in workspace → ErrUserNotInWorkspace",
 			input: validInput,
 			setupMocks: func(wsRepo *mocks.MockWorkspaceRepository, wsMemberRepo *mocks.MockWorkspaceMemberRepository, userRepo *mocks.MockUserRepository) {
-				wsMemberRepo.EXPECT().GetByWorkspaceAndUser(mock.Anything, workspaceID, requesterID).Return(nil, nil)
+				wsMemberRepo.EXPECT().GetByWorkspaceAndUser(mock.Anything, workspaceID, requesterID).Return(nil, domain.ErrMemberNotFound)
 			},
 			wantErr: domain.ErrUserNotInWorkspace,
+		},
+		{
+			name:  "requester lookup fails → wrapped error",
+			input: validInput,
+			setupMocks: func(wsRepo *mocks.MockWorkspaceRepository, wsMemberRepo *mocks.MockWorkspaceMemberRepository, userRepo *mocks.MockUserRepository) {
+				wsMemberRepo.EXPECT().GetByWorkspaceAndUser(mock.Anything, workspaceID, requesterID).Return(nil, dbErr)
+			},
+			wantErr: dbErr,
 		},
 		{
 			name:  "GetByID returns ErrWorkspaceNotFound → ErrWorkspaceNotFound",

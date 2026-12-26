@@ -40,6 +40,8 @@ func TestInviteMember(t *testing.T) {
 		Emails:      []string{"a@example.com"},
 	}
 
+	dbErr := errors.New("db error")
+
 	tests := []struct {
 		name        string
 		input       workspace.InviteMemberInput
@@ -56,10 +58,18 @@ func TestInviteMember(t *testing.T) {
 			wantErrMsg: "validation",
 		},
 		{
-			name:  "GetByWorkspaceAndUser returns DB error → ErrNotWorkspaceAdmin",
+			name:  "requester lookup fails → wrapped error",
 			input: validInput,
 			setupMocks: func(wsRepo *mocks.MockWorkspaceRepository, wsMemberRepo *mocks.MockWorkspaceMemberRepository, userRepo *mocks.MockUserRepository) {
-				wsMemberRepo.EXPECT().GetByWorkspaceAndUser(mock.Anything, workspaceID, requesterID).Return(nil, errors.New("db error"))
+				wsMemberRepo.EXPECT().GetByWorkspaceAndUser(mock.Anything, workspaceID, requesterID).Return(nil, dbErr)
+			},
+			wantErr: dbErr,
+		},
+		{
+			name:  "requester not in workspace → ErrNotWorkspaceAdmin",
+			input: validInput,
+			setupMocks: func(wsRepo *mocks.MockWorkspaceRepository, wsMemberRepo *mocks.MockWorkspaceMemberRepository, userRepo *mocks.MockUserRepository) {
+				wsMemberRepo.EXPECT().GetByWorkspaceAndUser(mock.Anything, workspaceID, requesterID).Return(nil, domain.ErrMemberNotFound)
 			},
 			wantErr: domain.ErrNotWorkspaceAdmin,
 		},
@@ -81,6 +91,26 @@ func TestInviteMember(t *testing.T) {
 			wantResults: []workspace.InviteResult{
 				{Email: "a@example.com", Success: false, ErrorCode: "NOT_FOUND"},
 			},
+		},
+		{
+			name:  "GetByEmail returns ErrUserNotFound → per-email result NOT_FOUND",
+			input: validInput,
+			setupMocks: func(wsRepo *mocks.MockWorkspaceRepository, wsMemberRepo *mocks.MockWorkspaceMemberRepository, userRepo *mocks.MockUserRepository) {
+				wsMemberRepo.EXPECT().GetByWorkspaceAndUser(mock.Anything, workspaceID, requesterID).Return(adminMember, nil)
+				userRepo.EXPECT().GetByEmail(mock.Anything, "a@example.com").Return(nil, domain.ErrUserNotFound)
+			},
+			wantResults: []workspace.InviteResult{
+				{Email: "a@example.com", Success: false, ErrorCode: "NOT_FOUND"},
+			},
+		},
+		{
+			name:  "GetByEmail fails → top-level wrapped error (aborts batch)",
+			input: validInput,
+			setupMocks: func(wsRepo *mocks.MockWorkspaceRepository, wsMemberRepo *mocks.MockWorkspaceMemberRepository, userRepo *mocks.MockUserRepository) {
+				wsMemberRepo.EXPECT().GetByWorkspaceAndUser(mock.Anything, workspaceID, requesterID).Return(adminMember, nil)
+				userRepo.EXPECT().GetByEmail(mock.Anything, "a@example.com").Return(nil, dbErr)
+			},
+			wantErr: dbErr,
 		},
 		{
 			name:  "user already in workspace → per-email result CONFLICT",
