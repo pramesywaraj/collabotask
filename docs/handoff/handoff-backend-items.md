@@ -1,6 +1,6 @@
 # Handoff — step 5: the backend items
 
-**Written:** 2026-12-25 · **Status:** **approved by the user on 2026-12-25.** The documents are updated (step 1); no code is written in the repo yet.
+**Written:** 2026-12-25 · **Status:** **approved by the user on 2026-12-25.** The documents are updated (step 1). Track B (steps 5, 6 and 11) is built; next is step 2.
 **Branch:** `feat/backend-items`, made from `main` at `acc9788` (the merge of PR #24).
 **Where it comes from:** [`handoff-after-design.md`](handoff-after-design.md) › step 5. The decisions were made with the user on 2026-12-25. The contract is in the [SRS](../spesifications/001-software-specifications.md) (§9 lists what isn't built); why the connection stays open is [ADR-068](../architecture/adr/adr-068-losing-access-leaves-the-room-not-the-connection.md).
 
@@ -2663,6 +2663,10 @@ func TestEnvelope_ActorID(t *testing.T) {
 **Why:** an admin can remove the workspace's owner today, and then nobody can delete the workspace.
 
 **How:** a new error beside `ErrCannotDemoteOwner`, answered the same way (403 `FORBIDDEN`), and a check in the workspace's `remove_member.go` after the *not yourself* check. The existing tests that remove someone need the workspace lookup added.
+
+> **Added in review, 2026-12-26 (not in the code blocks below):**
+> - **Swagger:** `RemoveMember`'s comments in `workspace_handler.go` name the owner rule (the description and the 403), and `docs/` is regenerated with the `swag` command in step 12.
+> - **One more test:** `TestRemoveMember_WorkspaceLookupFails`. If the workspace lookup fails, the request fails too; without the test, an edit that swallowed the error would pass.
 
 ```diff
 --- a/collabotask-backend/internal/delivery/http/errors/domain_mapper.go

@@ -166,6 +166,7 @@ func TestWorkspaceRemoveMemberActivityLog(t *testing.T) {
 		broadcaster := mocks.NewMockBroadcaster(t)
 		tx := mocks.NewMockTransactor(t)
 		stubBroadcastMocks(boardRepo, broadcaster)
+		wsRepo.EXPECT().GetByID(mock.Anything, workspaceID).Return(&entity.Workspace{ID: workspaceID, OwnerID: uuid.New()}, nil)
 		tx.EXPECT().WithinTransaction(mock.Anything, mock.Anything).
 			RunAndReturn(func(ctx context.Context, fn func(context.Context) error) error { return fn(ctx) })
 		return wsRepo, wsMemberRepo, boardRepo, userRepo, activityRepo, broadcaster, tx

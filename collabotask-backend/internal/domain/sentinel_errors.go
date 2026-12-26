@@ -20,6 +20,7 @@ var (
 	ErrCannotRemoveYourself      = errors.New("cannot remove yourself")
 	ErrBoardOwnerCannotLeave     = errors.New("board owner cannot leave without transferring ownership")
 	ErrWorkspaceOwnerCannotLeave = errors.New("workspace owner cannot leave; transfer ownership or delete the workspace")
+	ErrCannotRemoveOwner         = errors.New("cannot remove the workspace owner")
 	ErrCannotDemoteOwner         = errors.New("cannot demote workspace owner below admin")
 	ErrCannotDemoteLastAdmin     = errors.New("cannot demote the last admin; promote another member first")
 	ErrLastAdminCannotLeave      = errors.New("last admin cannot leave; promote another member first")

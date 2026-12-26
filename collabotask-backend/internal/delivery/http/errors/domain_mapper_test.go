@@ -19,3 +19,9 @@ func TestMapDomainError_InputErrorsAre400(t *testing.T) {
 		})
 	}
 }
+
+func TestMapDomainError_CannotRemoveOwnerIs403(t *testing.T) {
+	got := apperrors.MapDomainError(domain.ErrCannotRemoveOwner)
+	assert.Equal(t, http.StatusForbidden, got.StatusCode)
+	assert.Equal(t, apperrors.ErrCodeForbidden, got.Code)
+}

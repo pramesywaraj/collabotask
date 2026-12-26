@@ -21,6 +21,7 @@ func TestRemoveMember(t *testing.T) {
 	requesterID := uuid.New()
 	workspaceID := uuid.New()
 	targetID := uuid.New()
+	ownerID := uuid.New()
 
 	adminMember := &entity.WorkspaceMember{
 		WorkspaceID: workspaceID,
@@ -81,6 +82,14 @@ func TestRemoveMember(t *testing.T) {
 			wantErr: domain.ErrCannotRemoveYourself,
 		},
 		{
+			name:  "target is the workspace owner → ErrCannotRemoveOwner, nobody removed",
+			input: workspace.RemoveMemberInput{RequesterID: requesterID, WorkspaceID: workspaceID, UserID: ownerID},
+			setupMocks: func(wsMemberRepo *mocks.MockWorkspaceMemberRepository) {
+				wsMemberRepo.EXPECT().GetByWorkspaceAndUser(mock.Anything, workspaceID, requesterID).Return(adminMember, nil)
+			},
+			wantErr: domain.ErrCannotRemoveOwner,
+		},
+		{
 			name:  "target member not found → ErrMemberNotFound",
 			input: validInput,
 			setupMocks: func(wsMemberRepo *mocks.MockWorkspaceMemberRepository) {
@@ -125,6 +134,7 @@ func TestRemoveMember(t *testing.T) {
 			tx.EXPECT().WithinTransaction(mock.Anything, mock.Anything).
 				RunAndReturn(func(ctx context.Context, fn func(context.Context) error) error { return fn(ctx) }).Maybe()
 
+			wsRepo.EXPECT().GetByID(mock.Anything, workspaceID).Maybe().Return(&entity.Workspace{ID: workspaceID, OwnerID: ownerID}, nil)
 			tt.setupMocks(wsMemberRepo)
 
 			uc := workspace.NewWorkspaceUseCase(wsRepo, wsMemberRepo, boardRepo, userRepo, activityRepo, broadcaster, tx)
@@ -143,4 +153,18 @@ func TestRemoveMember(t *testing.T) {
 			assert.NoError(t, err)
 		})
 	}
+}
+
+func TestRemoveMember_WorkspaceLookupFails(t *testing.T) {
+	requesterID, workspaceID := uuid.New(), uuid.New()
+
+	d := newWSBroadcastDeps(t)
+	d.wsMemberRepo.EXPECT().GetByWorkspaceAndUser(mock.Anything, workspaceID, requesterID).
+		Return(&entity.WorkspaceMember{WorkspaceID: workspaceID, UserID: requesterID, Role: entity.WorkspaceRoleAdmin}, nil)
+	d.wsRepo.EXPECT().GetByID(mock.Anything, workspaceID).Return(nil, errors.New("db error"))
+
+	err := d.uc.RemoveMember(context.Background(), workspace.RemoveMemberInput{
+		RequesterID: requesterID, WorkspaceID: workspaceID, UserID: uuid.New(),
+	})
+	require.ErrorContains(t, err, "failed to get workspace")
 }

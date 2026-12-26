@@ -158,7 +158,7 @@ func (wh *WorkspaceHandler) InviteMember(ctx *gin.Context) {
 
 // RemoveMember godoc
 // @Summary Remove a member from a workspace
-// @Description Requires admin or appropriate permission; cannot remove yourself (400).
+// @Description Requires workspace ADMIN. Cannot remove yourself (400) or the workspace owner (403).
 // @Tags workspace
 // @Accept json
 // @Produce json
@@ -169,7 +169,7 @@ func (wh *WorkspaceHandler) InviteMember(ctx *gin.Context) {
 // @Failure 400 {object} response.Failure400BadRequestDoc "Invalid workspace id or invalid user id in path"
 // @Failure 400 {object} response.Failure400ValidationDoc "Cannot remove yourself or validation error"
 // @Failure 401 {object} response.Failure401UnauthorizedDoc "Missing or invalid authentication cookie"
-// @Failure 403 {object} response.Failure403ForbiddenDoc "Not admin or user not in workspace"
+// @Failure 403 {object} response.Failure403ForbiddenDoc "Not admin, or the target is the workspace owner"
 // @Failure 404 {object} response.Failure404NotFoundDoc "Member not found"
 // @Failure 500 {object} response.Failure500InternalDoc "Internal server error"
 // @Router /workspace/{workspace_id}/member/remove/{user_id} [delete]

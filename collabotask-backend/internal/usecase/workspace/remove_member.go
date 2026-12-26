@@ -30,6 +30,14 @@ func (wu *WorkspaceUseCase) RemoveMember(ctx context.Context, input RemoveMember
 		return domain.ErrCannotRemoveYourself
 	}
 
+	ws, err := wu.workspaceRepo.GetByID(ctx, input.WorkspaceID)
+	if err != nil {
+		return fmt.Errorf("failed to get workspace: %w", err)
+	}
+	if ws.OwnerID == input.UserID {
+		return domain.ErrCannotRemoveOwner
+	}
+
 	var result repository.WorkspaceCascadeResult
 	if err := wu.tx.WithinTransaction(ctx, func(ctx context.Context) error {
 		var txErr error

@@ -79,6 +79,7 @@ func TestRemoveMemberBroadcast(t *testing.T) {
 	t.Run("happy path — evict all workspace boards, MEMBER_REMOVED + CARD_UPDATED per affected", func(t *testing.T) {
 		d := newWSBroadcastDeps(t)
 		d.wsMemberRepo.EXPECT().GetByWorkspaceAndUser(mock.Anything, workspaceID, requesterID).Return(adminMember, nil)
+		d.wsRepo.EXPECT().GetByID(mock.Anything, workspaceID).Return(&entity.Workspace{ID: workspaceID, OwnerID: uuid.New()}, nil)
 		d.wsMemberRepo.EXPECT().RemoveWithParticipationCascade(mock.Anything, workspaceID, targetID).Return(
 			repository.WorkspaceCascadeResult{
 				AffectedBoardIDs: []uuid.UUID{boardA, boardB},
@@ -116,6 +117,7 @@ func TestRemoveMemberBroadcast(t *testing.T) {
 	t.Run("board-list error → eviction falls back to AffectedBoardIDs, broadcasts still emitted", func(t *testing.T) {
 		d := newWSBroadcastDeps(t)
 		d.wsMemberRepo.EXPECT().GetByWorkspaceAndUser(mock.Anything, workspaceID, requesterID).Return(adminMember, nil)
+		d.wsRepo.EXPECT().GetByID(mock.Anything, workspaceID).Return(&entity.Workspace{ID: workspaceID, OwnerID: uuid.New()}, nil)
 		d.wsMemberRepo.EXPECT().RemoveWithParticipationCascade(mock.Anything, workspaceID, targetID).Return(
 			repository.WorkspaceCascadeResult{AffectedBoardIDs: []uuid.UUID{boardA}}, nil,
 		)
@@ -143,6 +145,7 @@ func TestRemoveMemberBroadcast_CascadeError(t *testing.T) {
 
 	d := newWSBroadcastDeps(t)
 	d.wsMemberRepo.EXPECT().GetByWorkspaceAndUser(mock.Anything, workspaceID, requesterID).Return(adminMember, nil)
+	d.wsRepo.EXPECT().GetByID(mock.Anything, workspaceID).Return(&entity.Workspace{ID: workspaceID, OwnerID: uuid.New()}, nil)
 	d.wsMemberRepo.EXPECT().RemoveWithParticipationCascade(mock.Anything, workspaceID, targetID).Return(
 		repository.WorkspaceCascadeResult{}, errors.New("db error"),
 	)

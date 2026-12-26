@@ -2271,7 +2271,7 @@ const docTemplate = `{
                         "CSRF": []
                     }
                 ],
-                "description": "Requires admin or appropriate permission; cannot remove yourself (400).",
+                "description": "Requires workspace ADMIN. Cannot remove yourself (400) or the workspace owner (403).",
                 "consumes": [
                     "application/json"
                 ],
@@ -2318,7 +2318,7 @@ const docTemplate = `{
                         }
                     },
                     "403": {
-                        "description": "Not admin or user not in workspace",
+                        "description": "Not admin, or the target is the workspace owner",
                         "schema": {
                             "$ref": "#/definitions/response.Failure403ForbiddenDoc"
                         }

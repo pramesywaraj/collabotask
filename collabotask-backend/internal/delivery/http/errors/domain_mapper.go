@@ -22,6 +22,7 @@ func MapDomainError(err error) *AppError {
 		errors.Is(err, domain.ErrNotWorkspaceAdmin),
 		errors.Is(err, domain.ErrNotWorkspaceOwner),
 		errors.Is(err, domain.ErrWorkspaceOwnerCannotLeave),
+		errors.Is(err, domain.ErrCannotRemoveOwner),
 		errors.Is(err, domain.ErrCannotDemoteOwner):
 		// ErrBoardCannotJoin is 403 (not 409): after self-join's idempotency
 		// check it only ever means "ineligible to join", not a conflict.
